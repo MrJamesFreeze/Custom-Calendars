@@ -3,7 +3,7 @@ import type { CalendarEntry, CustomCalendarsSettings } from "../settings/data";
 import { type CalendarEvent, collectEvents } from "./collect-events";
 
 /**
- * Events from all notes in the vault, for the day view. (The month view takes its notes from the base.)
+ * Events from all notes in the vault, for the calendar view and the day view. (The calendar in Bases takes its notes from the base.)
  *
  * The notes are read only when someone asks, and the result is remembered until something changes.
  * Switching between days is therefore instant even in a large vault.

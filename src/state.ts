@@ -4,7 +4,8 @@ import type { CalDate } from "./core/types";
 import { type CalendarEntry, type CustomCalendarsSettings, findEntry } from "./settings/data";
 
 /**
- * Shared state of all open views: which day is selected in which calendar.
+ * Shared state of the calendar view and the day view: which day is selected in which calendar.
+ * A calendar in Bases has a selected day of its own (src/views/bases-view.ts).
  *
  * It is kept outside the views on purpose. Views only subscribe and unsubscribe, so when one is closed and opened again,
  * it reads the selected day from here and no view is ever left "disconnected".

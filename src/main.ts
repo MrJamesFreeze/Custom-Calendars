@@ -7,11 +7,12 @@ import { type CustomCalendarsSettings, defaultSettings, normalizeSettings } from
 import { type NameSnapshot, takeNames } from "./settings/renames";
 import { CustomCalendarsSettingTab } from "./settings/tab";
 import { CalendarState } from "./state";
-import { CALENDAR_VIEW_TYPE, CalendarBasesView, calendarViewOptions } from "./views/calendar-view";
+import { BASES_VIEW_TYPE, CalendarBasesView, basesViewOptions } from "./views/bases-view";
+import { CalendarView } from "./views/calendar-view";
 import { DayView } from "./views/day-view";
-import { DAY_VIEW_TYPE, openDayView } from "./views/day-view-type";
 import { HOVER_SOURCE } from "./views/shared";
 import { reopenStaleViews } from "./views/stale-views";
+import { CALENDAR_VIEW_TYPE, DAY_VIEW_TYPE, openCalendarView, openDayView } from "./views/view-types";
 
 /**
  * Entry point of the plugin. Obsidian creates one instance when the plugin is turned on and calls onload.
@@ -23,7 +24,7 @@ export default class CustomCalendarsPlugin extends Plugin {
   /** The selected day and change notifications for all open views. */
   readonly state = new CalendarState();
 
-  /** Events from all notes, for the day view. */
+  /** Events from all notes, for the calendar view and the day view. */
   readonly eventIndex = new EventIndex(this.app, () => this.settings);
 
   /** Names of calendars and categories that the notes refer to right now (see src/settings/renames.ts). */
@@ -48,18 +49,25 @@ export default class CustomCalendarsPlugin extends Plugin {
     this.assignPropertyType();
     this.settingTab = new CustomCalendarsSettingTab(this.app, this);
     this.addSettingTab(this.settingTab);
-    this.registerBasesView(CALENDAR_VIEW_TYPE, {
+    this.registerBasesView(BASES_VIEW_TYPE, {
       name: "Custom calendar",
       icon: "calendar-days",
       factory: (controller, containerEl) => new CalendarBasesView(controller, containerEl, this),
-      options: () => calendarViewOptions(this),
+      options: (config) => basesViewOptions(this, config),
     });
 
     this.addChild(this.eventIndex);
+    this.registerView(CALENDAR_VIEW_TYPE, (leaf) => new CalendarView(leaf, this));
     this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this));
     this.registerHoverLinkSource(HOVER_SOURCE, { display: "Custom Calendars", defaultMod: true });
     this.app.workspace.onLayoutReady(() => void reopenStaleViews(this.app));
+    this.addRibbonIcon("calendar-days", "Open calendar view", () => void openCalendarView(this.app));
     this.addRibbonIcon("calendar-1", "Open day view", () => void openDayView(this.app));
+    this.addCommand({
+      id: "open-calendar-view",
+      name: "Open calendar view",
+      callback: () => void openCalendarView(this.app),
+    });
     this.addCommand({
       id: "open-day-view",
       name: "Open day view",

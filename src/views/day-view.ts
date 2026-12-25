@@ -12,9 +12,9 @@ import { fitText } from "../ui/fit-text";
 import { moonIcon } from "../ui/moon-icon";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-actions";
-import { DAY_VIEW_TYPE } from "./day-view-type";
+import { DAY_VIEW_TYPE } from "./view-types";
 import { GoToDateModal } from "./go-to-date-modal";
-import { isUsable, linkToNote } from "./shared";
+import { calendarSwitch, iconButton, isUsable, linkToNote, redraw } from "./shared";
 
 /**
  * The day view in the sidebar: date, season, moon phases and events of the day.
@@ -41,7 +41,7 @@ export class DayView extends ItemView implements HoverParent {
   }
 
   override getDisplayText(): string {
-    return "Calendar day";
+    return "Day view";
   }
 
   protected override async onOpen(): Promise<void> {
@@ -62,11 +62,11 @@ export class DayView extends ItemView implements HoverParent {
   }
 
   private render(): void {
-    const { contentEl } = this;
-    // After a redraw, returns the focus to the same button, so that pressing Enter repeatedly keeps changing days.
-    const focused = contentEl.ownerDocument.activeElement;
-    const focusedLabel = contentEl.contains(focused) ? focused?.getAttribute("aria-label") : undefined;
+    redraw(this.contentEl, () => this.draw(), () => this.contentEl);
+  }
 
+  private draw(): void {
+    const { contentEl } = this;
     contentEl.empty();
     this.removeChild(this.rendered);
     this.rendered = this.addChild(new Component());
@@ -76,45 +76,16 @@ export class DayView extends ItemView implements HoverParent {
     if (!isUsable(contentEl, settings, entry)) return;
 
     const date = state.getSelected(entry);
-    if (settings.calendars.length > 1) this.renderCalendarSwitch(entry);
+    calendarSwitch(contentEl, this.plugin, entry);
     this.renderHeader(entry, date);
     this.renderMoons(entry, date);
     this.renderEvents(entry, date);
-
-    if (focusedLabel === undefined) return;
-    const same = Array.from(contentEl.querySelectorAll<HTMLElement>("button")).find(
-      (el) => el.getAttribute("aria-label") === focusedLabel,
-    );
-    (same ?? contentEl).focus({ preventScroll: true });
   }
 
   private turnDay(delta: number): void {
     const { settings, state } = this.plugin;
     const entry = state.getActiveCalendar(settings);
     if (entry !== undefined) state.select(entry, addDays(entry.calendar, state.getSelected(entry), delta));
-  }
-
-  /** Name of the calendar at the top. Shown only when there are several calendars; a click offers the others. */
-  private renderCalendarSwitch(entry: CalendarEntry): void {
-    const { settings, state } = this.plugin;
-    const el = this.contentEl.createEl("button", {
-      cls: "custom-calendars-switch clickable-icon",
-      attr: { "aria-label": "Change calendar" },
-    });
-    el.createSpan({ text: displayName(entry.calendar.name) });
-    setIcon(el.createSpan(), "chevrons-up-down");
-    el.addEventListener("click", (evt) => {
-      const menu = new Menu();
-      for (const other of settings.calendars) {
-        menu.addItem((item) =>
-          item
-            .setTitle(displayName(other.calendar.name))
-            .setChecked(other.id === entry.id)
-            .onClick(() => state.select(other, state.getSelected(other))),
-        );
-      }
-      menu.showAtMouseEvent(evt);
-    });
   }
 
   private renderHeader(entry: CalendarEntry, date: CalDate): void {
@@ -134,14 +105,9 @@ export class DayView extends ItemView implements HoverParent {
     );
     fitText(this.rendered, text)();
 
-    const button = (icon: string, label: string, onClick: () => void): void => {
-      const el = header.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
-      setIcon(el, icon);
-      el.addEventListener("click", onClick);
-    };
-    button("chevron-left", "Previous day", () => this.turnDay(-1));
-    button("calendar-check", "Go to current date", () => state.select(entry, cal.current));
-    button("chevron-right", "Next day", () => this.turnDay(1));
+    iconButton(header, "chevron-left", "Previous day", () => this.turnDay(-1));
+    iconButton(header, "calendar-check", "Go to current date", () => state.select(entry, cal.current));
+    iconButton(header, "chevron-right", "Next day", () => this.turnDay(1));
 
     const details = this.contentEl.createDiv({ cls: "custom-calendars-details" });
     details.createSpan({ cls: "custom-calendars-year", text: formatYear(cal, date.year) });

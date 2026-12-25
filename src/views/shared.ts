@@ -1,8 +1,9 @@
-import { type App, type HoverParent, Keymap, type TFile } from "obsidian";
+import { type App, type HoverParent, Keymap, Menu, type TFile, setIcon } from "obsidian";
+import type CustomCalendarsPlugin from "../main";
 import { type CalendarEntry, type CustomCalendarsSettings, calendarProblems } from "../settings/data";
 import { displayName } from "../ui/fields";
 
-// Small things shared by the month view and the day view.
+// Small things shared by the views.
 
 /** The name of the plugin in the settings of the core plugin Page preview. */
 export const HOVER_SOURCE = "custom-calendars";
@@ -51,4 +52,50 @@ export function linkToNote(app: App, hoverParent: HoverParent, el: HTMLElement, 
       linktext: file.path,
     });
   });
+}
+
+export function iconButton(parent: HTMLElement, icon: string, label: string, onClick: () => void): void {
+  const el = parent.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
+  setIcon(el, icon);
+  el.addEventListener("click", onClick);
+}
+
+/** Name of the calendar at the top of a view. Shown only when there are several calendars; a click offers the others. */
+export function calendarSwitch(parent: HTMLElement, { settings, state }: CustomCalendarsPlugin, entry: CalendarEntry): void {
+  if (settings.calendars.length <= 1) return;
+  const el = parent.createEl("button", {
+    cls: "custom-calendars-switch clickable-icon",
+    attr: { "aria-label": "Change calendar" },
+  });
+  el.createSpan({ text: displayName(entry.calendar.name) });
+  setIcon(el.createSpan(), "chevrons-up-down");
+  el.addEventListener("click", (evt) => {
+    const menu = new Menu();
+    for (const other of settings.calendars) {
+      menu.addItem((item) =>
+        item
+          .setTitle(displayName(other.calendar.name))
+          .setChecked(other.id === entry.id)
+          .onClick(() => state.select(other, state.getSelected(other))),
+      );
+    }
+    menu.showAtMouseEvent(evt);
+  });
+}
+
+/**
+ * Redraws the content of a view so that the user does not notice: it stays scrolled where it was and the focus returns
+ * to the same button, so pressing Enter repeatedly keeps turning days. When that button is gone, `fallback` gets the focus.
+ */
+export function redraw(el: HTMLElement, draw: () => void, fallback: () => HTMLElement | null): void {
+  const focused = el.ownerDocument.activeElement;
+  const hadFocus = el.contains(focused);
+  const label = hadFocus ? focused?.getAttribute("aria-label") : null;
+  const scroll = el.scrollTop;
+  draw();
+  el.scrollTop = scroll;
+  if (!hadFocus) return;
+  const buttons = Array.from(el.querySelectorAll<HTMLElement>("button"));
+  const same = label === null ? undefined : buttons.find((button) => button.getAttribute("aria-label") === label);
+  (same ?? fallback() ?? el).focus({ preventScroll: true });
 }

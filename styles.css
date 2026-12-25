@@ -166,7 +166,7 @@
   font-size: calc(1em * var(--custom-calendars-fit, 1));
 }
 
-/* Month grid in Bases */
+/* Calendar in Bases and the calendar view */
 
 .custom-calendars-view {
   container: custom-calendars / inline-size;
@@ -183,6 +183,7 @@
 .custom-calendars-title {
   flex: 1;
   min-width: 0;
+  height: calc(1lh + 2 * var(--size-2-2)); /* a long title gets a smaller font, but the line must not jump */
   justify-content: flex-start;
   color: var(--text-normal);
   font-size: var(--font-ui-large);
@@ -270,7 +271,8 @@
   border-color: var(--background-modifier-border-focus);
 }
 
-.custom-calendars-day-events {
+.custom-calendars-day-events,
+.custom-calendars-day-weekday {
   display: none;
 }
 
@@ -289,6 +291,21 @@
   background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 45%, transparent);
 }
 
+.custom-calendars-more {
+  overflow: hidden;
+  padding: 1px var(--size-2-2);
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: var(--cursor-link);
+}
+
+.custom-calendars-more:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
 /* Enough space: full names of weekdays and names of events right in the grid */
 @container custom-calendars (min-width: 600px) {
   .custom-calendars-weekday .mod-short {
@@ -297,10 +314,6 @@
 
   .custom-calendars-weekday .mod-long {
     display: inline;
-  }
-
-  .mod-names .custom-calendars-day {
-    min-height: 5.5em;
   }
 
   .mod-names .custom-calendars-day-number {
@@ -320,8 +333,165 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    /* As tall as the given number of events: a line of text, its padding and the gap between events. */
+    min-height: calc(var(--custom-calendars-lines, 1) * (1lh + 4px) - 2px);
     margin-top: 2px;
+    font-size: var(--font-ui-smaller);
   }
+
+  /* An event over several days: the first one draws the whole bar. It crosses the padding and borders of days and the gap
+     between them, the other days only keep the line free. */
+  .mod-names .custom-calendars-event {
+    --between-days: calc(3 * var(--size-2-1) + 2px);
+
+    position: relative;
+    z-index: 1;
+    width: calc(var(--custom-calendars-span, 1) * (100% + var(--between-days)) - var(--between-days));
+  }
+
+  .mod-names .custom-calendars-event.mod-covered,
+  .mod-names .custom-calendars-event.mod-gap {
+    visibility: hidden;
+  }
+
+  /* The bar goes on in another week or month: a straight edge without the colored line. */
+  .mod-names .custom-calendars-event.mod-from-before {
+    padding-inline-start: calc(var(--size-2-2) + 3px);
+    border-inline-start: none;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .mod-names .custom-calendars-event.mod-continues {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* The bar belongs to its first day, which should not light up when the mouse is over the bar elsewhere. */
+  .mod-names .custom-calendars-day:has(.custom-calendars-event:hover) {
+    background-color: transparent;
+  }
+}
+
+/* Week: in a narrow window, days are below each other, so that names of events fit in */
+@container custom-calendars (max-width: 599.98px) {
+  .mod-week .custom-calendars-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mod-week .custom-calendars-week.mod-head,
+  .mod-week .custom-calendars-day.mod-empty,
+  .mod-week .custom-calendars-event.mod-gap {
+    display: none;
+  }
+
+  .mod-week .custom-calendars-day {
+    display: flex;
+    gap: var(--size-4-2);
+    min-height: 2.4em;
+    padding: var(--size-2-2);
+  }
+
+  .custom-calendars-grid.mod-week.mod-seasons .custom-calendars-day::before {
+    flex: none;
+    width: 2px;
+    height: auto;
+    margin: 0;
+  }
+
+  .mod-week .custom-calendars-day.has-events:not(:hover) {
+    background-color: transparent;
+  }
+
+  .mod-week .custom-calendars-day.has-events:hover {
+    background-color: var(--background-modifier-hover);
+  }
+
+  .mod-week .custom-calendars-day-number {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    width: 4.5em;
+  }
+
+  .mod-week .custom-calendars-day-weekday {
+    display: inline;
+    color: var(--text-muted);
+    font-weight: var(--font-normal);
+  }
+
+  .mod-week .custom-calendars-day-events {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+
+@container custom-calendars (min-width: 600px) {
+  .mod-week .custom-calendars-day {
+    min-height: 14em;
+  }
+}
+
+/* Year: small months next to each other, as many as fit in */
+.custom-calendars-grid.mod-year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--custom-calendars-columns, 7) * 1.7em)), 1fr));
+  gap: var(--size-4-3) var(--size-4-4);
+  font-size: var(--font-ui-small);
+}
+
+.custom-calendars-year-month > button {
+  height: auto;
+  margin-bottom: var(--size-2-1);
+  padding: 0 var(--size-2-1);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+
+.mod-year .custom-calendars-week {
+  gap: 1px;
+  margin-bottom: 1px;
+}
+
+.mod-year .custom-calendars-day {
+  padding: 0;
+}
+
+.mod-year .custom-calendars-day-number {
+  font-size: var(--font-ui-smaller);
+}
+
+/* Calendar view */
+
+.workspace-leaf-content .view-content.custom-calendars-calendar-view {
+  padding: 0;
+}
+
+.custom-calendars-top {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-bottom: var(--size-2-1);
+}
+
+.custom-calendars-periods {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.custom-calendars-periods > button {
+  height: auto;
+  padding: var(--size-2-1) var(--size-2-3);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.custom-calendars-periods > button.is-active {
+  color: var(--text-accent);
 }
 
 .custom-calendars-message {
