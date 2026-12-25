@@ -1,6 +1,6 @@
 {
   "name": "custom-calendars",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
   "description": "Custom fantasy and real-world calendars as a Bases view",
   "main": "build/main.js",
