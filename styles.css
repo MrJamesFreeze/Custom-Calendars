@@ -419,8 +419,10 @@
     --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
   }
 
+  /* The columns belong to the week, so that the middle one is as narrow as possible but the same for all days. */
   .mod-week .custom-calendars-week {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 2px max-content minmax(0, 1fr);
+    column-gap: var(--size-4-2);
   }
 
   .mod-week .custom-calendars-week.mod-head,
@@ -433,8 +435,10 @@
   /* The line of the season, the number of the day with the weather below it, and events */
   .mod-week .custom-calendars-day {
     display: grid;
-    grid-template-columns: 2px 4.5em minmax(0, 1fr);
-    align-content: start;
+    grid-column: 1 / -1;
+    grid-template-columns: 2px 4em minmax(0, 1fr); /* for an older Obsidian installer without subgrid */
+    grid-template-columns: subgrid;
+    grid-template-rows: auto 1fr; /* many events stretch only the second row, so the weather stays below the number */
     column-gap: var(--size-4-2);
     min-height: 2.4em;
     padding: var(--size-2-2);
@@ -459,12 +463,15 @@
   .mod-week .custom-calendars-day-number {
     grid-column: 2;
     display: flex;
+    gap: var(--size-4-2);
     justify-content: space-between;
   }
 
   .mod-week .custom-calendars-day-weather {
     grid-row: 2;
     grid-column: 2;
+    align-self: start;
+    gap: var(--size-4-1);
     justify-content: space-between;
   }
 
