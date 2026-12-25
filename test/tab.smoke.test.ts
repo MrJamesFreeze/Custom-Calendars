@@ -29,6 +29,7 @@ function twoCalendars(): CustomCalendarsSettings {
     defaultCalendarId: "b",
     eventProperty: "event",
     eventFolder: "",
+    calendarView: { eventsPerDay: 3 },
     dayView: { moonInfo: "beside" },
   };
 }
@@ -204,6 +205,14 @@ describe("list of calendars", () => {
     expect(t.settings.calendars).toHaveLength(2);
     expect(openedModals.at(-1)?.closed).toBe(true);
   });
+});
+
+it("sets how many events fit in a day of the calendar view", () => {
+  const t = open();
+  const control = must(t.root().find((d) => d.heading === "Calendar view")?.items?.[0]?.control);
+  expect(t.tab.getControlValue(control.key)).toBe(3);
+  t.tab.setControlValue(control.key, 6);
+  expect(t.settings.calendarView.eventsPerDay).toBe(6);
 });
 
 it("lets the day view show moon phases in tooltips", () => {

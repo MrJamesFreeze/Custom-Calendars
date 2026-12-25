@@ -14,10 +14,12 @@ import { type CalendarEditor, calendarPage, controlKey } from "./calendar-page";
 import { ConfirmModal } from "../ui/confirm-modal";
 import {
   type CalendarEntry,
+  EVENTS_PER_DAY,
   type MoonInfo,
   calendarProblems,
   isNameTaken,
   newCalendarId,
+  toEventsPerDay,
   uniqueCalendarName,
 } from "./data";
 import { displayName } from "../ui/fields";
@@ -32,6 +34,7 @@ import { displayName } from "../ui/fields";
 const DEFAULT_CALENDAR_KEY = "defaultCalendarId";
 const EVENT_PROPERTY_KEY = "eventProperty";
 const EVENT_FOLDER_KEY = "eventFolder";
+const EVENTS_PER_DAY_KEY = "calendarView/eventsPerDay";
 const MOON_INFO_KEY = "dayView/moonInfo";
 
 export class CustomCalendarsSettingTab extends PluginSettingTab {
@@ -94,6 +97,17 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       },
       {
         type: "group",
+        heading: "Calendar view",
+        items: [
+          {
+            name: "Events per day",
+            desc: "How many events fit in a day when a month is wide enough for their names. If there are more, the day shows how many are left. A calendar in a base has its own option for this.",
+            control: { type: "slider", key: EVENTS_PER_DAY_KEY, min: EVENTS_PER_DAY.min, max: EVENTS_PER_DAY.max, step: 1 },
+          },
+        ],
+      },
+      {
+        type: "group",
         heading: "Day view",
         items: [
           {
@@ -123,6 +137,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     if (key === DEFAULT_CALENDAR_KEY) return settings.defaultCalendarId;
     if (key === EVENT_PROPERTY_KEY) return settings.eventProperty;
     if (key === EVENT_FOLDER_KEY) return settings.eventFolder;
+    if (key === EVENTS_PER_DAY_KEY) return settings.calendarView.eventsPerDay;
     if (key === MOON_INFO_KEY) return settings.dayView.moonInfo;
     for (const entry of settings.calendars) {
       if (key === controlKey(entry, "name")) return entry.calendar.name;
@@ -145,6 +160,11 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     }
     if (key === EVENT_FOLDER_KEY && typeof value === "string") {
       settings.eventFolder = value;
+      this.changed();
+      return;
+    }
+    if (key === EVENTS_PER_DAY_KEY) {
+      settings.calendarView.eventsPerDay = toEventsPerDay(value);
       this.changed();
       return;
     }

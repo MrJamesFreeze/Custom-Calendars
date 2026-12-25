@@ -33,6 +33,19 @@ export interface DayViewSettings {
   moonInfo: MoonInfo;
 }
 
+/** How many events a day of a month shows by their names. It decides how tall the days are. */
+export const EVENTS_PER_DAY = { min: 1, max: 10, default: 3 };
+
+export interface CalendarViewSettings {
+  eventsPerDay: number;
+}
+
+/** A number of events from a file, which may have been edited by hand. */
+export function toEventsPerDay(value: unknown): number {
+  const { min, max, default: fallback } = EVENTS_PER_DAY;
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
+}
+
 export interface CustomCalendarsSettings {
   version: number;
   calendars: CalendarEntry[];
@@ -42,6 +55,7 @@ export interface CustomCalendarsSettings {
   eventProperty: string;
   /** Folder for new notes with an event. Empty = where Obsidian puts new notes. */
   eventFolder: string;
+  calendarView: CalendarViewSettings;
   dayView: DayViewSettings;
 }
 
@@ -54,6 +68,7 @@ export function defaultSettings(): CustomCalendarsSettings {
     defaultCalendarId: null,
     eventProperty: DEFAULT_EVENT_PROPERTY,
     eventFolder: "",
+    calendarView: { eventsPerDay: EVENTS_PER_DAY.default },
     dayView: { moonInfo: "beside" },
   };
 }
@@ -155,6 +170,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
 
   settings.eventProperty = str(raw.eventProperty, "").trim() || DEFAULT_EVENT_PROPERTY;
   settings.eventFolder = str(raw.eventFolder, "");
+  if (isRecord(raw.calendarView)) settings.calendarView.eventsPerDay = toEventsPerDay(raw.calendarView.eventsPerDay);
   if (isRecord(raw.dayView) && raw.dayView.moonInfo === "tooltip") settings.dayView.moonInfo = "tooltip";
   const usedIds = new Set<string>();
   for (const item of records(raw.calendars)) {

@@ -23,6 +23,7 @@ const withCalendars = (): CustomCalendarsSettings => ({
   defaultCalendarId: "b",
   eventProperty: "event",
   eventFolder: "",
+  calendarView: { eventsPerDay: 5 },
   dayView: { moonInfo: "tooltip" },
 });
 
@@ -43,6 +44,12 @@ describe("loading settings", () => {
     const moonInfo = (dayView: unknown): string => normalizeSettings({ dayView }).dayView.moonInfo;
     expect(moonInfo({ moonInfo: "tooltip" })).toBe("tooltip");
     for (const broken of [undefined, "tooltip", {}, { moonInfo: "elsewhere" }]) expect(moonInfo(broken)).toBe("beside");
+  });
+
+  it("keeps the number of events per day within its limits", () => {
+    const eventsPerDay = (value: unknown): number =>
+      normalizeSettings({ calendarView: { eventsPerDay: value } }).calendarView.eventsPerDay;
+    expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
   it("keeps leap rules with their conditions", () => {

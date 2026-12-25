@@ -60,6 +60,7 @@ describe("renames", () => {
     defaultCalendarId: "a",
     eventProperty: "event",
     eventFolder: "",
+    calendarView: { eventsPerDay: 3 },
     dayView: { moonInfo: "beside" },
   });
 
