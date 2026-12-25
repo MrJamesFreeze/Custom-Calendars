@@ -63,7 +63,7 @@ After building, turn the plugin off and on in Obsidian to load the new version.
 
 `npm run perf` starts a separate Obsidian with a temporary vault of 1500 notes and 800 events and measures how long the views take to draw, whether writing in a note freezes anything, and what stays in the memory. It takes about a minute, needs a fresh `npm run build`, and does not touch your vaults. When something is over its limit, it ends with an error; the limits are at the top of `scripts/perf.mjs`.
 
-Run it before every version, and after changes of drawing or of reading events. A limit should be raised only on purpose, with a reason in the commit.
+Run it before every major or minor version, not before a patch. A limit should be raised only on purpose, with a reason in the commit.
 
 Views redraw only when something they show has changed. Obsidian announces every change of every note, so `event-index.ts` and `bases-view.ts` first compare the events with the last ones.
 
@@ -74,7 +74,7 @@ Views redraw only when something they show has changed. Obsidian announces every
 
 To finish a version:
 
-1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests, build and the performance check (`npm run perf`).
+1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests and build. For a major or minor version, also run the performance check (`npm run perf`).
 2. Merge `dev` into `main` right away. `main` has no commits of its own, so the merge only moves it forward (`git merge --ff-only dev`).
 3. Tag that commit with exactly the number of the version (`0.10.0`, without `v`) and push `dev`, `main` and the tag together.
 
@@ -218,7 +218,8 @@ Before the release:
 1. Make sure that the [repository](https://github.com/MrJamesFreeze/Custom-Calendars) is public and up to date. `node_modules` and `build` do not belong there, `.gitignore` takes care of that. `package-lock.json` does.
 2. Finish a version as described in Branches and versions. 1.0.0 is a good choice for the first release.
 3. Create a release on GitHub from the tag of the version. Attach the three files from the `build` folder: `main.js`, `manifest.json` and `styles.css`.
-4. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
+4. Change the Installation section in `README.md`: the plugin will be in the directory.
+5. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
 
 ## Out of scope
 
