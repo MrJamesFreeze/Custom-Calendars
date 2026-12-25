@@ -70,18 +70,22 @@ export function eventsByDay<T extends { entry: EventEntry }>(
 }
 
 /** Like eventOccursOn, but without checking that the entry is valid. */
-function occursOn(cal: CalendarDef, entry: EventEntry, date: CalDate): boolean {
-  const start = toOrdinal(cal, entry.date);
-  const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - start;
+const occursOn = (cal: CalendarDef, entry: EventEntry, date: CalDate): boolean => occurrenceOn(cal, entry, date) !== undefined;
+
+/**
+ * The occurrence of an event that takes place on the given day: the ordinals of its first and last day.
+ * Undefined when there is none. The entry must be valid (see eventProblems).
+ */
+export function occurrenceOn(cal: CalendarDef, entry: EventEntry, date: CalDate): { start: number; end: number } | undefined {
+  const first = toOrdinal(cal, entry.date);
+  const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - first;
   const day = toOrdinal(cal, date);
+  if (day < first) return undefined;
 
-  if (entry.repeat === undefined) return day >= start && day <= start + span;
-  if (day < start) return false;
-
-  const occurrence = latestOccurrenceStart(cal, entry, date, day, start);
-  if (occurrence === undefined) return false;
-  if (entry.repeat.until !== undefined && occurrence > toOrdinal(cal, entry.repeat.until)) return false;
-  return day <= occurrence + span;
+  const start = entry.repeat === undefined ? first : latestOccurrenceStart(cal, entry, date, day, first);
+  if (start === undefined || day > start + span) return undefined;
+  if (entry.repeat?.until !== undefined && start > toOrdinal(cal, entry.repeat.until)) return undefined;
+  return { start, end: start + span };
 }
 
 /** Ordinal of the start of the last occurrence that began no later than on `day`. */
