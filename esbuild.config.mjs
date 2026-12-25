@@ -1,5 +1,6 @@
 import esbuild from 'esbuild';
 import process from 'process';
+import { copyFileSync, mkdirSync, watchFile } from 'node:fs';
 import { builtinModules } from 'node:module';
 
 const banner = `/*
@@ -9,6 +10,18 @@ if you want to view the source, please visit the github repository of this plugi
 `;
 
 const prod = process.argv[2] === 'production';
+
+// The build folder contains everything that Obsidian needs, so it can be copied to a vault as it is.
+// Nothing is ever deleted from it: a vault may link to the folder, and then the plugin keeps its data.json there.
+const outDir = 'build';
+const copyStaticFile = (file) => copyFileSync(file, `${outDir}/${file}`);
+
+mkdirSync(outDir, { recursive: true });
+for (const file of ['manifest.json', 'styles.css']) {
+	copyStaticFile(file);
+	// esbuild only watches the source code, these two files have to be watched separately.
+	if (!prod) watchFile(file, { interval: 500 }, () => copyStaticFile(file));
+}
 
 const context = await esbuild.context({
 	banner: {
@@ -37,7 +50,7 @@ const context = await esbuild.context({
 	logLevel: 'info',
 	sourcemap: prod ? false : 'inline',
 	treeShaking: true,
-	outfile: 'main.js',
+	outfile: `${outDir}/main.js`,
 	minify: prod,
 });
 

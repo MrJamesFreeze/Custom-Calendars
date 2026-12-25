@@ -12,7 +12,7 @@ export default defineConfig(
 		'vitest.config.ts',
 		'version-bump.mjs',
 		'versions.json',
-		'main.js',
+		'build',
 		'package.json',
 		'package-lock.json',
 		'tsconfig.json',

@@ -12,7 +12,7 @@ Documentation for developers. The description for users is in `README.md`, which
 | --- | --- | --- |
 | [Obsidian](https://obsidian.md) | 1.14.0 or later (tested on 1.16.2) | running the plugin |
 
-The built `main.js` is not in the repository. Build it as described below, or take it from a release.
+The built plugin is not in the repository. Build it as described below, or take it from a release.
 
 **To change the code as well**
 
@@ -36,7 +36,7 @@ TypeScript, esbuild, ESLint, Vitest and the Obsidian types are not installed sep
 ## Trying it out in Obsidian
 
 1. Create an empty test vault (not the one with your campaign).
-2. Put `main.js`, `manifest.json` and `styles.css` in `<vault>\.obsidian\plugins\custom-calendars\`. The name of the folder must be the same as the `id` in `manifest.json`.
+2. Copy the contents of the `build` folder (`main.js`, `manifest.json` and `styles.css`) to `<vault>\.obsidian\plugins\custom-calendars\`. The name of the folder must be the same as the `id` in `manifest.json`.
 3. In Obsidian, open Settings, Community plugins, turn off restricted mode and turn on Custom Calendars.
 4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (Gregorian or Greyhawk).
 5. Create a new base. Click the name of the view in it, choose to configure the view and select Custom calendar as the Layout. Add an event with the plus button at the top right.
@@ -47,11 +47,11 @@ In the folder of the plugin:
 
 ```
 npm install       # once at the beginning
-npm run dev       # watches for changes and rebuilds main.js after every save
+npm run dev       # watches for changes and updates the build folder after every save
 npm test          # tests of the logic and the settings (on a mock of Obsidian)
 npm run typecheck # type check
 npm run lint      # Obsidian rules for plugins, also reports deprecated functions
-npm run build     # type check and a minified main.js for release
+npm run build     # type check and a minified plugin for release, in the build folder
 ```
 
 After building, turn the plugin off and on in Obsidian to load the new version.
@@ -159,10 +159,10 @@ The name Custom Calendars and the `id` `custom-calendars` were free in the list 
 
 Before the release:
 
-1. Make sure that the [repository](https://github.com/MrJamesFreeze/Custom-Calendars) is public and up to date. `node_modules` and `main.js` do not belong there, `.gitignore` takes care of that. `package-lock.json` does.
+1. Make sure that the [repository](https://github.com/MrJamesFreeze/Custom-Calendars) is public and up to date. `node_modules` and `build` do not belong there, `.gitignore` takes care of that. `package-lock.json` does.
 2. Raise the version in `manifest.json`, `package.json` and `versions.json`. 1.0.0 is a good choice for the first release.
 3. Run `npm install`, `npm run lint`, `npm test` and `npm run build`.
-4. Create a release on GitHub. The tag must be exactly the number of the version (`1.0.0`, without `v`). Attach `main.js`, `manifest.json` and `styles.css`.
+4. Create a release on GitHub. The tag must be exactly the number of the version (`1.0.0`, without `v`). Attach the three files from the `build` folder: `main.js`, `manifest.json` and `styles.css`.
 5. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
 
 ## Out of scope

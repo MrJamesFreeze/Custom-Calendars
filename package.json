@@ -3,7 +3,7 @@
   "version": "0.9.1",
   "private": true,
   "description": "Custom fantasy and real-world calendars as a Bases view",
-  "main": "main.js",
+  "main": "build/main.js",
   "type": "module",
   "scripts": {
     "dev": "node esbuild.config.mjs",
