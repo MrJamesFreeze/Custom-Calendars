@@ -147,6 +147,36 @@ Only a proposal so far, none of it is in the code.
 - **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces steps 3 and 4 below.
 - **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
 - **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
+- **Non-months**, see below.
+- **Moving events after months are reordered.** An event stores the position of its month, so after months are moved, inserted or deleted, events in notes point to a different month. After the settings close, the plugin should offer to update the notes, the same way as after a renaming. Until then there is only a warning on the Months page.
+
+### Non-months
+
+Festivals in Greyhawk and Faerûn stand between months and are not months themselves. Today they are ordinary short months. The name is general on purpose: whether it is a festival, a holiday or a few extra days is up to the name of the item.
+
+**Step 1, enough for Greyhawk**
+
+- A month gets a switch, **Not a month**. The Greyhawk preset turns it on for Needfest, Growfest, Richfest and Brewfest.
+- *Order* and *number* are two different things. The order is the position in the list, which is what `month` in a note and in the settings already means. It does not change, so existing events stay valid. The number is for people (Fireseek 1, Readying 2, Needfest none). It is not saved, it is computed by skipping non-months. Nothing shows it yet; it is there for a future date format.
+- Events repeating **By months** get a choice of what to count. It is shown only when the calendar has a non-month:
+
+  | Choice | Repeats | In the note |
+  | --- | --- | --- |
+  | Months (default) | every month, skips non-months | `unit: month` |
+  | Non-months | every non-month, skips months | `unit: month, count: nonMonths` |
+  | Both | months and non-months | `unit: month, count: both` |
+
+- The interval counts only what is chosen: every 2nd non-month from Needfest falls on Needfest, Richfest and Needfest again.
+- The choice depends on where the event starts, so that it always takes place on its first day. In a non-month: Non-months (preselected) or Both. In a month: Months or Both. The same is checked for events written by hand.
+- Monthly events that already exist start to skip festivals once these are marked as non-months. This is intended.
+- Repeating by days, weeks and years does not change. A weekly event such as The Mass of Knowledge still falls on every Godsday, during festivals too.
+
+**Step 2, needed for Faerûn**
+
+- **Days outside the week.** Optionally, the days of a non-month have no weekday and the week continues after them. Repeating by weeks has to leave them out, otherwise the event would move by a day after every festival.
+- **Non-months that exist only in some years.** Shieldmeet comes once in four years, so its length is 0 in the other years. Today a month needs at least 1 day.
+- **Display.** A page of its own is a waste for a single day, so it should be shown with the month before it.
+- A Faerûn preset, once all of this works.
 
 ## Release in the Obsidian directory
 
