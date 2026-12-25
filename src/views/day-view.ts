@@ -143,14 +143,14 @@ export class DayView extends ItemView implements HoverParent {
     weatherIcon(el, weather.sky);
     const text = el.createDiv({ cls: "custom-calendars-weather-text" });
     text.createDiv({ text: formatWeather(weather, unit) });
-    const details = [WIND_NAMES[weather.wind]];
-    const isOwn = weather.override !== undefined && compareDates(weather.override.date, date) === 0;
-    if (weather.override !== undefined) {
-      details.push(isOwn ? "Set by hand" : `Influenced by ${monthName(cal, weather.override.date.month)} ${weather.override.date.day}`);
-    }
-    text.createDiv({ cls: "custom-calendars-weather-details", text: details.join(" · ") });
+    text.createDiv({ cls: "custom-calendars-weather-details", text: WIND_NAMES[weather.wind] });
 
-    const edit = iconButton(el, "pencil", "Change weather", () =>
+    // The pencil tells where the weather comes from: filled = set by hand, colored = influenced by a day set by hand.
+    const source = weather.override?.date;
+    const isOwn = source !== undefined && compareDates(source, date) === 0;
+    const isInfluenced = source !== undefined && !isOwn;
+    const label = isInfluenced ? `Change weather\nInfluenced by ${monthName(cal, source.month)} ${source.day}` : "Change weather";
+    const edit = iconButton(el, "pencil", label, () =>
       new WeatherModal(this.app, {
         calendar: cal,
         date,
@@ -165,6 +165,7 @@ export class DayView extends ItemView implements HoverParent {
       }).open(),
     );
     edit.toggleClass("mod-set", isOwn);
+    edit.toggleClass("mod-influenced", isInfluenced);
   }
 
   private renderMoons(entry: CalendarEntry, date: CalDate): void {

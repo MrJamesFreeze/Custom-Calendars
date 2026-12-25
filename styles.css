@@ -667,8 +667,9 @@
   height: 28px;
 }
 
-/* A filled pencil on a day set by hand, like the flag on the current date */
-.custom-calendars-weather > .clickable-icon.mod-set {
+/* A filled pencil on a day set by hand, like the flag on the current date. Days that it influences have only the color. */
+.custom-calendars-weather > .clickable-icon.mod-set,
+.custom-calendars-weather > .clickable-icon.mod-influenced {
   color: var(--text-accent);
 }
 
