@@ -4,15 +4,19 @@ import { dayOfEvent, eventsByDay } from "../core/events";
 import { moonPhases } from "../core/moons";
 import { seasonAt } from "../core/seasons";
 import type { CalDate } from "../core/types";
+import { removeOverride, setOverride, weatherOn } from "../core/weather";
+import { WIND_NAMES, formatWeather } from "../core/weather-format";
 import { formatYear } from "../core/years";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
 import { displayName } from "../ui/fields";
 import { fitText } from "../ui/fit-text";
 import { moonIcon } from "../ui/moon-icon";
+import { weatherIcon } from "../ui/weather-icon";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-actions";
 import { DAY_VIEW_TYPE } from "./view-types";
+import { WeatherModal } from "./weather-modal";
 import { GoToDateModal } from "./go-to-date-modal";
 import { calendarSwitch, iconButton, isUsable, linkToNote, redraw } from "./shared";
 
@@ -78,6 +82,7 @@ export class DayView extends ItemView implements HoverParent {
     const date = state.getSelected(entry);
     calendarSwitch(contentEl, this.plugin, entry);
     this.renderHeader(entry, date);
+    this.renderWeather(entry, date);
     this.renderMoons(entry, date);
     this.renderEvents(entry, date);
   }
@@ -126,6 +131,39 @@ export class DayView extends ItemView implements HoverParent {
       const el = details.createSpan({ cls: "custom-calendars-season", text: displayName(season.name) });
       el.setCssProps({ "--custom-calendars-season": season.color });
     }
+  }
+
+  private renderWeather(entry: CalendarEntry, date: CalDate): void {
+    const cal = entry.calendar;
+    const weather = weatherOn(cal, date);
+    if (weather === undefined) return;
+    const unit = this.plugin.settings.temperatureUnit;
+
+    const el = this.contentEl.createDiv({ cls: "custom-calendars-weather" });
+    weatherIcon(el, weather.sky);
+    const text = el.createDiv({ cls: "custom-calendars-weather-text" });
+    text.createDiv({ text: formatWeather(weather, unit) });
+    const details = [WIND_NAMES[weather.wind]];
+    if (weather.override !== undefined) {
+      const isOwn = compareDates(weather.override.date, date) === 0;
+      details.push(isOwn ? "Set by hand" : `Influenced by ${monthName(cal, weather.override.date.month)} ${weather.override.date.day}`);
+    }
+    text.createDiv({ cls: "custom-calendars-weather-details", text: details.join(" · ") });
+
+    iconButton(el, "pencil", "Change weather", () =>
+      new WeatherModal(this.app, {
+        calendar: cal,
+        date,
+        weather,
+        unit,
+        onSubmit: (override) => {
+          if (cal.weather === undefined) return;
+          const { overrides } = cal.weather;
+          cal.weather.overrides = override === undefined ? removeOverride(overrides, date) : setOverride(overrides, override);
+          this.plugin.requestSave();
+        },
+      }).open(),
+    );
   }
 
   private renderMoons(entry: CalendarEntry, date: CalDate): void {

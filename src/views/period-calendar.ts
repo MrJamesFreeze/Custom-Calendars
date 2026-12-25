@@ -125,7 +125,7 @@ export class PeriodCalendar {
     grid.toggleClass("mod-names", showNames);
     drawing.drawWeekdays(grid);
     const weeks = period === "week" ? [buildWeek(cal, events, shown)] : buildMonth(cal, events, shown.year, shown.month);
-    for (const week of weeks) drawing.drawWeek(grid, week, eventsPerDay);
+    for (const week of weeks) drawing.drawWeek(grid, week, eventsPerDay, { withWeather: period === "week" });
     return grid;
   }
 

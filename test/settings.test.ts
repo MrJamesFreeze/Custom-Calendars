@@ -25,6 +25,7 @@ const withCalendars = (): CustomCalendarsSettings => ({
   eventFolder: "",
   calendarView: { eventsPerDay: 5 },
   dayView: { moonInfo: "tooltip" },
+  temperatureUnit: "fahrenheit",
 });
 
 describe("loading settings", () => {
@@ -50,6 +51,20 @@ describe("loading settings", () => {
     const eventsPerDay = (value: unknown): number =>
       normalizeSettings({ calendarView: { eventsPerDay: value } }).calendarView.eventsPerDay;
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
+  });
+
+  it("keeps the weather and drops days set by hand that make no sense", () => {
+    const settings = withCalendars();
+    const day = { date: { year: 996, month: 2, day: 22 }, temperature: -14, sky: "blizzard", wind: "gale", reach: 3 } as const;
+    const weather = { enabled: true, seed: 7, overrides: [day, { ...day, date: { year: 996, month: 3, day: 1 }, from: day.date }] };
+    const calendar = settings.calendars[0]!.calendar;
+    calendar.weather = weather;
+    calendar.seasons[0]!.weather = { low: 1, high: 9, precipitation: 50, overcast: 20, strongWind: 5 };
+    expect(normalizeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
+
+    const broken = { ...calendar, weather: { enabled: 1, overrides: [day, { ...day, sky: "toString" }, { ...day, date: "today" }, 5] } };
+    expect(normalizeCalendar(broken)?.weather).toEqual({ enabled: false, seed: 0, overrides: [day] });
+    expect(normalizeCalendar(gregorian)).not.toHaveProperty("weather");
   });
 
   it("keeps leap rules with their conditions", () => {

@@ -22,6 +22,7 @@ export interface NumberFieldOptions extends FieldOptions {
   /** The default is true: whole numbers only. */
   integer?: boolean;
   min?: number;
+  max?: number;
 }
 
 /** Prepares the row: hides the left column with the name so that the fields get the full width. */
@@ -83,6 +84,7 @@ function createNumberInput(
   input.type = "number";
   input.step = integer ? "1" : "any";
   if (options.min !== undefined) input.min = String(options.min);
+  if (options.max !== undefined) input.max = String(options.max);
   input.addClass("custom-calendars-number");
   if (options.placeholder !== undefined) text.setPlaceholder(options.placeholder);
   // Moving to the field selects the whole number, so typing replaces it instead of adding to it ("30" -> "3028").
@@ -97,7 +99,8 @@ function createNumberInput(
       : !input.validity.badInput &&
         Number.isFinite(n) &&
         (!integer || Number.isInteger(n)) &&
-        (options.min === undefined || n >= options.min);
+        (options.min === undefined || n >= options.min) &&
+        (options.max === undefined || n <= options.max);
     input.toggleClass("custom-calendars-invalid", !valid);
     if (valid) apply(empty ? undefined : n);
   });
@@ -119,6 +122,14 @@ export function selectField(
   const dropdown = new DropdownComponent(createFieldEl(setting, options));
   labels.forEach((label, i) => dropdown.addOption(String(i), displayName(label)));
   dropdown.setValue(String(selected)).onChange((value) => apply(Number(value)));
+}
+
+/** A text in a table that cannot be edited there, with the same header as the fields have. */
+export function textCell(setting: Setting, options: FieldOptions, text: string): void {
+  const el = setting.controlEl.createDiv({ cls: "custom-calendars-field" });
+  if (options.wide === true) el.addClass("mod-wide");
+  el.createSpan({ cls: "custom-calendars-caption", text: options.label });
+  el.createSpan({ cls: "custom-calendars-cell", text });
 }
 
 /** Short text between fields, for example a unit ("days"). */

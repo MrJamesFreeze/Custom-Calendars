@@ -6,11 +6,12 @@ import {
   type SettingDefinitionItem,
   type SettingDefinitionRender,
 } from "obsidian";
-import type { CalendarDef } from "../core/types";
+import type { CalendarDef, TemperatureUnit } from "../core/types";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
 import { presets } from "../presets";
-import { type CalendarEditor, calendarPage, controlKey } from "./calendar-page";
+import { calendarPage, controlKey } from "./calendar-page";
+import type { CalendarEditor } from "./page-parts";
 import { ConfirmModal } from "../ui/confirm-modal";
 import {
   type CalendarEntry,
@@ -36,6 +37,7 @@ const EVENT_PROPERTY_KEY = "eventProperty";
 const EVENT_FOLDER_KEY = "eventFolder";
 const EVENTS_PER_DAY_KEY = "calendarView/eventsPerDay";
 const MOON_INFO_KEY = "dayView/moonInfo";
+const TEMPERATURE_KEY = "temperatureUnit";
 
 export class CustomCalendarsSettingTab extends PluginSettingTab {
   private readonly listeners = new Set<() => void>();
@@ -121,6 +123,21 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
           },
         ],
       },
+      {
+        type: "group",
+        heading: "Weather",
+        items: [
+          {
+            name: "Temperature unit",
+            desc: "How temperatures are shown and entered. You turn the weather on in every calendar separately.",
+            control: {
+              type: "dropdown",
+              key: TEMPERATURE_KEY,
+              options: { celsius: "Celsius (°C)", fahrenheit: "Fahrenheit (°F)" } satisfies Record<TemperatureUnit, string>,
+            },
+          },
+        ],
+      },
     ];
   }
 
@@ -139,6 +156,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     if (key === EVENT_FOLDER_KEY) return settings.eventFolder;
     if (key === EVENTS_PER_DAY_KEY) return settings.calendarView.eventsPerDay;
     if (key === MOON_INFO_KEY) return settings.dayView.moonInfo;
+    if (key === TEMPERATURE_KEY) return settings.temperatureUnit;
     for (const entry of settings.calendars) {
       if (key === controlKey(entry, "name")) return entry.calendar.name;
       if (key === controlKey(entry, "weekRestartsEachMonth")) return entry.calendar.weekRestartsEachMonth;
@@ -166,6 +184,12 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     if (key === EVENTS_PER_DAY_KEY) {
       settings.calendarView.eventsPerDay = toEventsPerDay(value);
       this.changed();
+      return;
+    }
+    if (key === TEMPERATURE_KEY && (value === "celsius" || value === "fahrenheit")) {
+      settings.temperatureUnit = value;
+      this.changed();
+      this.update(); // the pages of calendars show temperatures too
       return;
     }
     if (key === MOON_INFO_KEY && (value === "beside" || value === "tooltip")) {
@@ -204,6 +228,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     return {
       app: this.app,
       entry,
+      temperatureUnit: () => this.customCalendars.settings.temperatureUnit,
       problems: () => calendarProblems(this.customCalendars.settings, entry),
       changed: () => this.changed(),
       replace: (calendar, focus) => {

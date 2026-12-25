@@ -4,11 +4,14 @@ import { shortName } from "../core/editing";
 import { dayOfEvent, occurrenceOn } from "../core/events";
 import type { DayCell } from "../core/month";
 import type { CalDate, Weekday } from "../core/types";
+import { weatherOn } from "../core/weather";
+import { WIND_NAMES, formatDegrees, formatWeather } from "../core/weather-format";
 import { type DayLines, layoutWeek, limitLines } from "../core/week-layout";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems } from "../events/event-actions";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
+import { weatherIcon } from "../ui/weather-icon";
 import { linkToNote } from "./shared";
 
 /** What differs between the calendars that use the grid: which day is selected and what happens with a day. */
@@ -56,13 +59,22 @@ export class CalendarGrid {
   }
 
   /** `eventsPerDay` is the height of the days. The events above it are only counted. */
-  drawWeek(grid: HTMLElement, week: readonly (DayCell<CalendarEvent> | null)[], eventsPerDay: number): void {
+  drawWeek(
+    grid: HTMLElement,
+    week: readonly (DayCell<CalendarEvent> | null)[],
+    eventsPerDay: number,
+    { withWeather = false } = {},
+  ): void {
     const row = grid.createDiv({ cls: "custom-calendars-week", attr: { role: "row" } });
     row.setCssProps({ "--custom-calendars-lines": String(eventsPerDay) });
     const days = limitLines(layoutWeek(this.entry.calendar, week), eventsPerDay);
     week.forEach((cell, i) => {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
-      else this.drawEvents(this.drawDay(row, cell, this.entry.calendar.weekdays[i]), cell, days[i]);
+      else {
+        const day = this.drawDay(row, cell, this.entry.calendar.weekdays[i]);
+        if (withWeather) this.drawWeather(day, cell.date);
+        this.drawEvents(day, cell, days[i]);
+      }
     });
   }
 
@@ -97,6 +109,16 @@ export class CalendarGrid {
     });
     el.addEventListener("contextmenu", (evt) => this.openDayMenu(evt, cell));
     return el;
+  }
+
+  private drawWeather(day: HTMLElement, date: CalDate): void {
+    const weather = weatherOn(this.entry.calendar, date);
+    if (weather === undefined) return;
+    const unit = this.plugin.settings.temperatureUnit;
+    const el = day.createDiv({ cls: "custom-calendars-day-weather" });
+    el.setAttrs({ role: "img", "aria-label": `${formatWeather(weather, unit)}\n${WIND_NAMES[weather.wind]}` });
+    weatherIcon(el, weather.sky);
+    el.createSpan({ text: formatDegrees(weather.temperature, unit) });
   }
 
   /**

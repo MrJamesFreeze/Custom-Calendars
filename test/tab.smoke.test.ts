@@ -31,6 +31,7 @@ function twoCalendars(): CustomCalendarsSettings {
     eventFolder: "",
     calendarView: { eventsPerDay: 3 },
     dayView: { moonInfo: "beside" },
+    temperatureUnit: "celsius",
   };
 }
 
@@ -207,6 +208,64 @@ describe("list of calendars", () => {
   });
 });
 
+describe("weather page", () => {
+  const names = (t: ReturnType<typeof open>): (string | undefined)[] => (t.page(0, "Weather").items ?? []).map((d) => d.heading ?? d.name);
+  const flip = (t: ReturnType<typeof open>, on: boolean): void => {
+    const definition = must(t.page(0, "Weather").items?.find((d) => d.name === "Generate weather"));
+    must(render(definition).setting.components.find((c): c is ToggleComponent => c instanceof ToggleComponent)).flip(on);
+  };
+
+  it("shows its settings only after the weather is turned on, and keeps them when it is turned off", () => {
+    const t = open();
+    expect(names(t)).toEqual(["This calendar needs attention", "Generate weather"]);
+    expect(t.page(0, "Weather").displayValue?.()).toBe("Off");
+    flip(t, true);
+    expect(names(t)).toEqual(expect.arrayContaining(["Seed", "Weather by season", "Days set by hand"]));
+    expect(t.page(0, "Weather").displayValue?.()).toBe("On");
+    const seed = must(t.cal(0).weather).seed;
+    flip(t, false);
+    flip(t, true);
+    expect(t.cal(0).weather?.seed).toBe(seed);
+  });
+
+  it("edits the weather of a season in the chosen unit and reports nonsense", () => {
+    const t = open();
+    flip(t, true);
+    const season = (index: number) => {
+      const list = must(t.page(0, "Weather").items?.find((d) => d.heading === "Weather by season"));
+      return render(must(list.items?.[index])).field;
+    };
+    expect(season(4)("Lowest °C").value).toBe("-7");
+    typeInto(season(4)("Lowest °C"), "-20");
+    expect(t.cal(0).seasons[4]?.weather).toMatchObject({ low: -20, high: 2, precipitation: 40 });
+    typeInto(season(4)("Rain %"), "120");
+    expect(t.cal(0).seasons[4]?.weather?.precipitation).toBe(40);
+
+    t.tab.setControlValue("temperatureUnit", "fahrenheit");
+    expect(season(4)("Lowest °F").value).toBe("-4");
+    typeInto(season(4)("Lowest °F"), "50");
+    expect(t.cal(0).seasons[4]?.weather?.low).toBeCloseTo(10);
+    expect(t.page(0).status?.()).toBe("warning");
+  });
+
+  it("asks for seasons first and lists days set by hand", () => {
+    const t = open();
+    flip(t, true);
+    must(t.cal(0).weather).overrides = [
+      { date: { year: 996, month: 2, day: 22 }, temperature: -14, sky: "blizzard", wind: "gale", reach: 3 },
+    ];
+    t.tab.update();
+    const list = must(t.page(0, "Weather").items?.find((d) => d.heading === "Days set by hand"));
+    expect(list.items?.[0]).toMatchObject({ name: "Fireseek 22, CY 996", desc: "−14\u00a0°C, blizzard, gale · reach 3 days" });
+    list.onDelete?.(0);
+    expect(t.cal(0).weather?.overrides).toEqual([]);
+
+    t.cal(0).seasons.length = 0;
+    t.tab.update();
+    expect(names(t)).toContain("Add seasons first");
+  });
+});
+
 it("sets how many events fit in a day of the calendar view", () => {
   const t = open();
   const control = must(t.root().find((d) => d.heading === "Calendar view")?.items?.[0]?.control);
@@ -237,7 +296,7 @@ describe("calendar page", () => {
     const [group, ...others] = (open().page(0).items ?? []).filter((d) => d.type === "group");
     expect(others).toEqual([]);
     expect(group?.heading).toBe("Structure");
-    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Categories"]);
+    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Weather", "Categories"]);
   });
 
   it("renames a calendar everywhere and rejects empty or duplicate names", () => {

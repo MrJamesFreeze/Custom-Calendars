@@ -1,4 +1,5 @@
 import { validateCalendar } from "../core/calendar";
+import { seasonWeather } from "../core/climate";
 import { evenPhaseDays } from "../core/phase-days";
 import type {
   CalDate,
@@ -10,8 +11,14 @@ import type {
   MonthDef,
   MoonDef,
   SeasonDef,
+  SeasonWeather,
+  TemperatureUnit,
+  WeatherDef,
+  WeatherOverride,
   Weekday,
 } from "../core/types";
+import { SKY_NAMES, WIND_NAMES } from "../core/weather-format";
+import { weatherProblems } from "../core/weather";
 
 // The data that the plugin saves to data.json, and loading it safely.
 // The file may be from an older version, edited by hand or damaged, so every field is checked
@@ -57,6 +64,7 @@ export interface CustomCalendarsSettings {
   eventFolder: string;
   calendarView: CalendarViewSettings;
   dayView: DayViewSettings;
+  temperatureUnit: TemperatureUnit;
 }
 
 export const DEFAULT_EVENT_PROPERTY = "event";
@@ -70,6 +78,7 @@ export function defaultSettings(): CustomCalendarsSettings {
     eventFolder: "",
     calendarView: { eventsPerDay: EVENTS_PER_DAY.default },
     dayView: { moonInfo: "beside" },
+    temperatureUnit: "celsius",
   };
 }
 
@@ -132,24 +141,58 @@ function parseMoon(v: Record<string, unknown>): MoonDef {
   return moon;
 }
 
+function parseSeason(v: Record<string, unknown>): SeasonDef {
+  const season: SeasonDef = { name: str(v.name, ""), color: str(v.color, "#888888"), month: num(v.month, 1), day: num(v.day, 1) };
+  if (isRecord(v.weather)) {
+    const usual = seasonWeather(season);
+    const { weather } = v;
+    const percent = (key: keyof SeasonWeather): number => Math.min(100, Math.max(0, num(weather[key], usual[key])));
+    season.weather = {
+      low: num(weather.low, usual.low),
+      high: num(weather.high, usual.high),
+      precipitation: percent("precipitation"),
+      overcast: percent("overcast"),
+      strongWind: percent("strongWind"),
+    };
+  }
+  return season;
+}
+
+/** Is `key` one of the keys of the object? Used for values that must be from a list. */
+const isKeyOf = <T extends object>(object: T, key: unknown): key is keyof T => typeof key === "string" && Object.hasOwn(object, key);
+
+function parseWeather(v: unknown): WeatherDef | undefined {
+  if (!isRecord(v)) return undefined;
+  const nowhere: CalDate = { year: 0, month: 0, day: 0 };
+  const overrides = records(v.overrides).flatMap((o): WeatherOverride[] => {
+    if (!isRecord(o.date) || !isKeyOf(SKY_NAMES, o.sky) || !isKeyOf(WIND_NAMES, o.wind)) return [];
+    const override: WeatherOverride = {
+      date: parseDate(o.date, nowhere),
+      temperature: num(o.temperature, 10),
+      sky: o.sky,
+      wind: o.wind,
+      reach: Math.max(0, Math.round(num(o.reach, 0))),
+    };
+    if (isRecord(o.from)) override.from = parseDate(o.from, override.date);
+    return [override];
+  });
+  return { enabled: v.enabled === true, seed: Math.round(num(v.seed, 0)), overrides };
+}
+
 export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
   if (!isRecord(raw)) return undefined;
   const weekdays: Weekday[] = records(raw.weekdays).map((w) => {
     const name = str(w.name, "");
     return { name, abbr: str(w.abbr, "") };
   });
-  const seasons: SeasonDef[] = records(raw.seasons).map((s) => ({
-    name: str(s.name, ""),
-    color: str(s.color, "#888888"),
-    month: num(s.month, 1),
-    day: num(s.day, 1),
-  }));
+  const seasons = records(raw.seasons).map(parseSeason);
   const moons = records(raw.moons).map(parseMoon);
   const categories: CategoryDef[] = records(raw.categories).map((c) => ({
     name: str(c.name, ""),
     color: str(c.color, "#888888"),
   }));
 
+  const weather = parseWeather(raw.weather);
   return {
     name: str(raw.name, "Calendar"),
     weekdays,
@@ -161,6 +204,7 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
     moons,
     categories,
     current: parseDate(raw.current, { year: 1, month: 1, day: 1 }),
+    ...(weather === undefined ? {} : { weather }),
   };
 }
 
@@ -172,6 +216,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
   settings.eventFolder = str(raw.eventFolder, "");
   if (isRecord(raw.calendarView)) settings.calendarView.eventsPerDay = toEventsPerDay(raw.calendarView.eventsPerDay);
   if (isRecord(raw.dayView) && raw.dayView.moonInfo === "tooltip") settings.dayView.moonInfo = "tooltip";
+  if (raw.temperatureUnit === "fahrenheit") settings.temperatureUnit = "fahrenheit";
   const usedIds = new Set<string>();
   for (const item of records(raw.calendars)) {
     const calendar = normalizeCalendar(item.calendar);
@@ -224,7 +269,7 @@ export function isNameTaken(settings: CustomCalendarsSettings, name: string, exc
 
 /** Problems of a calendar, including that its name must be unique among calendars (events refer to it by name). */
 export function calendarProblems(settings: CustomCalendarsSettings, entry: CalendarEntry): string[] {
-  const problems = validateCalendar(entry.calendar);
+  const problems = [...validateCalendar(entry.calendar), ...weatherProblems(entry.calendar)];
   if (entry.calendar.name.trim() !== "" && isNameTaken(settings, entry.calendar.name, entry.id)) {
     problems.unshift("Another calendar already uses this name. Events refer to calendars by name.");
   }
