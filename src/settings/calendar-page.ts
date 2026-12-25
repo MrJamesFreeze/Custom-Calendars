@@ -11,8 +11,9 @@ import {
   removeWeekday,
   shortName,
 } from "../core/editing";
+import { eraName, moonName, nameOrPosition, weekdayName } from "../core/names";
 import type { CalendarDef, MonthDef } from "../core/types";
-import type { CalendarEntry } from "./data";
+import { type CalendarEntry, type UnknownCategory, sameName } from "./data";
 import { dateFields } from "../ui/date-fields";
 import {
   colorField,
@@ -21,6 +22,7 @@ import {
   optionalNumberField,
   selectField,
   textField,
+  uniqueNameField,
   unit,
 } from "../ui/fields";
 import { LeapModal } from "./leap-modal";
@@ -129,14 +131,14 @@ function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
       onDelete: cal.weekdays.length > 1 ? (index) => editor.replace(removeWeekday(cal, index)) : undefined,
       items: cal.weekdays.map((day, i) =>
         row(`Weekday ${i + 1}`, (setting) => {
-          const name = textField(setting, { label: "Name", placeholder: "Weekday name", wide: true }, day.name, (value) => {
+          const name = textField(setting, { label: "Name", placeholder: nameOrPosition("Weekday", "", i), wide: true }, day.name, (value) => {
             day.name = value;
             short.placeholder = shortHint();
             editor.changed();
           });
           editor.focusIfNew(day, name);
           // The empty field shows the short name that will be used instead.
-          const shortHint = (): string => shortName(day.name) || "Short";
+          const shortHint = (): string => shortName(weekdayName(cal, i));
           const short = textField(setting, { label: "Short name", placeholder: shortHint() }, day.abbr, (value) => {
             day.abbr = value;
             editor.changed();
@@ -156,7 +158,7 @@ function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
             // The options are filled in again after every change, so that the list shows the names as they were just edited.
             const fill = (): void => {
               setting.controlEl.empty();
-              selectField(setting, { label: "First weekday" }, cal.weekdays.map((d) => d.name), cal.firstWeekday, (i) => {
+              selectField(setting, { label: "First weekday" }, cal.weekdays.map((_, i) => weekdayName(cal, i)), cal.firstWeekday, (i) => {
                 cal.firstWeekday = i;
                 editor.changed();
               });
@@ -198,13 +200,13 @@ function monthsPage(editor: CalendarEditor): SettingDefinitionPage {
       },
       onReorder: (from, to) => editor.replace(moveMonth(cal, from, to)),
       onDelete: cal.months.length > 1 ? (index) => editor.replace(removeMonth(cal, index)) : undefined,
-      items: cal.months.map((month, i) => row(`Month ${i + 1}`, (setting) => monthRow(editor, setting, month))),
+      items: cal.months.map((month, i) => row(`Month ${i + 1}`, (setting) => monthRow(editor, setting, month, i))),
     },
   ]);
 }
 
-function monthRow(editor: CalendarEditor, setting: Setting, month: MonthDef): void {
-  const name = textField(setting, { label: "Name", placeholder: "Month name", wide: true }, month.name, (value) => {
+function monthRow(editor: CalendarEditor, setting: Setting, month: MonthDef, index: number): void {
+  const name = textField(setting, { label: "Name", placeholder: nameOrPosition("Month", "", index), wide: true }, month.name, (value) => {
     month.name = value;
     editor.changed();
   });
@@ -226,7 +228,7 @@ function monthRow(editor: CalendarEditor, setting: Setting, month: MonthDef): vo
       .setIcon("calendar-plus")
       .setTooltip("Leap days")
       .onClick(() =>
-        new LeapModal(editor.app, month, () => {
+        new LeapModal(editor.app, month, nameOrPosition("Month", month.name, index), () => {
           refresh();
           editor.changed();
         }).open(),
@@ -268,7 +270,7 @@ function erasPage(editor: CalendarEditor): SettingDefinitionPage {
               : undefined,
           items: cal.eras.map((era, i) =>
             row(`Era ${i + 1}`, (setting) => {
-              const name = textField(setting, { label: "Name", placeholder: "Era name", wide: true }, era.name, (value) => {
+              const name = textField(setting, { label: "Name", placeholder: nameOrPosition("Era", "", i), wide: true }, era.name, (value) => {
                 era.name = value;
                 editor.changed();
               });
@@ -293,7 +295,7 @@ function erasPage(editor: CalendarEditor): SettingDefinitionPage {
       ],
     ),
     // For eras, their names are more useful than their number.
-    displayValue: () => cal.eras.map((era) => displayName(era.name)).join(", "),
+    displayValue: () => cal.eras.map((_, i) => eraName(cal, i)).join(", "),
   };
 }
 
@@ -337,7 +339,7 @@ function seasonsPage(editor: CalendarEditor): SettingDefinitionPage {
             season.color = value;
             editor.changed();
           });
-          const name = textField(setting, { label: "Name", placeholder: "Season name", wide: true }, season.name, (value) => {
+          const name = textField(setting, { label: "Name", placeholder: nameOrPosition("Season", "", i), wide: true }, season.name, (value) => {
             season.name = value;
             editor.changed();
           });
@@ -388,7 +390,7 @@ function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
       onDelete: (index) => editor.replace({ ...cal, moons: cal.moons.filter((_, i) => i !== index) }),
       items: cal.moons.map((moon, i) =>
         row(`Moon ${i + 1}`, (setting) => {
-          const name = textField(setting, { label: "Name", placeholder: "Moon name", wide: true }, moon.name, (value) => {
+          const name = textField(setting, { label: "Name", placeholder: nameOrPosition("Moon", "", i), wide: true }, moon.name, (value) => {
             moon.name = value;
             editor.changed();
           });
@@ -418,7 +420,7 @@ function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
               .setIcon("moon")
               .setTooltip("Uneven phases")
               .onClick(() =>
-                new PhasesModal(editor.app, moon, () => {
+                new PhasesModal(editor.app, moon, moonName(cal, i), () => {
                   refresh();
                   editor.changed();
                 }).open(),
@@ -455,7 +457,13 @@ function categoriesPage(editor: CalendarEditor): SettingDefinitionPage {
             category.color = value;
             editor.changed();
           });
-          const name = textField(setting, { label: "Name", placeholder: "Category name", wide: true }, category.name, (value) => {
+          const problemWith = (value: string): string | undefined => {
+            if (value.trim() === "") return "A name is required";
+            const isTaken = cal.categories.some((other) => other !== category && sameName(other.name, value));
+            return isTaken ? "Another category already uses this name" : undefined;
+          };
+          const options = { label: "Name", placeholder: "Category name", wide: true };
+          const name = uniqueNameField(setting, options, category.name, problemWith, (value) => {
             category.name = value;
             editor.changed();
           });
@@ -463,5 +471,49 @@ function categoriesPage(editor: CalendarEditor): SettingDefinitionPage {
         }),
       ),
     },
+    {
+      type: "list",
+      heading: "Used in notes, but not defined",
+      visible: () => editor.unknownCategories().length > 0,
+      // A getter, so that the notes are read when the page opens and not when the plugin starts.
+      get items() {
+        return editor.unknownCategories().map((unknown) => unknownCategoryRow(editor, unknown));
+      },
+    },
   ]);
 }
+
+/** A category that some events name, although the calendar does not have it. It can be added, or removed from the events. */
+function unknownCategoryRow(editor: CalendarEditor, { name, count }: UnknownCategory): SettingDefinition {
+  const cal = editor.entry.calendar;
+  return {
+    name,
+    desc: eventCount(count),
+    searchable: false,
+    render: (setting) => {
+      setting.addExtraButton((button) =>
+        button
+          .setIcon("plus")
+          .setTooltip("Add category")
+          .onClick(() => {
+            const category = { name, color: distinctColor(cal.categories.map((c) => c.color)) };
+            editor.replace({ ...cal, categories: [...cal.categories, category] });
+          }),
+      );
+      setting.addExtraButton((button) =>
+        button
+          .setIcon("trash-2")
+          .setTooltip("Remove from notes")
+          .onClick(() => editor.removeFromNotes(name)),
+      );
+      // The user may give this name to a category above, or change the notes.
+      return editor.onChanged(() => {
+        const current = editor.unknownCategories().find((unknown) => sameName(unknown.name, name));
+        setting.settingEl.toggle(current !== undefined);
+        if (current !== undefined) setting.setDesc(eventCount(current.count));
+      });
+    },
+  };
+}
+
+const eventCount = (count: number): string => (count === 1 ? "1 event" : `${count} events`);

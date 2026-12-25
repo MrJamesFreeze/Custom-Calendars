@@ -41,7 +41,8 @@ function must<T>(value: T | undefined | null, what = "value"): T {
 }
 
 function open(settings: CustomCalendarsSettings = twoCalendars()) {
-  const plugin = { settings, requestSave: vi.fn(), saveNow: vi.fn(() => Promise.resolve()), settingsClosed: vi.fn() };
+  const events: { entry: { category?: string } }[] = [];
+  const plugin = { settings, eventIndex: { get: () => events, onChange: vi.fn() }, registerEvent: vi.fn(), requestSave: vi.fn(), saveNow: vi.fn(() => Promise.resolve()), settingsClosed: vi.fn() };
   const tab = new CustomCalendarsSettingTab(new App() as never, plugin as never);
   tab.update();
 
@@ -59,7 +60,7 @@ function open(settings: CustomCalendarsSettings = twoCalendars()) {
   /** Draws one row of a list and returns its fields by label. */
   const row = (index: number, name: string, item: number) => render(must(list(index, name).items?.[item], "row"));
   const cal = (index: number) => must(settings.calendars[index]).calendar;
-  return { tab, plugin, settings, root, calendars, pages, page, list, row, cal };
+  return { tab, plugin, events, settings, root, calendars, pages, page, list, row, cal };
 }
 
 function render(definition: Definition) {
@@ -352,13 +353,14 @@ describe("lists", () => {
     expect(t.cal(1).months[0]?.length).toBe(30);
   });
 
-  it("adds empty rows with a hint instead of a made-up name", () => {
+  it("adds empty rows with a hint of what they will be called", () => {
     const t = open();
-    for (const name of ["Weekdays", "Months", "Eras", "Seasons", "Moons", "Categories"]) {
+    const hints = { Weekdays: "Weekday 8", Months: "Month 17", Eras: "Era 2", Seasons: "Season 6", Moons: "Moon 3", Categories: "Category name" };
+    for (const [name, hint] of Object.entries(hints)) {
       must(t.list(0, name).addItem).action(document.createElement("div"));
       const field = t.row(0, name, must(t.list(0, name).items).length - 1).field("Name") as HTMLInputElement;
       expect(field.value).toBe("");
-      expect(field.placeholder).toMatch(/name$/);
+      expect(field.placeholder).toBe(hint);
     }
   });
 
@@ -367,13 +369,85 @@ describe("lists", () => {
     must(t.list(0, "Weekdays").addItem).action(document.createElement("div"));
     const { field } = t.row(0, "Weekdays", 7);
     const short = field("Short name") as HTMLInputElement;
-    expect(short.placeholder).toBe("Short");
+    expect(short.placeholder).toBe("W8");
     field("Name").dispatchEvent(new Event("focus"));
     typeInto(field("Name"), "Restday");
     field("Name").dispatchEvent(new Event("blur"));
     expect(short.value).toBe("");
     expect(short.placeholder).toBe("Res");
     expect(t.cal(0).weekdays[7]).toEqual({ name: "Restday", abbr: "" });
+  });
+
+  it("returns the saved number when a field is left with nonsense", () => {
+    const t = open();
+    const { field } = t.row(1, "Months", 0);
+    for (const nonsense of ["", "0", "1.5"]) {
+      typeInto(field("Days"), nonsense);
+      field("Days").dispatchEvent(new Event("blur"));
+      expect(field("Days").value).toBe("31");
+      expect(field("Days").classList.contains("custom-calendars-invalid")).toBe(false);
+    }
+    typeInto(field("Days"), "30");
+    typeInto(field("Days"), "");
+    field("Days").dispatchEvent(new Event("blur"));
+    expect(field("Days").value).toBe("30");
+    expect(t.cal(1).months[0]?.length).toBe(30);
+  });
+
+  it("never saves two categories with the same name", () => {
+    const t = open();
+    const before = t.cal(0).categories.map((c) => c.name);
+    const { field, setting } = t.row(0, "Categories", 0);
+    const error = (): string | undefined => setting.settingEl.querySelector(".custom-calendars-bubble")?.textContent;
+    field("Name").dispatchEvent(new Event("focus"));
+    for (const text of ["Secular Holiday", " secular holidays "]) typeInto(field("Name"), text);
+    expect(error()).toMatch(/already uses this name/);
+    expect(t.cal(0).categories.map((c) => c.name)).toEqual(before); // not even the unfinished "Secular Holiday"
+    typeInto(field("Name"), "Secular Holidays 2");
+    expect(error()).toBeUndefined();
+    expect(t.cal(0).categories[0]?.name).toBe("Secular Holidays 2");
+
+    typeInto(field("Name"), "");
+    field("Name").dispatchEvent(new Event("blur"));
+    expect(field("Name").value).toBe(before[0]);
+    expect(t.cal(0).categories.map((c) => c.name)).toEqual(before);
+  });
+
+  it("offers categories that only notes have", () => {
+    const t = open();
+    const list = (): Definition => must(t.page(0, "Categories").items?.find((d) => d.heading === "Used in notes, but not defined"));
+    const isVisible = (): boolean => (list().visible as () => boolean)();
+    expect(isVisible()).toBe(false);
+    t.events.push(...["Ghosts", " ghosts ", "religious holidays", "Battles", undefined].map((category) => ({ entry: category === undefined ? {} : { category } })));
+    expect(isVisible()).toBe(true);
+    expect(list().items?.map((d) => `${d.name}: ${d.desc}`)).toEqual(["Battles: 1 event", "Ghosts: 2 events"]);
+
+    const count = t.cal(0).categories.length;
+    must(render(must(list().items?.[1])).setting.controlEl.querySelector<HTMLElement>('[aria-label="Add category"]')).click();
+    expect(t.cal(0).categories[count]?.name).toBe("Ghosts");
+    expect(list().items?.map((d) => d.name)).toEqual(["Battles"]);
+  });
+
+  it("says what is wrong with a number", () => {
+    const t = open();
+    const { field, setting } = t.row(1, "Months", 0);
+    const bubble = (): string | undefined => setting.controlEl.querySelector(".custom-calendars-bubble")?.textContent;
+    typeInto(field("Days"), "");
+    expect(bubble()).toBe("A number is required");
+    typeInto(field("Days"), "0");
+    expect(bubble()).toBe("Enter a whole number, at least 1");
+    typeInto(field("Days"), "5");
+    expect(bubble()).toBeUndefined();
+  });
+
+  it("drops a category that never got a name when the settings close", () => {
+    const t = open();
+    const count = t.cal(0).categories.length;
+    must(t.list(0, "Categories").addItem).action(document.createElement("div"));
+    expect(t.row(0, "Categories", count).setting.settingEl.textContent).toMatch(/A name is required/);
+    t.tab.hide();
+    expect(t.cal(0).categories).toHaveLength(count);
+    expect(t.list(0, "Categories").items).toHaveLength(count);
   });
 
   it("keeps tooltips off the fields", () => {

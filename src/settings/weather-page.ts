@@ -1,9 +1,10 @@
 import type { SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { formatDate, isValidDate } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
+import { seasonName } from "../core/names";
 import type { CalendarDef, SeasonWeather, WeatherDef } from "../core/types";
 import { UNITS, WIND_NAMES, formatTemperature, formatWeather, toCelsius, toUnit } from "../core/weather-format";
-import { displayName, numberField, textCell } from "../ui/fields";
+import { numberField, textCell } from "../ui/fields";
 import { type CalendarEditor, TABLE, row, subpage } from "./page-parts";
 
 /** The page about the weather of one calendar: turning it on, the seed, what seasons are like, and days set by hand. */
@@ -105,7 +106,7 @@ function seasonRow(editor: CalendarEditor, cal: CalendarDef, index: number): Set
       editor.changed();
     };
 
-    textCell(setting, { label: "Season", wide: true }, displayName(season.name));
+    textCell(setting, { label: "Season", wide: true }, seasonName(cal, season));
     for (const [key, label] of [["low", "Lowest"], ["high", "Highest"]] as const) {
       numberField(setting, { label: `${label} ${UNITS[unit].symbol}` }, toUnit(current[key], unit), (n) =>
         change(key, toCelsius(n, unit)),

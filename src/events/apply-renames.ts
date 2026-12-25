@@ -1,8 +1,9 @@
-import { type App, Notice, type TFile } from "obsidian";
+import type { App } from "obsidian";
 import type { CustomCalendarsSettings } from "../settings/data";
 import { type NameSnapshot, findRenames, hasRenames, renamedEntries } from "../settings/renames";
 import { ConfirmModal } from "../ui/confirm-modal";
 import { readEventProperty, replaceEvents } from "./note-events";
+import { updateNotes } from "./update-notes";
 
 /** After the settings close: when a calendar or a category was renamed, offers to update the notes. */
 export function offerRenames(app: App, settings: CustomCalendarsSettings, before: NameSnapshot): void {
@@ -28,18 +29,4 @@ export function offerRenames(app: App, settings: CustomCalendarsSettings, before
     ),
     false,
   ).open();
-}
-
-async function updateNotes(app: App, files: TFile[], update: (file: TFile) => Promise<void>): Promise<void> {
-  const failed: string[] = [];
-  for (const file of files) {
-    try {
-      await update(file);
-    } catch {
-      failed.push(file.path); // typically a note with broken YAML
-    }
-  }
-  const done = files.length - failed.length;
-  const summary = done === 1 ? "Updated 1 note." : `Updated ${done} notes.`;
-  new Notice(failed.length === 0 ? summary : `${summary} Could not update: ${failed.join(", ")}`, failed.length === 0 ? 4000 : 0);
 }

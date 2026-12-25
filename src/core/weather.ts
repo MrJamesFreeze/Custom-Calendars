@@ -1,5 +1,6 @@
 import { compareDates, isValidDate, toOrdinal } from "./calendar";
 import { climateOn, seasonWeather } from "./climate";
+import { seasonName } from "./names";
 import { smoothNoise, toUniform } from "./noise";
 import type { CalDate, CalendarDef, SeasonWeather, Sky, WeatherOverride, Wind } from "./types";
 
@@ -142,7 +143,7 @@ export function weatherProblems(cal: CalendarDef): string[] {
   if (cal.weather?.enabled !== true) return [];
   const problems = cal.seasons
     .filter((season) => seasonWeather(season).low > seasonWeather(season).high)
-    .map((season) => `Season "${season.name}": the lowest temperature must not be above the highest.`);
+    .map((season) => `Season "${seasonName(cal, season)}": the lowest temperature must not be above the highest.`);
   const dates = cal.weather.overrides.map((override) => override.date);
   if (dates.some((date) => !isValidDate(cal, date))) problems.push("Weather is set by hand for a day that does not exist.");
   if (dates.some((date, i) => dates.findIndex((other) => compareDates(other, date) === 0) !== i)) {

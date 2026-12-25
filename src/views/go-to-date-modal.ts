@@ -2,6 +2,7 @@ import { type App, Modal, Setting } from "obsidian";
 import { isValidDate } from "../core/calendar";
 import type { CalDate, CalendarDef } from "../core/types";
 import { dateFields } from "../ui/date-fields";
+import { FORM_CLASS, invalidField } from "../ui/fields";
 
 /** A window for jumping to a date. Useful mainly for distant years, which would take long to reach with the arrows. */
 export class GoToDateModal extends Modal {
@@ -16,9 +17,15 @@ export class GoToDateModal extends Modal {
 
   override onOpen(): void {
     this.setTitle("Go to date");
+    this.modalEl.addClass(FORM_CLASS);
     const row = new Setting(this.contentEl).setName("Date");
     const message = this.contentEl.createDiv({ cls: "custom-calendars-error" });
     const submit = (): void => {
+      const invalid = invalidField(this.contentEl);
+      if (invalid !== null) {
+        invalid.focus(); // the reason is right below it
+        return;
+      }
       if (!isValidDate(this.calendar, this.date)) {
         message.setText("This date does not exist in the calendar.");
         return;

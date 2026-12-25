@@ -3,7 +3,8 @@ import { compareDates } from "../core/calendar";
 import { shortName } from "../core/editing";
 import { dayOfEvent, occurrenceOn } from "../core/events";
 import type { DayCell } from "../core/month";
-import type { CalDate, Weekday } from "../core/types";
+import { weekdayName } from "../core/names";
+import type { CalDate, CalendarDef, TemperatureUnit } from "../core/types";
 import { weatherOn } from "../core/weather";
 import { WIND_NAMES, formatDegrees, formatWeather } from "../core/weather-format";
 import { type DayLines, layoutWeek, limitLines } from "../core/week-layout";
@@ -50,12 +51,13 @@ export class CalendarGrid {
 
   drawWeekdays(grid: HTMLElement): void {
     const head = grid.createDiv({ cls: "custom-calendars-week mod-head", attr: { role: "row" } });
-    for (const weekday of this.entry.calendar.weekdays) {
+    const { calendar } = this.entry;
+    calendar.weekdays.forEach((_, i) => {
       const el = head.createDiv({ cls: "custom-calendars-weekday", attr: { role: "columnheader" } });
       // Short or full name: styles.css chooses by the width of the window.
-      el.createSpan({ cls: "mod-short", text: shortWeekday(weekday) });
-      el.createSpan({ cls: "mod-long", text: weekday.name });
-    }
+      el.createSpan({ cls: "mod-short", text: shortWeekday(calendar, i) });
+      el.createSpan({ cls: "mod-long", text: weekdayName(calendar, i) });
+    });
   }
 
   /** `eventsPerDay` is the height of the days. The events above it are only counted. */
@@ -63,7 +65,7 @@ export class CalendarGrid {
     grid: HTMLElement,
     week: readonly (DayCell<CalendarEvent> | null)[],
     eventsPerDay: number,
-    { withWeather = false } = {},
+    { isOnlyWeek = false } = {},
   ): void {
     const row = grid.createDiv({ cls: "custom-calendars-week", attr: { role: "row" } });
     row.setCssProps({ "--custom-calendars-lines": String(eventsPerDay) });
@@ -71,11 +73,33 @@ export class CalendarGrid {
     week.forEach((cell, i) => {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
       else {
-        const day = this.drawDay(row, cell, this.entry.calendar.weekdays[i]);
-        if (withWeather) this.drawWeather(day, cell.date);
+        const day = this.drawDay(row, cell, shortWeekday(this.entry.calendar, i));
+        if (isOnlyWeek) this.drawWeather(day, cell.date);
         this.drawEvents(day, cell, days[i]);
       }
     });
+    const firstDay = row.querySelector<HTMLElement>(".custom-calendars-day:not(.mod-empty)");
+    if (isOnlyWeek && firstDay !== null) this.drawWidest(firstDay);
+  }
+
+  /**
+   * Invisible texts that keep the column with days equally wide in all weeks of the calendar, so that nothing moves when
+   * the user turns to another week: every weekday with the longest number, and the longest temperature.
+   */
+  private drawWidest(day: HTMLElement): void {
+    const { calendar } = this.entry;
+    const el = day.createDiv({ cls: "custom-calendars-widest", attr: { "aria-hidden": "true" } });
+    const longestMonth = Math.max(...calendar.months.map((month) => month.length + (month.leap?.extraDays ?? 0)));
+    const longestNumber = "0".repeat(String(longestMonth).length);
+    calendar.weekdays.forEach((_, i) => {
+      const line = el.createDiv({ cls: "custom-calendars-day-number" });
+      line.createSpan({ cls: "custom-calendars-day-weekday", text: shortWeekday(calendar, i) });
+      line.createSpan({ text: longestNumber });
+    });
+    if (calendar.weather?.enabled !== true) return;
+    const line = el.createDiv({ cls: "custom-calendars-day-weather" });
+    weatherIcon(line, "clear");
+    line.createSpan({ text: LONGEST_DEGREES[this.plugin.settings.temperatureUnit] });
   }
 
   /** A week of the small months in a year. It has no room for events, a day with some only has a different color. */
@@ -87,7 +111,7 @@ export class CalendarGrid {
     }
   }
 
-  private drawDay(row: HTMLElement, cell: DayCell<CalendarEvent>, weekday: Weekday | undefined): HTMLElement {
+  private drawDay(row: HTMLElement, cell: DayCell<CalendarEvent>, weekday: string | undefined): HTMLElement {
     const { actions } = this;
     const isSelected = compareDates(cell.date, actions.selected) === 0;
     const el = row.createDiv({ cls: "custom-calendars-day", attr: { role: "gridcell" } });
@@ -99,7 +123,7 @@ export class CalendarGrid {
 
     const number = el.createDiv({ cls: "custom-calendars-day-number" });
     // Visible only in a narrow week, which has its days below each other and no header.
-    if (weekday !== undefined) number.createSpan({ cls: "custom-calendars-day-weekday", text: shortWeekday(weekday) });
+    if (weekday !== undefined) number.createSpan({ cls: "custom-calendars-day-weekday", text: weekday });
     number.createSpan({ text: String(cell.date.day) });
 
     el.addEventListener("click", (evt) => {
@@ -241,5 +265,9 @@ function tooltip(cell: DayCell<CalendarEvent>): Record<string, string> {
   return cell.events.length === 0 ? {} : { "aria-label": [cell.label, ...cell.events.map((event) => event.name)].join("\n") };
 }
 
+/** Temperatures beyond these are possible only by hand. The column gets wider in such a week. */
+const LONGEST_DEGREES: Record<TemperatureUnit, string> = { celsius: "\u221200°", fahrenheit: "\u221200°", kelvin: "000\u00a0K" };
+
 /** The short name is optional, a missing one is derived from the name. */
-const shortWeekday = (weekday: Weekday): string => weekday.abbr.trim() || shortName(weekday.name);
+const shortWeekday = (cal: CalendarDef, index: number): string =>
+  cal.weekdays[index]?.abbr.trim() || shortName(weekdayName(cal, index));

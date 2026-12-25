@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   calendarProblems,
   defaultSettings,
+  findCategory,
   getDefaultCalendar,
+  hasUnknownCategory,
   normalizeCalendar,
   normalizeSettings,
   uniqueCalendarName,
@@ -11,6 +13,7 @@ import {
 import { presets } from "../src/presets";
 import { blankCalendar } from "../src/presets/blank";
 import { formatDate, validateCalendar } from "../src/core/calendar";
+import { moonName, seasonName, weekdayName } from "../src/core/names";
 import { gregorian } from "../src/presets/gregorian";
 import { greyhawk } from "../src/fixtures/greyhawk";
 
@@ -65,6 +68,27 @@ describe("loading settings", () => {
     const broken = { ...calendar, weather: { enabled: 1, overrides: [day, { ...day, sky: "toString" }, { ...day, date: "today" }, 5] } };
     expect(normalizeCalendar(broken)?.weather).toEqual({ enabled: false, seed: 0, overrides: [day] });
     expect(normalizeCalendar(gregorian)).not.toHaveProperty("weather");
+  });
+
+  it("drops categories that events could not refer to", () => {
+    const categories = ["Battles", "", " battles ", "Travel"].map((name) => ({ name, color: "#112233" }));
+    const calendar = normalizeCalendar({ ...greyhawk, categories })!;
+    expect(calendar.categories.map((c) => c.name)).toEqual(["Battles", "Travel"]);
+  });
+
+  it("recognizes a category that the calendar does not have", () => {
+    expect(findCategory(greyhawk, "religious holidays ")?.name).toBe("Religious Holidays");
+    expect(findCategory({ ...greyhawk, categories: [{ name: "", color: "#112233" }] }, undefined)).toBeUndefined();
+    expect(["Religious Holidays", "RELIGIOUS HOLIDAYS", undefined, "", "Ghosts"].map((c) => hasUnknownCategory(greyhawk, c))).toEqual([
+      false, false, false, false, true,
+    ]);
+  });
+
+  it("calls items without a name by their position", () => {
+    const unnamed = { ...greyhawk, seasons: greyhawk.seasons.map((s) => ({ ...s, name: " " })), moons: [{ ...greyhawk.moons[0]!, name: "" }] };
+    expect(seasonName(unnamed, unnamed.seasons[1]!)).toBe("Season 2");
+    expect(moonName(unnamed, 0)).toBe("Moon 1");
+    expect(weekdayName(greyhawk, 0)).toBe("Starday");
   });
 
   it("keeps leap rules with their conditions", () => {

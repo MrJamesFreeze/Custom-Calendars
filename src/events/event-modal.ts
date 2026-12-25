@@ -2,11 +2,21 @@ import { type App, Modal, Setting, type TFile } from "obsidian";
 import { addDays, compareDates, isValidDate } from "../core/calendar";
 import { eventProblems } from "../core/events";
 import type { CalDate, EventEntry, RepeatUnit } from "../core/types";
-import { type CalendarEntry, type CustomCalendarsSettings, calendarProblems, sameName } from "../settings/data";
+import {
+  type CalendarEntry,
+  type CustomCalendarsSettings,
+  calendarProblems,
+  findCategory,
+  hasUnknownCategory,
+  sameName,
+  usableCategories,
+} from "../settings/data";
 import { dateFields } from "../ui/date-fields";
-import { numberField, selectField, textField } from "../ui/fields";
+import { FORM_CLASS, invalidField, numberField, selectField, textField } from "../ui/fields";
+import { AliasSuggest } from "../ui/alias-suggest";
 import { NoteSuggest } from "../ui/note-suggest";
 import { noteNameProblem } from "./note-events";
+import { UNKNOWN_CATEGORY } from "./unknown-category";
 
 /** Where a new event is written: to the selected note, or to a new one with the given name. */
 export type EventTarget = { file: TFile } | { newNote: string };
@@ -18,8 +28,8 @@ export interface EventFormOptions {
   date: CalDate;
   /** The event being edited. When missing, a new one is created. */
   entry?: EventEntry;
-  /** When the note is given in advance, the form does not ask for it. */
-  noteName?: string;
+  /** When the note is given in advance, the form does not ask for it. Null when it is given, but cannot be found. */
+  note?: TFile | null;
   /** The selected day in another calendar, in case the user switches to it in the form. */
   dateIn: (calendar: CalendarEntry) => CalDate;
   /** Saves the event. If it throws an error, the form shows it and stays open. */
@@ -67,7 +77,7 @@ export class EventModal extends Modal {
 
   override onOpen(): void {
     this.setTitle(this.options.entry === undefined ? "Add event" : "Edit event");
-    this.modalEl.addClass("custom-calendars-event-modal");
+    this.modalEl.addClasses(["custom-calendars-event-modal", FORM_CLASS]);
     this.scope.register([], "Enter", (event) => {
       // Enter saves when pressed in a text field; on a button or a dropdown it does what it usually does.
       if ((event.target as HTMLElement).tagName !== "INPUT") return;
@@ -86,9 +96,9 @@ export class EventModal extends Modal {
     const cal = this.calendar.calendar;
     contentEl.empty();
 
-    if (options.noteName === undefined) this.renderNote();
+    if (options.note === undefined) this.renderNote();
 
-    textField(
+    const name = textField(
       new Setting(contentEl).setName("Name").setDesc("Optional. Shown in the calendar instead of the note name."),
       { label: "Name" },
       this.name,
@@ -96,6 +106,9 @@ export class EventModal extends Modal {
         this.name = value;
       },
     );
+    new AliasSuggest(this.app, name, () => options.note ?? this.noteFile, (alias) => {
+      this.name = alias;
+    });
 
     // Calendars with an error in their definition are not offered, a date could not be entered in them.
     const calendars = options.settings.calendars.filter(
@@ -128,14 +141,7 @@ export class EventModal extends Modal {
       },
     );
 
-    if (cal.categories.length > 0) {
-      // An event would have no way to refer to a category without a name.
-      const names = cal.categories.map((c) => c.name).filter((name) => name.trim() !== "");
-      const current = names.findIndex((n) => sameName(n, this.category ?? ""));
-      selectField(new Setting(contentEl).setName("Category"), { label: "Category" }, ["None", ...names], current + 1, (index) => {
-        this.category = index === 0 ? undefined : names[index - 1];
-      });
-    }
+    this.renderCategory();
 
     this.renderRepeat();
 
@@ -156,7 +162,7 @@ export class EventModal extends Modal {
     this.date = this.options.dateIn(calendar);
     this.end = undefined;
     this.until = undefined;
-    this.category = calendar.calendar.categories.find((c) => sameName(c.name, this.category ?? ""))?.name;
+    this.category = findCategory(calendar.calendar, this.category)?.name;
     this.render();
   }
 
@@ -212,6 +218,27 @@ export class EventModal extends Modal {
     );
     show(value);
     return [toggleRow, dateRow];
+  }
+
+  private renderCategory(): void {
+    const cal = this.calendar.calendar;
+    const names = usableCategories(cal.categories).map((c) => c.name);
+    // A category that the calendar does not have is offered too, otherwise the form would claim that the event has none.
+    const unknown = hasUnknownCategory(cal, this.category) ? this.category : undefined;
+    if (unknown !== undefined) names.push(unknown);
+    if (names.length === 0) return;
+
+    const setting = new Setting(this.contentEl).setName("Category");
+    const describe = (): void => {
+      const isUnknown = hasUnknownCategory(cal, this.category);
+      setting.setDesc(isUnknown ? `${UNKNOWN_CATEGORY(this.category ?? "")}. Choose another one, or add it in the settings.` : "");
+    };
+    describe();
+    const current = names.findIndex((name) => sameName(name, this.category ?? ""));
+    selectField(setting, { label: "Category" }, ["None", ...names], current + 1, (index) => {
+      this.category = index === 0 ? undefined : names[index - 1];
+      describe();
+    });
   }
 
   private renderRepeat(): void {
@@ -285,7 +312,7 @@ export class EventModal extends Modal {
     const problems = eventProblems(this.calendar.calendar, entry);
 
     let target: EventTarget | undefined;
-    if (this.options.noteName === undefined) {
+    if (this.options.note === undefined) {
       if (this.noteFile !== undefined) {
         target = { file: this.noteFile };
       } else {
@@ -297,7 +324,11 @@ export class EventModal extends Modal {
       }
     }
     // A field with nonsense in it (year 0 AD, letters in a number) keeps its last valid value, but saving that would be confusing.
-    if (this.contentEl.querySelector(".custom-calendars-invalid") !== null) problems.unshift("Fix the highlighted field.");
+    const invalid = invalidField(this.contentEl);
+    if (invalid !== null) {
+      invalid.focus(); // the reason is right below it
+      return;
+    }
     if (problems.length > 0) {
       this.showError(problems.join(" "));
       return;

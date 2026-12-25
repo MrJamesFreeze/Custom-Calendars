@@ -30,7 +30,7 @@ export function openAddEvent(plugin: CustomCalendarsPlugin, options: AddEventOpt
     calendar,
     date: options.date ?? state.getSelected(calendar),
     dateIn: (other) => state.getSelected(other),
-    ...(options.file === undefined ? {} : { noteName: options.file.basename }),
+    ...(options.file === undefined ? {} : { note: options.file }),
     onSubmit: async (entry, target) => {
       if (options.file !== undefined) {
         await addEvent(app, options.file, settings.eventProperty, entry);
@@ -53,7 +53,7 @@ export function openEditEvent(plugin: CustomCalendarsPlugin, calendar: CalendarE
     date: event.entry.date,
     dateIn: (other) => state.getSelected(other),
     entry: event.entry,
-    noteName: event.file.basename,
+    note: event.file,
     onSubmit: (entry) => updateEvent(app, event.file, settings.eventProperty, event.index, event.entry, entry),
   }).open();
 }

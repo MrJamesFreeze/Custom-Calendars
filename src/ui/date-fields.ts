@@ -1,8 +1,9 @@
 import type { Setting } from "obsidian";
 import type { CalDate, CalendarDef } from "../core/types";
 import { monthName } from "../core/calendar";
+import { eraName } from "../core/names";
 import { displayYear, eraIndexAt, yearFromDisplay } from "../core/years";
-import { numberField, selectField } from "./fields";
+import { numberField, selectField, setFieldError } from "./fields";
 
 /**
  * Fields for a date in the given calendar: day, month, year and, if needed, era.
@@ -23,21 +24,21 @@ export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, a
     apply({ ...date });
   });
 
-  const applyYear = (): boolean => {
+  const applyYear = (): void => {
     const year = yearFromDisplay(cal, era, yearNumber);
-    if (year === undefined) return false; // for example year 0 AD
+    setFieldError(yearInput, year === undefined ? "This year does not exist" : undefined); // for example year 0 AD
+    if (year === undefined) return;
     date.year = year;
     apply({ ...date });
-    return true;
   };
   const yearInput = numberField(setting, { label: "Year" }, yearNumber, (n) => {
     yearNumber = n;
-    yearInput.toggleClass("custom-calendars-invalid", !applyYear());
+    applyYear();
   });
   if (cal.eras.length > 1) {
-    selectField(setting, { label: "Era" }, cal.eras.map((e) => e.name), era, (index) => {
+    selectField(setting, { label: "Era" }, cal.eras.map((_, i) => eraName(cal, i)), era, (index) => {
       era = index;
-      yearInput.toggleClass("custom-calendars-invalid", !applyYear());
+      applyYear();
     });
   }
 }

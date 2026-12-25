@@ -49,6 +49,56 @@ export function textField(
   return text.inputEl;
 }
 
+const INVALID = "custom-calendars-invalid";
+
+/**
+ * Marks the field red with the reason in a bubble below it, or removes both (undefined). Obsidian has a similar red tooltip,
+ * but any other tooltip replaces it. This one belongs to the field, so it is visible as long as the value is wrong.
+ */
+export function setFieldError(input: HTMLInputElement, message: string | undefined): void {
+  input.toggleClass(INVALID, message !== undefined);
+  input.parentElement?.querySelector(".custom-calendars-bubble")?.remove();
+  if (message !== undefined) input.parentElement?.createSpan({ cls: "custom-calendars-bubble", text: message, attr: { role: "alert" } });
+}
+
+/**
+ * A name that events refer to, so it must be filled in and unique. While it is not, the original name stays saved.
+ * Leaving such a field brings the original name back.
+ */
+export function uniqueNameField(
+  setting: Setting,
+  options: FieldOptions,
+  value: string,
+  problemWith: (name: string) => string | undefined,
+  apply: (name: string) => void,
+): HTMLInputElement {
+  let original = value;
+  const input = textField(setting, options, value, (name) => {
+    const problem = problemWith(name);
+    setFieldError(input, problem);
+    apply(problem === undefined ? name : original);
+  });
+  input.addEventListener("focus", () => {
+    original = input.value;
+    setFieldError(input, undefined);
+  });
+  input.addEventListener("blur", () => {
+    if (problemWith(input.value) !== undefined) input.value = original;
+    setFieldError(input, problemWith(input.value)); // a new item had no name before, so its problem stays
+  });
+  setFieldError(input, problemWith(value));
+  return input;
+}
+
+/**
+ * Class of a window that saves everything at once with a button. An invalid number stays in it, so that the button can
+ * refuse it. Elsewhere every change is saved right away, and leaving an invalid field returns the number that is saved.
+ */
+export const FORM_CLASS = "custom-calendars-form";
+
+/** The first field of a form with something that cannot be saved. */
+export const invalidField = (form: HTMLElement): HTMLElement | null => form.querySelector<HTMLElement>(`.${INVALID}`);
+
 /** A number that must be filled in. Invalid input is not used and the field turns red. */
 export function numberField(
   setting: Setting,
@@ -90,7 +140,8 @@ function createNumberInput(
   // Moving to the field selects the whole number, so typing replaces it instead of adding to it ("30" -> "3028").
   input.addEventListener("focus", () => input.select());
 
-  text.setValue(value === undefined ? "" : String(value)).onChange((raw) => {
+  let saved = value === undefined ? "" : String(value);
+  text.setValue(saved).onChange((raw) => {
     // When a number field contains nonsense (such as "1e"), the browser returns an empty text and sets badInput.
     const empty = raw.trim() === "" && !input.validity.badInput;
     const n = Number(raw);
@@ -101,10 +152,23 @@ function createNumberInput(
         (!integer || Number.isInteger(n)) &&
         (options.min === undefined || n >= options.min) &&
         (options.max === undefined || n <= options.max);
-    input.toggleClass("custom-calendars-invalid", !valid);
+    setFieldError(input, valid ? undefined : empty ? "A number is required" : numberHint(options));
     if (valid) apply(empty ? undefined : n);
+    // `apply` may refuse the number too, for example a year that does not exist.
+    if (!input.classList.contains(INVALID)) saved = raw;
+  });
+  input.addEventListener("blur", () => {
+    if (!input.classList.contains(INVALID) || input.closest(`.${FORM_CLASS}`) !== null) return;
+    input.value = saved;
+    setFieldError(input, undefined);
+    apply(saved === "" ? undefined : Number(saved));
   });
   return input;
+}
+
+function numberHint({ integer, min, max }: NumberFieldOptions): string {
+  const range = min === undefined ? "" : max === undefined ? `, at least ${min}` : ` from ${min} to ${max}`;
+  return `Enter a ${integer === false ? "" : "whole "}number${range}`;
 }
 
 export function colorField(setting: Setting, options: FieldOptions, value: string, apply: (value: string) => void): void {

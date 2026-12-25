@@ -3,7 +3,7 @@ import { compareDates, formatDate } from "../core/calendar";
 import type { CalDate, CalendarDef, Sky, TemperatureUnit, WeatherOverride, Wind } from "../core/types";
 import type { Weather } from "../core/weather";
 import { SKY_NAMES, UNITS, WIND_NAMES, toCelsius, toUnit } from "../core/weather-format";
-import { numberField, selectField } from "../ui/fields";
+import { FORM_CLASS, invalidField, numberField, selectField } from "../ui/fields";
 
 const LONGEST_REACH = 7;
 
@@ -47,7 +47,7 @@ export class WeatherModal extends Modal {
     const { contentEl, options } = this;
     const { calendar, date, unit } = options;
     this.setTitle(`Weather on ${formatDate(calendar, date)}`);
-    this.modalEl.addClass("custom-calendars-event-modal");
+    this.modalEl.addClasses(["custom-calendars-event-modal", FORM_CLASS]);
     this.scope.register([], "Enter", (event) => {
       if ((event.target as HTMLElement).tagName !== "INPUT") return;
       event.preventDefault();
@@ -111,7 +111,7 @@ export class WeatherModal extends Modal {
 
   private save(): void {
     // The field keeps its last valid number, but saving that would be confusing.
-    const invalid = this.contentEl.querySelector<HTMLElement>(".custom-calendars-invalid");
+    const invalid = invalidField(this.contentEl);
     if (invalid !== null) {
       invalid.focus();
       return;

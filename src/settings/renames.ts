@@ -1,6 +1,6 @@
 import { type ParsedEvent, parseEvents } from "../core/event-parsing";
 import type { EventEntry } from "../core/types";
-import { type CustomCalendarsSettings, calendarOfEvent, sameName } from "./data";
+import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent, sameName } from "./data";
 
 // Events in notes refer to a calendar and a category by name. When a name changes in the settings,
 // this is where we find out what was renamed to what, and which entries are affected.
@@ -66,5 +66,23 @@ export function renamedEntries(settings: CustomCalendarsSettings, renames: Renam
   return parseEvents(raw).entries.flatMap(({ index, entry }) => {
     const changed = renameInEntry(settings, renames, entry);
     return changed === undefined ? [] : [{ index, entry: changed }];
+  });
+}
+
+// ---------- Removing a category ----------
+
+/** Events of one note that name the category, already without it. */
+export function withoutCategory(
+  settings: CustomCalendarsSettings,
+  calendar: CalendarEntry,
+  category: string,
+  raw: unknown,
+): ParsedEvent[] {
+  return parseEvents(raw).entries.flatMap(({ index, entry }) => {
+    if (entry.category === undefined || !sameName(entry.category, category)) return [];
+    // Another calendar may have a category of the same name.
+    if (calendarOfEvent(settings, entry.calendar)?.id !== calendar.id) return [];
+    const { category: _, ...rest } = entry;
+    return [{ index, entry: rest }];
   });
 }

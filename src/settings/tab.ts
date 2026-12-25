@@ -12,6 +12,7 @@ import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
 import { presets } from "../presets";
 import { calendarPage, controlKey } from "./calendar-page";
+import { offerCategoryRemoval } from "../events/remove-category";
 import type { CalendarEditor } from "./page-parts";
 import { ConfirmModal } from "../ui/confirm-modal";
 import {
@@ -23,6 +24,7 @@ import {
   newCalendarId,
   toEventsPerDay,
   uniqueCalendarName,
+  unknownCategories,
 } from "./data";
 import { displayName } from "../ui/fields";
 
@@ -52,6 +54,12 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     private readonly customCalendars: CustomCalendarsPlugin,
   ) {
     super(app, customCalendars);
+    // Notes may change while the settings are open, for example by the buttons on the page of categories.
+    customCalendars.registerEvent(
+      customCalendars.eventIndex.onChange(() => {
+        if (this.listeners.size > 0) this.refresh(); // otherwise nothing is on the screen
+      }),
+    );
   }
 
   /** Description of the whole tab. Obsidian calls it when the plugin registers and after every update(). */
@@ -144,8 +152,19 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 
   override hide(): void {
     super.hide();
+    this.removeUnnamedCategories();
     void this.customCalendars.saveNow();
     this.customCalendars.settingsClosed();
+  }
+
+  /** A category that was added but never got a name. Events could not refer to it, so it would only be in the way. */
+  private removeUnnamedCategories(): void {
+    const calendars = this.customCalendars.settings.calendars.map((entry) => entry.calendar);
+    const isUnnamed = ({ name }: { name: string }): boolean => name.trim() === "";
+    if (!calendars.some((calendar) => calendar.categories.some(isUnnamed))) return;
+    for (const calendar of calendars) calendar.categories = calendar.categories.filter((category) => !isUnnamed(category));
+    this.customCalendars.requestSave();
+    this.update(); // Obsidian would show the old rows the next time
   }
 
   // ---------- Values that Obsidian reads and writes itself ----------
@@ -221,8 +240,13 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 
   private changed(): void {
     this.customCalendars.requestSave();
+    this.refresh();
+  }
+
+  /** Updates texts that depend on the data. Fields stay as they are, so this is safe while typing. */
+  private refresh(): void {
     for (const listener of this.listeners) listener();
-    this.refreshDomState(); // shows or hides the row with problems
+    this.refreshDomState(); // shows or hides rows, such as the one with problems
   }
 
   private editorFor(entry: CalendarEntry): CalendarEditor {
@@ -231,6 +255,12 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       entry,
       temperatureUnit: () => this.customCalendars.settings.temperatureUnit,
       problems: () => calendarProblems(this.customCalendars.settings, entry),
+      unknownCategories: () => {
+        const { settings, eventIndex } = this.customCalendars;
+        if (calendarProblems(settings, entry).length > 0) return []; // events cannot be read with a broken calendar
+        return unknownCategories(entry.calendar, eventIndex.get(entry).map((event) => event.entry));
+      },
+      removeFromNotes: (category) => offerCategoryRemoval(this.app, this.customCalendars.settings, entry, category),
       changed: () => this.changed(),
       replace: (calendar, focus) => {
         entry.calendar = calendar;

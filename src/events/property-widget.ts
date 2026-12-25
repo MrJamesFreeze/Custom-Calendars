@@ -3,9 +3,10 @@ import { eventToYaml, formatEvent } from "../core/event-format";
 import { parseEntry, rawEvents } from "../core/event-parsing";
 import { eventProblems } from "../core/events";
 import type CustomCalendarsPlugin from "../main";
-import { calendarOfEvent, calendarProblems, sameName } from "../settings/data";
+import { calendarOfEvent, calendarProblems, findCategory, hasUnknownCategory } from "../settings/data";
 import { displayName } from "../ui/fields";
 import { EventModal } from "./event-modal";
+import { UNKNOWN_CATEGORY } from "./unknown-category";
 
 // Look of the `event` property in a note: a label for every event, a cross and a plus button.
 //
@@ -98,13 +99,13 @@ function renderChips(plugin: CustomCalendarsPlugin, list: HTMLElement, events: u
   };
 
   events.forEach((raw, index) => {
-    const { text, tooltip, color, invalid } = describe(plugin, raw);
+    const { text, tooltip, color, invalid, warning } = describe(plugin, raw);
     const chip = list.createDiv({ cls: "custom-calendars-chip" });
     chip.toggleClass("is-invalid", invalid);
     if (color !== undefined) chip.setCssProps({ "--custom-calendars-event": color });
 
     const main = chip.createEl("button", { cls: "custom-calendars-chip-main", attr: { "aria-label": tooltip } });
-    setIcon(main.createSpan(), invalid ? "alert-triangle" : "calendar-days");
+    setIcon(main.createSpan(), invalid || warning ? "alert-triangle" : "calendar-days");
     main.createSpan({ cls: "custom-calendars-chip-text", text });
     main.addEventListener("click", () =>
       openForm(plugin, context, raw, (changed) => save(events.map((e, i) => (i === index ? changed : e)))),
@@ -124,8 +125,8 @@ function renderChips(plugin: CustomCalendarsPlugin, list: HTMLElement, events: u
 function describe(
   plugin: CustomCalendarsPlugin,
   raw: unknown,
-): { text: string; tooltip: string; color: string | undefined; invalid: boolean } {
-  const broken = (text: string, tooltip: string) => ({ text, tooltip, color: undefined, invalid: true });
+): { text: string; tooltip: string; color: string | undefined; invalid: boolean; warning: boolean } {
+  const broken = (text: string, tooltip: string) => ({ text, tooltip, color: undefined, invalid: true, warning: false });
   const entry = parseEntry(raw);
   if (typeof entry === "string") return broken("Invalid event", entry);
   const { settings } = plugin;
@@ -137,12 +138,14 @@ function describe(
   if (problems.length > 0) return broken(entry.name ?? cal.name, problems.join(" "));
 
   const date = formatEvent(cal, entry);
-  const details = [entry.name, date, entry.category, displayName(cal.name)];
+  const warning = hasUnknownCategory(cal, entry.category);
+  const details = [entry.name, date, warning ? UNKNOWN_CATEGORY(entry.category ?? "") : entry.category, displayName(cal.name)];
   return {
     text: `${entry.name ?? displayName(cal.name)}: ${date}`,
     tooltip: details.filter((line) => line !== undefined).join("\n"),
-    color: cal.categories.find((c) => sameName(c.name, entry.category ?? ""))?.color,
+    color: findCategory(cal, entry.category)?.color,
     invalid: false,
+    warning,
   };
 }
 
@@ -163,7 +166,7 @@ function openForm(
     calendar,
     date: state.getSelected(calendar),
     dateIn: (other) => state.getSelected(other),
-    noteName: app.vault.getFileByPath(context.sourcePath)?.basename ?? "",
+    note: app.vault.getFileByPath(context.sourcePath),
     // A date from a calendar that does not exist cannot be converted, so the form starts from the selected day.
     ...(entry === undefined || owner === undefined ? {} : { entry }),
     onSubmit: (changed) => save(eventToYaml(changed, raw)),

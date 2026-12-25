@@ -1,4 +1,5 @@
 import type { CalDate, CalendarDef, LeapRule, MonthDef } from "./types";
+import { nameOrPosition } from "./names";
 import { phaseDaysFit } from "./phase-days";
 import { formatYear } from "./years";
 
@@ -186,8 +187,7 @@ export function monthGrid(cal: CalendarDef, year: number, month: number): (numbe
 
 /** Name of the month. Until it is filled in, its position is shown instead ("Month 5"). */
 export function monthName(cal: CalendarDef, month: number): string {
-  const name = cal.months[month - 1]?.name ?? "";
-  return name.trim() === "" ? `Month ${month}` : name;
+  return nameOrPosition("Month", cal.months[month - 1]?.name, month - 1);
 }
 
 export function formatDate(cal: CalendarDef, d: CalDate): string {

@@ -2,7 +2,7 @@ import { type App, type TFile, parseFrontMatterEntry } from "obsidian";
 import { parseEvents } from "../core/event-parsing";
 import { eventProblems } from "../core/events";
 import type { EventEntry } from "../core/types";
-import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent, sameName } from "../settings/data";
+import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent, findCategory } from "../settings/data";
 
 /** An event ready to be displayed. */
 export interface CalendarEvent {
@@ -53,8 +53,8 @@ export function collectEvents(
         for (const problem of invalid) issues.push({ file, problem });
         continue;
       }
-      const category = calendar.calendar.categories.find((c) => sameName(c.name, entry.category ?? ""));
-      events.push({ entry, name: entry.name ?? file.basename, color: category?.color, file, index });
+      const color = findCategory(calendar.calendar, entry.category)?.color;
+      events.push({ entry, name: entry.name ?? file.basename, color, file, index });
     }
   }
   return { events, issues };

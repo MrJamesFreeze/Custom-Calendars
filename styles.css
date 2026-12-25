@@ -163,6 +163,40 @@
   font-size: var(--font-ui-small);
 }
 
+/* The reason why a field is red. It looks like the red tooltip of Obsidian. */
+.custom-calendars-bubble {
+  position: absolute;
+  z-index: var(--layer-popover);
+  inset-block-start: calc(100% + var(--size-4-2));
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: 24em;
+  padding: var(--size-4-1) var(--size-4-2);
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-error);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-smaller);
+  line-height: var(--line-height-tight);
+  pointer-events: none;
+}
+
+.custom-calendars-bubble::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: var(--size-4-3);
+  border: 5px solid transparent;
+  border-block-end-color: var(--background-modifier-error);
+}
+
+.custom-calendars-field.mod-wide > .custom-calendars-bubble {
+  inset-inline: 0 auto;
+}
+
+.custom-calendars-field.mod-wide > .custom-calendars-bubble::before {
+  inset-inline: var(--size-4-3) auto;
+}
+
 /* Text that fits the width by making its font smaller (see src/ui/fit-text.ts) */
 
 .custom-calendars-fit {
@@ -287,7 +321,8 @@
 }
 
 .custom-calendars-day-events,
-.custom-calendars-day-weekday {
+.custom-calendars-day-weekday,
+.custom-calendars-widest {
   display: none;
 }
 
@@ -419,7 +454,8 @@
     --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
   }
 
-  /* The columns belong to the week, so that the middle one is as narrow as possible but the same for all days. */
+  /* The columns belong to the week, so that the middle one is the same for all days. Its width comes from the invisible
+     texts in .custom-calendars-widest, which are the same in all weeks. */
   .mod-week .custom-calendars-week {
     grid-template-columns: 2px max-content minmax(0, 1fr);
     column-gap: var(--size-4-2);
@@ -461,6 +497,7 @@
   }
 
   .mod-week .custom-calendars-day-number {
+    grid-row: 1;
     grid-column: 2;
     display: flex;
     gap: var(--size-4-2);
@@ -473,6 +510,21 @@
     align-self: start;
     gap: var(--size-4-1);
     justify-content: space-between;
+  }
+
+  .mod-week .custom-calendars-widest {
+    grid-row: 1;
+    grid-column: 2;
+    display: block;
+    overflow: hidden;
+    height: 0;
+    visibility: hidden;
+    font-weight: var(--font-bold); /* like the number of the current date */
+  }
+
+  .mod-week .custom-calendars-day-number,
+  .mod-week .custom-calendars-day-weather {
+    font-variant-numeric: tabular-nums; /* all digits are equally wide */
   }
 
   .mod-week .custom-calendars-day-weekday {
@@ -546,6 +598,7 @@
 /* Calendar view */
 
 .workspace-leaf-content .view-content.custom-calendars-calendar-view {
+  scrollbar-gutter: stable; /* a scrollbar must not move the buttons when a longer week comes */
   padding: 0;
 }
 
@@ -779,6 +832,21 @@ button.custom-calendars-event-open {
 
 .custom-calendars-add > span {
   display: flex;
+}
+
+.custom-calendars-event-details > span:not(:first-child)::before {
+  content: "·";
+  margin-inline: var(--size-2-2);
+}
+
+/* A category that the calendar does not have */
+.custom-calendars-warning {
+  --icon-size: 0.95em;
+
+  display: inline-flex;
+  margin-inline-end: var(--size-2-1);
+  color: var(--text-warning);
+  vertical-align: -0.1em;
 }
 
 .custom-calendars-event-details {

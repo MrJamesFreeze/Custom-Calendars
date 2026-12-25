@@ -1,6 +1,6 @@
 import { type App, Modal, Setting } from "obsidian";
 import type { LeapRule, MonthDef } from "../core/types";
-import { displayName, numberField, prepareRow, selectField, unit } from "../ui/fields";
+import { numberField, prepareRow, selectField, unit } from "../ui/fields";
 
 /**
  * Leap days of one month. Opened with the icon in the row of the month.
@@ -10,6 +10,7 @@ export class LeapModal extends Modal {
   constructor(
     app: App,
     private readonly month: MonthDef,
+    private readonly name: string,
     /** Called after every change. */
     private readonly onChange: () => void,
   ) {
@@ -17,7 +18,7 @@ export class LeapModal extends Modal {
   }
 
   override onOpen(): void {
-    this.setTitle(`Leap days in ${displayName(this.month.name)}`);
+    this.setTitle(`Leap days in ${this.name}`);
     this.render();
   }
 

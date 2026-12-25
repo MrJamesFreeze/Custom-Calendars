@@ -1,13 +1,14 @@
 import { type App, Modal, Setting } from "obsidian";
 import { evenPhaseDays, phaseDaysFit } from "../core/phase-days";
 import type { MoonDef, PhaseDays } from "../core/types";
-import { displayName, numberField } from "../ui/fields";
+import { numberField } from "../ui/fields";
 
 /** Phases of a moon that does not wax and wane evenly. Opened with the icon in the row of the moon, saves every change immediately. */
 export class PhasesModal extends Modal {
   constructor(
     app: App,
     private readonly moon: MoonDef,
+    private readonly name: string,
     /** Called after every change. */
     private readonly onChange: () => void,
   ) {
@@ -15,7 +16,7 @@ export class PhasesModal extends Modal {
   }
 
   override onOpen(): void {
-    this.setTitle(`Phases of ${displayName(this.moon.name)}`);
+    this.setTitle(`Phases of ${this.name}`);
     this.render();
   }
 

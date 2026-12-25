@@ -4,8 +4,8 @@ import { parseEntry } from "../src/core/event-parsing";
 import type { EventEntry } from "../src/core/types";
 import { greyhawk } from "../src/fixtures/greyhawk";
 import { gregorian } from "../src/presets/gregorian";
-import type { CustomCalendarsSettings } from "../src/settings/data";
-import { findRenames, hasRenames, renamedEntries, takeNames } from "../src/settings/renames";
+import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
+import { findRenames, hasRenames, renamedEntries, takeNames, withoutCategory } from "../src/settings/renames";
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 const full: EventEntry = {
@@ -104,5 +104,23 @@ describe("renames", () => {
       { date: d(1, 1, 1), calendar: "Gregorian" },
     ]);
     expect(result.map((r) => r.entry.calendar)).toEqual(["Gregorian", "Greyhawk"]);
+  });
+});
+
+describe("removing a category from notes", () => {
+  it("keeps everything else and leaves other categories and calendars alone", () => {
+    const calendar = structuredClone(greyhawk);
+    const settings = { ...defaultSettings(), calendars: [{ id: "a", calendar }, { id: "b", calendar: { ...calendar, name: "Other" } }], defaultCalendarId: "a" };
+    const raw = [
+      { date: d(996, 1, 1), calendar: "Greyhawk", category: "Ghosts", name: "Haunting", repeat: { every: 1, unit: "year" } },
+      { date: d(996, 1, 1), category: " ghosts " },
+      "junk",
+      { date: d(996, 1, 1), calendar: "Other", category: "Ghosts" },
+      { date: d(996, 1, 1), category: "Religious Holidays" },
+    ];
+    expect(withoutCategory(settings, settings.calendars[0]!, "Ghosts", raw)).toEqual([
+      { index: 0, entry: { date: d(996, 1, 1), calendar: "Greyhawk", name: "Haunting", repeat: { every: 1, unit: "year" } } },
+      { index: 1, entry: { date: d(996, 1, 1) } },
+    ]);
   });
 });

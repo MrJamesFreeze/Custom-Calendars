@@ -2,19 +2,20 @@ import { Component, type HoverParent, type HoverPopover, ItemView, Menu, type Wo
 import { addDays, compareDates, dayOfYear, monthName, weekdayIndex } from "../core/calendar";
 import { dayOfEvent, eventsByDay } from "../core/events";
 import { moonPhases } from "../core/moons";
+import { moonName, seasonName, weekdayName } from "../core/names";
 import { seasonAt } from "../core/seasons";
 import type { CalDate } from "../core/types";
 import { removeOverride, setOverride, weatherOn } from "../core/weather";
 import { WIND_NAMES, formatWeather } from "../core/weather-format";
 import { formatYear } from "../core/years";
 import type CustomCalendarsPlugin from "../main";
-import type { CalendarEntry } from "../settings/data";
-import { displayName } from "../ui/fields";
+import { type CalendarEntry, hasUnknownCategory } from "../settings/data";
 import { fitText } from "../ui/fit-text";
 import { moonIcon } from "../ui/moon-icon";
 import { weatherIcon } from "../ui/weather-icon";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-actions";
+import { UNKNOWN_CATEGORY } from "../events/unknown-category";
 import { DAY_VIEW_TYPE } from "./view-types";
 import { WeatherModal } from "./weather-modal";
 import { GoToDateModal } from "./go-to-date-modal";
@@ -124,11 +125,11 @@ export class DayView extends ItemView implements HoverParent {
 
     const details = this.contentEl.createDiv({ cls: "custom-calendars-details" });
     details.createSpan({ cls: "custom-calendars-year", text: formatYear(cal, date.year) });
-    details.createSpan({ text: displayName(cal.weekdays[weekdayIndex(cal, date)]?.name ?? "") });
+    details.createSpan({ text: weekdayName(cal, weekdayIndex(cal, date)) });
     details.createSpan({ text: `Day ${dayOfYear(cal, date)}` });
     const season = seasonAt(cal, date);
     if (season !== undefined) {
-      const el = details.createSpan({ cls: "custom-calendars-season", text: displayName(season.name) });
+      const el = details.createSpan({ cls: "custom-calendars-season", text: seasonName(cal, season) });
       el.setCssProps({ "--custom-calendars-season": season.color });
     }
   }
@@ -180,11 +181,11 @@ export class DayView extends ItemView implements HoverParent {
       const el = list.createDiv({ cls: "custom-calendars-moon" });
       moonIcon(el, moon, phase);
       if (inTooltip) {
-        el.setAttrs({ role: "img", "aria-label": `${displayName(moon.name)}\n${capitalize(phase.name)}` });
+        el.setAttrs({ role: "img", "aria-label": `${moonName(cal, i)}\n${capitalize(phase.name)}` });
         return;
       }
       const text = el.createDiv();
-      text.createDiv({ text: displayName(moon.name) });
+      text.createDiv({ text: moonName(cal, i) });
       text.createDiv({ cls: "custom-calendars-moon-phase", text: capitalize(phase.name) });
     });
   }
@@ -207,8 +208,19 @@ export class DayView extends ItemView implements HoverParent {
     const open = el.createEl("button", { cls: "custom-calendars-event-open" });
     open.createDiv({ text: event.name });
     const position = dayOfEvent(calendar.calendar, event.entry, date);
-    const details = [position && `Day ${position.day} of ${position.days}`, event.entry.category].filter((text) => text !== undefined);
-    if (details.length > 0) open.createDiv({ cls: "custom-calendars-event-details", text: details.join(" · ") });
+    const { category } = event.entry;
+    if (position !== undefined || category !== undefined) {
+      const details = open.createDiv({ cls: "custom-calendars-event-details" });
+      if (position !== undefined) details.createSpan({ text: `Day ${position.day} of ${position.days}` });
+      if (category !== undefined) {
+        const label = details.createSpan({ cls: "custom-calendars-event-category" });
+        if (hasUnknownCategory(calendar.calendar, category)) {
+          setIcon(label.createSpan({ cls: "custom-calendars-warning" }), "alert-triangle");
+          label.setAttr("aria-label", UNKNOWN_CATEGORY(category));
+        }
+        label.createSpan({ text: category });
+      }
+    }
     linkToNote(this.app, this, open, event.file);
 
     const edit = el.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Edit event" } });
