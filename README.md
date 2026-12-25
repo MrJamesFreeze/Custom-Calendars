@@ -8,8 +8,9 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, several eras including years that count down, such as 44 BC.
 - **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread.
+- **Weather.** Generated for every day from its season, with rain and cold that last several days. Set any day by hand, and the days around it follow.
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
-- **A day in detail.** Date, season, moon phases and events of the selected day.
+- **A day in detail.** Date, season, weather, moon phases and events of the selected day.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
 - **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition and categories.
 - **The current date of your world.** Move it as the story goes on.
@@ -59,6 +60,15 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 - **Calendar view → Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
 - **Day view → Moon phases** moves the names and phases of moons to tooltips, which helps when a world has many of them.
 
+## Weather
+
+Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view and in weeks.
+
+- Every season has its lowest and highest temperature and says how often it rains, is overcast or has strong wind. Until you change them, the numbers are guessed from the name of the season. Seasons blend into each other.
+- All of it is computed from one number, the seed. The same day always has the same weather, and nothing is saved for it.
+- Select the pencil in the day view to set the weather of a day by hand, including fog and gales, which are never generated. **Reach** says how many days around it change too, less and less with distance. Days before the current date keep their weather unless you ask for the opposite.
+- Temperatures can be in Celsius or Fahrenheit.
+
 ## Events
 
 Add an event from the calendar, from the day view, or with the commands **Add event** and **Add event to the current note**. Pick an existing note or type a name for a new one.
@@ -96,7 +106,6 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 ## Planned
 
-- Weather generated for each day from the seasons, with the option to set the weather of a day yourself.
 - Festivals that stand between months without being counted as months.
 - Updating events when months are reordered.
 - Export and import of calendars.

@@ -137,6 +137,10 @@ async function measure({ send, run }) {
         name: "Greyhawk", months, seasons, categories: [], moons: [{ ...moon, name: "Luna" }, { ...moon, name: "Celene", cycle: 91 }],
         weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}`, abbr: "" })), weekRestartsEachMonth: true, firstWeekday: 0,
         eras: [{ name: "Common Year", format: "CY {{year}}" }], current: { year: 996, month: 2, day: 19 },
+        weather: {
+          enabled: true, seed: 1,
+          overrides: Array.from({ length: 50 }, (_, i) => ({ date: { year: 996, month: 1 + (i % 16), day: 1 + (i % 7) }, temperature: 5, sky: "fog", wind: "calm", reach: 7 })),
+        },
       },
     });
     plugin.settings.defaultCalendarId = "g";

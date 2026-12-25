@@ -2,7 +2,7 @@
 
 Documentation for developers. The description for users is in `README.md`, which the Obsidian directory shows on the page of the plugin.
 
-**Status: 5 of 6 steps are done** (calendar logic, settings, calendar in Bases and in the sidebar, day view, event form). Step 6, weather, is only planned.
+**Status: all six planned steps are done** (calendar logic, settings, calendar in Bases and in the sidebar, day view, event form, weather). What comes next is in the backlog.
 
 ## Required software
 
@@ -99,18 +99,22 @@ src/views/
   day-view.ts            day view
   view-types.ts          opening the calendar view and the day view (only one instance)
   go-to-date-modal.ts    jumping to a date
+  weather-modal.ts       setting the weather of a day by hand
   stale-views.ts         reopens calendars after the plugin is turned off or updated
   shared.ts              buttons, choice of a calendar, link to a note and messages shared by the views
 src/ui/                  shared elements
   fields.ts              fields for rows with several values (text, number, color, selection)
   date-fields.ts         date: day, month, year and era
   moon-icon.ts           drawing of a moon in the given phase
+  weather-icon.ts        icon of the weather
   fit-text.ts            makes the font smaller so that the text does not wrap
   note-suggest.ts        note suggestions
   confirm-modal.ts       confirmation
 src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
   calendar-page.ts       page of a calendar and its subpages (weekdays, months, eras, seasons, moons, categories)
+  weather-page.ts        subpage with the weather
+  page-parts.ts          what the pages have in common
   leap-modal.ts          window with the leap days of one month
   phases-modal.ts        window with the uneven phases of one moon
   data.ts                what is saved to data.json, safe loading, checks of names
@@ -122,6 +126,7 @@ src/core/                pure calendar logic, without Obsidian
   colors.ts              colors of seasons, a new color different from the ones in use
   month.ts               layout of a month and of a week, turning to the next one
   week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
+  weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
 src/fixtures/greyhawk.ts test data: the Greyhawk preset in a running campaign
@@ -155,25 +160,24 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 
 The labels in the `event` property use a list of types that is not in the public API of Obsidian (the same way as leaflet-bases). If notes with events misbehave after an update of Obsidian, look for the cause in `src/events/property-widget.ts`. When the registration fails, the property is just shown as an unknown type and the rest of the plugin works. Everything else uses the public API.
 
-## Plan: step 6, weather
+## How the weather works
 
-Only a proposal so far, none of it is in the code.
-
-- **A seed for every day.** A calendar has one seed. The weather is not saved anywhere; it is computed for each day from the seed and the ordinal of the day, so the same day always gives the same result.
-- **Smooth noise instead of independent rolls.** Random values every few days with a smooth transition between them. This creates warm spells and rain lasting several days, and any day can still be computed on its own.
-- **Averages by season.** Every season has a temperature range, a chance of precipitation, cloudiness and wind. The averages blend between seasons, across the end of the year too.
-- **Precipitation from humidity.** There is a smooth value inside, and above a certain limit it rains; below freezing it snows. The chance in the settings must match the real frequency (to be verified by a test over many days).
-- **Manual override as an anchor.** The date, the wanted values and the reach (only that day, a few days, a week) are saved. The difference from the generated weather is added to the surrounding days as well, weaker with distance. Deleting the anchor brings the original weather back.
-- **Days already played do not change.** By default, an anchor starts to take effect from the current date at the earliest. Smoothing on both sides can be turned on.
-- **Where it will be:** the logic in `src/core/weather.ts` with tests, the settings on the page of seasons, the display and the override in the day view next to the moons. It will be possible to turn all of it off.
+- `weatherOn` in `src/core/weather.ts` computes the weather of any day on its own from the seed of the calendar, the ordinal of the day and the climate. Only days set by hand are saved.
+- `noise.ts` gives smooth noise: a random value every few days with a smooth transition, and small daily changes on top. Precipitation lasts 2.8 days on average, temperature changes by about 2 °C a day.
+- The noise is converted so that all values from 0 to 1 are equally likely. A season with 40 % of precipitation therefore really has 40 % of wet days. The tests check this over many years.
+- `climate.ts` blends seasons between their middles. Seasons without their own numbers get the usual ones by a word in their name.
+- A day set by hand pulls the days around it towards its own weather. They end up between the generated weather and the set one, so none of them is more extreme than both. `from` is the current date at the time of saving; days before it do not change, not even after the current date moves on.
+- Fog and a gale are never generated, only set by hand.
 
 ## Backlog
 
 - **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces step 3 below.
+- **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
+- **Weather icon in a month.** Now it is only in weeks and in the day view.
 - **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
 - **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
-- **Non-months**, see below.
-- **Moving events after months are reordered.** An event stores the position of its month, so after months are moved, inserted or deleted, events in notes point to a different month. After the settings close, the plugin should offer to update the notes, the same way as after a renaming. Until then there is only a warning on the Months page.
+- **Non-months**, see below. Low priority.
+- **Moving events after months are reordered.** Low priority. An event stores the position of its month, so after months are moved, inserted or deleted, events in notes point to a different month. After the settings close, the plugin should offer to update the notes, the same way as after a renaming. Until then there is only a warning on the Months page.
 
 ### Non-months
 
