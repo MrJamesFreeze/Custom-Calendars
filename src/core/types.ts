@@ -66,6 +66,53 @@ export interface SeasonDef {
   color: string;
   month: number;
   day: number;
+  /** Until it is set, the usual weather by the name of the season is used (src/core/climate.ts). */
+  weather?: SeasonWeather;
+}
+
+/** What the weather is like in a season. Temperatures are in degrees Celsius, the rest is in percent of days. */
+export interface SeasonWeather {
+  low: number;
+  high: number;
+  precipitation: number;
+  /** How many of the days without precipitation are overcast. */
+  overcast: number;
+  strongWind: number;
+}
+
+export type Sky =
+  | "clear"
+  | "partlyCloudy"
+  | "overcast"
+  | "fog"
+  | "lightRain"
+  | "heavyRain"
+  | "thunderstorm"
+  | "lightSnow"
+  | "heavySnow"
+  | "blizzard";
+export type Wind = "calm" | "breeze" | "strong" | "gale";
+export type TemperatureUnit = "celsius" | "fahrenheit";
+
+/** The weather of a day set by hand. */
+export interface WeatherOverride {
+  date: CalDate;
+  /** In degrees Celsius. */
+  temperature: number;
+  sky: Sky;
+  wind: Wind;
+  /** How many days on each side it changes too. */
+  reach: number;
+  /** Days before this one do not change, because they have already been played. Without it, days on both sides do. */
+  from?: CalDate;
+}
+
+/** Generated weather. Only this is saved, the weather itself is computed (src/core/weather.ts). */
+export interface WeatherDef {
+  enabled: boolean;
+  /** The number that all the weather is computed from. */
+  seed: number;
+  overrides: WeatherOverride[];
 }
 
 /** How many days after the new moon the other main phases happen. They must follow one another and fit into the cycle. */
@@ -106,6 +153,8 @@ export interface CalendarDef {
   categories: CategoryDef[];
   /** The current date of the world. */
   current: CalDate;
+  /** Missing until the weather is turned on for the first time. */
+  weather?: WeatherDef;
 }
 
 export type RepeatUnit = "day" | "week" | "month" | "year";

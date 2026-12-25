@@ -1,7 +1,7 @@
-import type { CalendarDef } from "./types";
+import type { CalDate, CalendarDef, WeatherOverride } from "./types";
 
 // Calendar edits that change the order or the number of items. Other parts of the calendar refer to those items
-// (a season has a month number, the current date has a month number, the first weekday is a day number),
+// (a season, the current date and the weather set by hand have a month number, the first weekday is a day number),
 // so these references have to be rewritten after a move or a removal. All functions return a new calendar
 // and leave the original unchanged.
 
@@ -71,7 +71,21 @@ export function moveMonth(cal: CalendarDef, from: number, to: number): CalendarD
     months: moveItem(cal.months, from, to),
     seasons: cal.seasons.map((s) => ({ ...s, month: remap(s.month) })),
     current: { ...cal.current, month: remap(cal.current.month) },
+    ...changeOverrides(cal, (date) => ({ ...date, month: remap(date.month) })),
   };
+}
+
+/** Rewrites the dates of the weather set by hand. A day for which `change` returns undefined is left out. */
+function changeOverrides(cal: CalendarDef, change: (date: CalDate) => CalDate | undefined): Pick<CalendarDef, "weather"> {
+  if (cal.weather === undefined) return {};
+  const overrides = cal.weather.overrides.flatMap((override): WeatherOverride[] => {
+    const date = change(override.date);
+    if (date === undefined) return [];
+    const { from, ...rest } = override;
+    const changedFrom = from === undefined ? undefined : (change(from) ?? date);
+    return [{ ...rest, date, ...(changedFrom === undefined ? {} : { from: changedFrom }) }];
+  });
+  return { weather: { ...cal.weather, overrides } };
 }
 
 /**
@@ -96,5 +110,7 @@ export function removeMonth(cal: CalendarDef, index: number): CalendarDef {
     months,
     seasons: cal.seasons.map((s) => ({ ...s, ...remap(s.month, s.day) })),
     current: { ...cal.current, ...remap(cal.current.month, cal.current.day) },
+    // The weather of a day that no longer exists has nowhere to go.
+    ...changeOverrides(cal, (date) => (date.month - 1 === index ? undefined : { ...date, ...remap(date.month, date.day) })),
   };
 }
