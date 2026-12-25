@@ -66,6 +66,8 @@ export class CalendarBasesView extends BasesView implements HoverParent {
   /** At first the current date. It stays where it is when the current date of the world moves. */
   private selected: CalDate | undefined;
   private shownCalendarId: string | undefined;
+  /** What the last drawing was made from, as text (see `source`). */
+  private drawnSource: string | undefined;
   /** Lifetime of one drawing: whatever is registered on it is cleaned up at the next redraw. */
   private rendered = new Component();
 
@@ -90,9 +92,13 @@ export class CalendarBasesView extends BasesView implements HoverParent {
     );
   }
 
-  /** Called by Bases after a change of notes, of the filter or of the view options. */
+  /**
+   * Called by Bases after a change of notes, of the filter or of the view options. That includes every change of the text
+   * of any note in the base, so it draws only when there is something else to show.
+   */
   override onDataUpdated(): void {
-    this.render();
+    const entry = this.calendar();
+    if (entry === undefined || this.drawnSource === undefined || this.source(entry, this.collect(entry)) !== this.drawnSource) this.render();
   }
 
   /** The calendar chosen in the view options; when it no longer exists, the default one is used. */
@@ -102,6 +108,20 @@ export class CalendarBasesView extends BasesView implements HoverParent {
     return (typeof id === "string" ? findEntry(settings, id) : undefined) ?? findEntry(settings, settings.defaultCalendarId);
   }
 
+  private collect(entry: CalendarEntry): ReturnType<typeof collectEvents> {
+    return collectEvents(this.app, this.plugin.settings, entry, this.data.data.map((row) => row.file));
+  }
+
+  /** Everything that Bases can change in the drawing: the options of the view and the events. */
+  private source(entry: CalendarEntry, { events, issues }: ReturnType<typeof collectEvents>): string {
+    return JSON.stringify([
+      entry.id,
+      ["period", "showNames", "eventsPerDay", "showSeasons"].map((key) => this.config.get(key)),
+      events.map((event) => ({ ...event, file: event.file.path })),
+      issues.map(({ file, problem }) => [file.path, problem]),
+    ]);
+  }
+
   private render(): void {
     redraw(this.rootEl, () => this.draw(), () => this.rootEl.querySelector<HTMLElement>(".custom-calendars-grid"));
   }
@@ -109,6 +129,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
   private draw(): void {
     const { rootEl, plugin, config } = this;
     rootEl.empty();
+    this.drawnSource = undefined;
     this.removeChild(this.rendered);
     this.rendered = this.addChild(new Component());
 
@@ -124,8 +145,9 @@ export class CalendarBasesView extends BasesView implements HoverParent {
     // After the calendar is edited in the settings, the day may no longer exist.
     if (this.selected === undefined || !isValidDate(entry.calendar, this.selected)) this.selected = entry.calendar.current;
 
-    const files = this.data.data.map((row) => row.file);
-    const { events, issues } = collectEvents(this.app, plugin.settings, entry, files);
+    const collected = this.collect(entry);
+    const { events, issues } = collected;
+    this.drawnSource = this.source(entry, collected);
     const period = config.get("period");
 
     this.periodCalendar.draw(rootEl, this.rendered, {
