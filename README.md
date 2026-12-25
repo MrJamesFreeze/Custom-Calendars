@@ -89,7 +89,7 @@ About four days in five stay where they were or move by one step, so a storm usu
 
 ### Days set by hand
 
-Select the pencil in the day view to set the weather of a day. The pencil is filled on such a day. You can choose anything, including fog and gales, which are never generated.
+Select the pencil in the day view to set the weather of a day. The pencil is filled on such a day. On the days around it that change too, it is only colored, and its tooltip says which day influences them. You can choose anything, including fog and gales, which are never generated.
 
 **Reach** says how many days on each side change too. They are pulled towards the day you set, less and less with distance: with a reach of 3 days by 85 %, 50 % and 15 %. The temperature, the sky and the wind all move this way, so the days in between get the steps of the scale above. For example, a blizzard at −14 °C set on day 21, with day 19 as the current date:
 
@@ -149,6 +149,75 @@ The plugin works entirely offline. It does not collect any data and does not tou
 - Festivals that stand between months without being counted as months.
 - Updating events when months are reordered.
 - Export and import of calendars.
+
+## Changelog
+
+### 0.13.2
+
+- The pencil next to the weather is colored on days influenced by a day set by hand. This replaces a long text.
+- This changelog.
+
+### 0.13.1
+
+- Temperatures can be in Kelvin too.
+- The pencil is filled on a day with weather set by hand.
+- It snows on days shown as 0 °C, not only below.
+- A narrow week has more room for events.
+
+### 0.13.0
+
+- Weather, generated for every day from its season. Any day can be set by hand.
+
+### 0.12.2
+
+- A week that crosses New Year highlights both years, and its title is no longer cut off in a narrow sidebar.
+
+### 0.12.1
+
+- New README and images.
+
+### 0.12.0
+
+- Writing in a note no longer redraws open calendars, unless its events change.
+
+### 0.11.0
+
+- A calendar in a base can show a week or a year, not only a month.
+- The number of events per day also sets the height of a wide week.
+
+### 0.10.2
+
+- A flag in the day view sets and marks the current date.
+
+### 0.10.1
+
+- Longer events say which day it is, for example "Day 2 of 5".
+- All parts of an event light up together under the mouse, and there are fewer tooltips.
+
+### 0.10.0
+
+- Calendar view with a week, a month and a year, for the sidebar or a tab.
+- An event over several days is one bar.
+- You can set how many events fit in a day, the rest is shown as "+2 more".
+- Every calendar in a base keeps its own month and selected day.
+
+### 0.9.4
+
+- Names and phases of moons can be in tooltips.
+- Moons in the day view stay in place when their phase changes.
+
+### 0.9.3
+
+- The name of a new calendar is selected, ready to be typed over.
+
+### 0.9.2
+
+- A new calendar opens for editing right away.
+- Calmer colors of seasons, and a different color for every new category.
+
+### 0.9.1
+
+- Initial release.
 
 ## Development
 
