@@ -77,7 +77,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
               .setTooltip("Add from preset")
               .onClick(() => this.openPresetMenu(button.extraSettingsEl)),
         ],
-        addItem: { name: "Add blank calendar", action: () => this.addCalendar(blankCalendar("New calendar")) },
+        addItem: { name: "Add blank calendar", action: () => this.addAndRename(blankCalendar("New calendar")) },
         cls: "custom-calendars-list",
         items: [
           ...calendars.map((entry) => calendarPage(this.editorFor(entry), (name) => this.validateName(entry, name))),
@@ -190,7 +190,12 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     showBelow(menu, anchor);
   }
 
-  private addCalendar(calendar: CalendarDef): void {
+  /** For calendars whose name is only a placeholder: the cursor goes to the name once the page opens. */
+  private addAndRename(calendar: CalendarDef): void {
+    this.newItem = this.addCalendar(calendar).calendar;
+  }
+
+  private addCalendar(calendar: CalendarDef): CalendarEntry {
     const { settings } = this.customCalendars;
     const name = uniqueCalendarName(settings, calendar.name);
     const entry: CalendarEntry = { id: newCalendarId(), calendar: { ...calendar, name } };
@@ -199,6 +204,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     this.newCalendar = entry;
     this.customCalendars.requestSave();
     this.update();
+    return entry;
   }
 
   /**
@@ -245,7 +251,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       .setTooltip("Duplicate")
       .onClick(() => {
         const { calendar } = entry;
-        this.addCalendar({ ...structuredClone(calendar), name: `${calendar.name} copy` });
+        this.addAndRename({ ...structuredClone(calendar), name: `${calendar.name} copy` });
       });
     new ExtraButtonComponent(el)
       .setIcon("trash-2")

@@ -150,6 +150,34 @@ describe("list of calendars", () => {
     expect((await drawCalendars(t)).openedPages).toEqual([]);
   });
 
+  it("selects the name of a blank calendar and of a copy, but not of a preset", async () => {
+    /** Draws the row with the current date below a name field, as on the real page, and returns the text selected in that field. */
+    const selectedName = async (t: ReturnType<typeof open>, index = 0): Promise<string> => {
+      const pageEl = document.body.appendChild(document.createElement("div"));
+      const name = pageEl.appendChild(document.createElement("div")).appendChild(document.createElement("input"));
+      name.value = t.cal(index).name;
+      name.setSelectionRange(0, 0);
+      must(t.page(index, "Current date").render)(new Setting(pageEl), { listEl: pageEl });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return document.activeElement === name ? name.value.slice(name.selectionStart ?? 0, name.selectionEnd ?? 0) : "";
+    };
+    const blank = open(defaultSettings());
+    must(blank.calendars().addItem).action(document.createElement("div"));
+    expect(await selectedName(blank)).toBe("New calendar");
+    expect(await selectedName(blank)).toBe(""); // only the first time
+
+    const copy = open();
+    await clickCalendarButton(copy, 0, "Duplicate");
+    expect(await selectedName(copy, 2)).toBe("Greyhawk copy");
+
+    const preset = open(defaultSettings());
+    const button = new ExtraButtonComponent(document.createElement("div"));
+    must(preset.calendars().extraButtons?.[0])(button);
+    button.click();
+    clickMenu("Greyhawk");
+    expect(await selectedName(preset)).toBe("");
+  });
+
   it("copies a calendar under a unique name, independent of the original", async () => {
     const t = open();
     await clickCalendarButton(t, 0, "Duplicate");

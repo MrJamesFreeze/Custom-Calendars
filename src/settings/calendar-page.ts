@@ -149,6 +149,11 @@ function currentDateRow(editor: CalendarEditor): SettingDefinition {
         setting.setDesc(`Today in your world: ${today}. You can also set it by right-clicking a day in the calendar.`);
       };
       describe();
+      // Obsidian draws the name field itself, in the row above this one. Both rows are in the window only after the drawing is finished.
+      window.setTimeout(() => {
+        const name = setting.settingEl.previousElementSibling?.querySelector("input");
+        if (name) editor.focusIfNew(cal, name);
+      }, 0);
       dateFields(setting, cal, cal.current, (date) => {
         cal.current = date;
         editor.changed();
