@@ -185,7 +185,7 @@ export class CalendarGrid {
     menu.addItem((item) =>
       item
         .setTitle("Set as current date")
-        .setIcon("calendar-check")
+        .setIcon("flag")
         .setDisabled(cell.isCurrent)
         .onClick(() => {
           entry.calendar.current = cell.date;

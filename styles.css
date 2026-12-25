@@ -585,14 +585,16 @@
   background-color: var(--custom-calendars-season, transparent);
 }
 
-.custom-calendars-current {
-  display: flex;
-  align-items: center;
-  min-height: var(--input-height);
-  margin-top: var(--size-4-2);
-  padding-inline-start: var(--size-2-3);
+/* The flag on the current date: it only marks the day, a click does nothing. */
+.custom-calendars-header > .clickable-icon[aria-disabled="true"] {
+  background-color: transparent;
   color: var(--text-accent);
-  font-size: var(--font-ui-small);
+  cursor: default;
+  opacity: 1;
+}
+
+.custom-calendars-header > .clickable-icon[aria-disabled="true"] svg {
+  fill: currentColor;
 }
 
 /* Equal columns, wide enough for the longest phase, so that moons stay in place when the name of a phase changes. */

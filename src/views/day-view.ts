@@ -108,6 +108,14 @@ export class DayView extends ItemView implements HoverParent {
     iconButton(header, "chevron-left", "Previous day", () => this.turnDay(-1));
     iconButton(header, "calendar-check", "Go to current date", () => state.select(entry, cal.current));
     iconButton(header, "chevron-right", "Next day", () => this.turnDay(1));
+    const flag = iconButton(header, "flag", isCurrent ? "Current date" : "Set as current date", () => {
+      if (isCurrent) return;
+      cal.current = date;
+      this.plugin.requestSave();
+    });
+    // Not really disabled: a disabled button would not show its tooltip.
+    flag.toggleClass("is-active", isCurrent);
+    flag.setAttr("aria-disabled", String(isCurrent));
 
     const details = this.contentEl.createDiv({ cls: "custom-calendars-details" });
     details.createSpan({ cls: "custom-calendars-year", text: formatYear(cal, date.year) });
@@ -117,17 +125,6 @@ export class DayView extends ItemView implements HoverParent {
     if (season !== undefined) {
       const el = details.createSpan({ cls: "custom-calendars-season", text: displayName(season.name) });
       el.setCssProps({ "--custom-calendars-season": season.color });
-    }
-
-    const current = this.contentEl.createDiv({ cls: "custom-calendars-current" });
-    if (isCurrent) {
-      current.createSpan({ text: "Current date" });
-    } else {
-      const el = current.createEl("button", { text: "Set as current date" });
-      el.addEventListener("click", () => {
-        cal.current = date;
-        this.plugin.requestSave();
-      });
     }
   }
 

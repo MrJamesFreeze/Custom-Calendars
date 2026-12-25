@@ -54,10 +54,11 @@ export function linkToNote(app: App, hoverParent: HoverParent, el: HTMLElement, 
   });
 }
 
-export function iconButton(parent: HTMLElement, icon: string, label: string, onClick: () => void): void {
+export function iconButton(parent: HTMLElement, icon: string, label: string, onClick: () => void): HTMLElement {
   const el = parent.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
   setIcon(el, icon);
   el.addEventListener("click", onClick);
+  return el;
 }
 
 /** Name of the calendar at the top of a view. Shown only when there are several calendars; a click offers the others. */
