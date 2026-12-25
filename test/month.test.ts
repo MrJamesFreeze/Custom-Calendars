@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import { monthLength } from "../src/core/calendar";
+import { parseEvents } from "../src/core/event-parsing";
+import { eventOccursOn, eventsByDay } from "../src/core/events";
+import { buildMonth, shiftMonth } from "../src/core/month";
+import type { EventEntry } from "../src/core/types";
+import { greyhawk } from "../src/fixtures/greyhawk";
+import { gregorian } from "../src/presets/gregorian";
+import { makeCalendar } from "./helpers";
+
+const d = (year: number, month: number, day: number) => ({ year, month, day });
+
+describe("parseEvents", () => {
+  it("reads a full entry", () => {
+    const raw = [
+      {
+        date: d(996, 1, 4),
+        end: d(996, 1, 5),
+        calendar: "Greyhawk",
+        name: "The Mass of Knowledge",
+        category: "Miscellaneous Events",
+        repeat: { every: 1, unit: "week", until: d(996, 16, 28) },
+      },
+    ];
+    expect(parseEvents(raw)).toEqual({ entries: [{ index: 0, entry: raw[0] }], problems: [] });
+  });
+
+  it("accepts a single object, numbers in quotes and plural units", () => {
+    const { entries, problems } = parseEvents({
+      date: { year: "996", month: "3", day: 11 },
+      name: 1984,
+      repeat: { unit: "Years" },
+    });
+    expect(problems).toEqual([]);
+    expect(entries.map((e) => e.entry)).toEqual([{ date: d(996, 3, 11), name: "1984", repeat: { every: 1, unit: "year" } }]);
+  });
+
+  it("treats a missing property as no events", () => {
+    for (const raw of [undefined, null, "", []]) expect(parseEvents(raw)).toEqual({ entries: [], problems: [] });
+  });
+
+  it("reports broken entries and keeps the good ones", () => {
+    const { entries, problems } = parseEvents([
+      "2026-12-25",
+      { name: "No date" },
+      { date: { year: 996, month: "Readying", day: 1 } },
+      { date: d(996, 1, 1), repeat: { every: 0, unit: "day" } },
+      { date: d(996, 1, 1), repeat: { every: 1, unit: "fortnight" } },
+      { date: d(996, 1, 1), end: 5 },
+      { date: d(996, 1, 1) },
+    ]);
+    expect(entries).toEqual([{ index: 6, entry: { date: d(996, 1, 1) } }]);
+    expect(problems).toHaveLength(6);
+  });
+});
+
+describe("eventsByDay", () => {
+  it("agrees with eventOccursOn for every kind of event and month", () => {
+    const entries: EventEntry[] = [
+      { date: d(1, 1, 31) },
+      { date: d(1, 1, 25), end: d(2, 2, 5) },
+      { date: d(1, 1, 30), end: d(1, 2, 2), repeat: { every: 1, unit: "month" } },
+      { date: d(1, 2, 3), repeat: { every: 4, unit: "day", until: d(2, 1, 15) } },
+      { date: d(1, 1, 2), repeat: { every: 3, unit: "week" } },
+      { date: d(-1, 3, 31), repeat: { every: 2, unit: "year" } },
+    ];
+    const cal = makeCalendar();
+    const events = entries.map((entry) => ({ entry }));
+    for (let year = -2; year <= 4; year++) {
+      for (let month = 1; month <= 3; month++) {
+        const days = eventsByDay(cal, events, year, month);
+        expect(days).toHaveLength(monthLength(cal, year, month));
+        days.forEach((list, i) => {
+          const expected = events.filter((e) => eventOccursOn(cal, e.entry, d(year, month, i + 1)));
+          expect(list).toEqual(expected);
+        });
+      }
+    }
+  });
+});
+
+describe("buildMonth", () => {
+  it("matches the Calendarium screenshot of Readying 996", () => {
+    const glory = { entry: { date: d(1, 3, 11), repeat: { every: 1, unit: "year" as const } }, id: "glory" };
+    const mass = { entry: { date: d(996, 1, 4), repeat: { every: 1, unit: "week" as const } }, id: "mass" };
+    const weeks = buildMonth(greyhawk, [glory, mass], 996, 3);
+    const cells = weeks.flat();
+    expect(weeks).toHaveLength(4);
+    expect(cells.filter((c) => c && c.events.length > 0).map((c) => c?.date.day)).toEqual([4, 11, 18, 25]);
+    expect(cells[10]?.events.map((e) => e.id)).toEqual(["glory", "mass"]);
+    expect(cells.slice(0, 4).map((c) => c?.season?.name)).toEqual(["Winter", "Winter", "Winter", "Spring"]);
+    expect(cells[10]?.label).toBe("Readying 11, CY 996");
+    expect(cells.some((c) => c?.isCurrent)).toBe(false);
+  });
+
+  it("marks the current date once", () => {
+    const current = buildMonth(greyhawk, [], 996, 2).flat().filter((c) => c?.isCurrent);
+    expect(current.map((c) => c?.date.day)).toEqual([19]);
+  });
+
+  it("leaves gaps where the week does not start with the month", () => {
+    const weeks = buildMonth(gregorian, [], 2026, 12); // 1. 12. 2026 je úterý
+    expect(weeks[0]?.slice(0, 3).map((c) => c?.date.day)).toEqual([undefined, undefined, 1]);
+  });
+});
+
+describe("shiftMonth", () => {
+  it("moves across years in both directions, including before year 1", () => {
+    expect(shiftMonth(gregorian, 2026, 12, 1)).toEqual({ year: 2027, month: 1 });
+    expect(shiftMonth(gregorian, 1, 1, -1)).toEqual({ year: 0, month: 12 });
+    expect(shiftMonth(gregorian, 0, 1, -1)).toEqual({ year: -1, month: 12 });
+    expect(shiftMonth(greyhawk, 996, 16, 17)).toEqual({ year: 998, month: 1 });
+  });
+});

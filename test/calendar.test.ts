@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import {
+  addDays,
+  dayOfYear,
+  formatDate,
+  fromOrdinal,
+  isValidDate,
+  monthGrid,
+  monthLength,
+  toOrdinal,
+  validateCalendar,
+  weekdayIndex,
+  yearLength,
+} from "../src/core/calendar";
+import { greyhawk } from "../src/fixtures/greyhawk";
+import { makeCalendar } from "./helpers";
+
+describe("Greyhawk calendar", () => {
+  it("has 16 months and 364 days per year", () => {
+    expect(greyhawk.months).toHaveLength(16);
+    expect(yearLength(greyhawk, 1)).toBe(364);
+    expect(yearLength(greyhawk, 996)).toBe(364);
+  });
+
+  it("matches the day numbers shown by Calendarium (Fireseek 25 = day 32, Readying 11 = day 46)", () => {
+    expect(dayOfYear(greyhawk, { year: 996, month: 2, day: 25 })).toBe(32);
+    expect(dayOfYear(greyhawk, { year: 996, month: 3, day: 11 })).toBe(46);
+  });
+
+  it("counts days from year 1", () => {
+    expect(toOrdinal(greyhawk, { year: 1, month: 1, day: 1 })).toBe(0);
+    expect(toOrdinal(greyhawk, { year: 2, month: 1, day: 1 })).toBe(364);
+  });
+
+  it("converts back and forth without loss", () => {
+    for (let ordinal = 0; ordinal < 5000; ordinal++) {
+      expect(toOrdinal(greyhawk, fromOrdinal(greyhawk, ordinal))).toBe(ordinal);
+    }
+  });
+
+  it("restarts the week every month, as in the Calendarium view", () => {
+    expect(weekdayIndex(greyhawk, { year: 996, month: 2, day: 1 })).toBe(0); // Starday
+    expect(weekdayIndex(greyhawk, { year: 996, month: 2, day: 28 })).toBe(6); // Freeday
+  });
+
+  it("builds month grids", () => {
+    const fireseek = monthGrid(greyhawk, 996, 2);
+    expect(fireseek).toHaveLength(4);
+    expect(fireseek[0]).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(fireseek[3]).toEqual([22, 23, 24, 25, 26, 27, 28]);
+    expect(monthGrid(greyhawk, 996, 1)).toEqual([[1, 2, 3, 4, 5, 6, 7]]);
+  });
+
+  it("formats dates with the year format", () => {
+    expect(formatDate(greyhawk, { year: 996, month: 2, day: 19 })).toBe("Fireseek 19, CY 996");
+  });
+
+  it("adds days across month and year boundaries", () => {
+    expect(addDays(greyhawk, { year: 996, month: 1, day: 7 }, 1)).toEqual({ year: 996, month: 2, day: 1 });
+    expect(addDays(greyhawk, { year: 996, month: 16, day: 28 }, 1)).toEqual({ year: 997, month: 1, day: 1 });
+    expect(addDays(greyhawk, { year: 997, month: 1, day: 1 }, -1)).toEqual({ year: 996, month: 16, day: 28 });
+  });
+
+  it("rejects dates that do not exist", () => {
+    expect(isValidDate(greyhawk, { year: 996, month: 1, day: 8 })).toBe(false);
+    expect(isValidDate(greyhawk, { year: 996, month: 17, day: 1 })).toBe(false);
+    expect(isValidDate(greyhawk, { year: 996, month: 0, day: 1 })).toBe(false);
+    expect(() => toOrdinal(greyhawk, { year: 996, month: 1, day: 8 })).toThrow(RangeError);
+  });
+
+  it("is a valid definition", () => {
+    expect(validateCalendar(greyhawk)).toEqual([]);
+  });
+});
+
+describe("leap days as part of a month", () => {
+  for (const offset of [0, 1, 2, 3]) {
+    describe(`every 4 years, offset ${offset}`, () => {
+      const cal = makeCalendar({
+        months: [
+          { name: "A", length: 30 },
+          { name: "B", length: 30, leap: { extraDays: 1, conditions: [{ every: 4, offset }] } },
+        ],
+      });
+
+      it("adds the extra day only in leap years", () => {
+        for (let year = 1; year <= 20; year++) {
+          const leap = (year + offset) % 4 === 0;
+          expect(monthLength(cal, year, 2)).toBe(leap ? 31 : 30);
+          expect(yearLength(cal, year)).toBe(leap ? 61 : 60);
+        }
+      });
+
+      it("keeps ordinals consistent across many years", () => {
+        let previous = -1;
+        for (let ordinal = 0; ordinal < 20 * 61; ordinal++) {
+          const date = fromOrdinal(cal, ordinal);
+          expect(toOrdinal(cal, date)).toBe(ordinal);
+          expect(ordinal).toBe(previous + 1);
+          previous = ordinal;
+        }
+      });
+    });
+  }
+
+  it("moves from the leap day straight into the next year", () => {
+    const cal = makeCalendar({
+      months: [
+        { name: "A", length: 30 },
+        { name: "B", length: 30, leap: { extraDays: 1, conditions: [{ every: 4, offset: 0 }] } },
+      ],
+    });
+    expect(addDays(cal, { year: 4, month: 2, day: 30 }, 1)).toEqual({ year: 4, month: 2, day: 31 });
+    expect(addDays(cal, { year: 4, month: 2, day: 31 }, 1)).toEqual({ year: 5, month: 1, day: 1 });
+    expect(toOrdinal(cal, { year: 5, month: 1, day: 1 })).toBe(4 * 60 + 1);
+  });
+});
+
+describe("weekdays", () => {
+  it("flow across months when the week does not restart", () => {
+    const cal = makeCalendar({ weekRestartsEachMonth: false });
+    expect(weekdayIndex(cal, { year: 1, month: 1, day: 1 })).toBe(0);
+    expect(weekdayIndex(cal, { year: 1, month: 2, day: 1 })).toBe(1); // 31 dní po začátku, 31 % 5 = 1
+  });
+
+  it("start on the configured first weekday", () => {
+    const cal = makeCalendar({ firstWeekday: 2 });
+    expect(weekdayIndex(cal, { year: 1, month: 1, day: 1 })).toBe(2);
+  });
+
+  it("pad the month grid with empty cells", () => {
+    const cal = makeCalendar({ firstWeekday: 2 });
+    const grid = monthGrid(cal, 1, 1);
+    expect(grid[0]).toEqual([null, null, 1, 2, 3]);
+    expect(grid.every((week) => week.length === 5)).toBe(true);
+  });
+});
+
+describe("validateCalendar", () => {
+  it("reports broken definitions", () => {
+    const broken = makeCalendar({ name: " ", months: [], weekdays: [] });
+    const problems = validateCalendar(broken);
+    expect(problems.some((p) => /name/i.test(p))).toBe(true);
+    expect(problems.some((p) => /month/i.test(p))).toBe(true);
+    expect(problems.some((p) => /weekday/i.test(p))).toBe(true);
+  });
+
+  it("reports bad leap rules and moons", () => {
+    const cal = makeCalendar({
+      months: [{ name: "A", length: 10, leap: { extraDays: 1, conditions: [{ every: 0, offset: 0 }] } }],
+      moons: [{ name: "Bad", cycle: 0, offset: 0, faceColor: "#fff", shadowColor: "#000" }],
+    });
+    const problems = validateCalendar(cal);
+    expect(problems.some((p) => /leap/i.test(p))).toBe(true);
+    expect(problems.some((p) => /moon/i.test(p))).toBe(true);
+  });
+
+  it("reports a current date that does not exist", () => {
+    const cal = makeCalendar({ current: { year: 1, month: 2, day: 30 } });
+    expect(validateCalendar(cal).some((p) => /current date/i.test(p))).toBe(true);
+  });
+});

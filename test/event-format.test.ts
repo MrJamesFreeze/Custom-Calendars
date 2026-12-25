@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { eventToYaml, formatEvent, formatRange } from "../src/core/event-format";
+import { parseEntry } from "../src/core/event-parsing";
+import type { EventEntry } from "../src/core/types";
+import { greyhawk } from "../src/fixtures/greyhawk";
+import { gregorian } from "../src/presets/gregorian";
+import type { CustomCalendarsSettings } from "../src/settings/data";
+import { findRenames, hasRenames, renamedEntries, takeNames } from "../src/settings/renames";
+
+const d = (year: number, month: number, day: number) => ({ year, month, day });
+const full: EventEntry = {
+  date: d(996, 1, 4),
+  end: d(996, 1, 5),
+  name: "Mass",
+  category: "Miscellaneous Events",
+  calendar: "Greyhawk",
+  repeat: { every: 2, unit: "week", until: d(996, 16, 28) },
+};
+
+describe("eventToYaml", () => {
+  it("round-trips through the parser", () => {
+    for (const entry of [full, { date: d(-43, 3, 15) }, { date: d(1, 1, 1), repeat: { every: 1, unit: "year" as const } }]) {
+      expect(parseEntry(eventToYaml(entry))).toEqual(entry);
+    }
+  });
+
+  it("leaves out empty fields and keeps a stable order", () => {
+    expect(Object.keys(eventToYaml(full))).toEqual(["date", "end", "name", "category", "calendar", "repeat"]);
+    expect(eventToYaml({ date: d(1, 1, 1) })).toEqual({ date: d(1, 1, 1) });
+  });
+
+  it("keeps unknown keys of the edited event but drops cleared ones", () => {
+    const original = { ...eventToYaml(full), location: "Niole Dra" };
+    expect(eventToYaml({ date: d(996, 1, 6) }, original)).toEqual({ date: d(996, 1, 6), location: "Niole Dra" });
+  });
+});
+
+describe("formatting", () => {
+  it("shortens ranges", () => {
+    expect(formatRange(greyhawk, d(996, 2, 13))).toBe("Fireseek 13, CY 996");
+    expect(formatRange(greyhawk, d(996, 2, 13), d(996, 2, 13))).toBe("Fireseek 13, CY 996");
+    expect(formatRange(greyhawk, d(996, 2, 13), d(996, 2, 17))).toBe("Fireseek 13 – 17, CY 996");
+    expect(formatRange(greyhawk, d(996, 2, 13), d(996, 3, 2))).toBe("Fireseek 13 – Readying 2, CY 996");
+    expect(formatRange(gregorian, d(0, 12, 31), d(1, 1, 1))).toBe("December 31, 1 BC – January 1, 1 AD");
+  });
+
+  it("describes repetition", () => {
+    expect(formatEvent(greyhawk, full)).toBe("Needfest 4 – 5, CY 996, every 2 weeks until Sunsebb 28, CY 996");
+    expect(formatEvent(greyhawk, { date: d(1, 1, 4), repeat: { every: 1, unit: "year" } })).toBe("Needfest 4, CY 1, every year");
+  });
+});
+
+describe("renames", () => {
+  const settings = (): CustomCalendarsSettings => ({
+    version: 1,
+    calendars: [
+      { id: "a", calendar: structuredClone(greyhawk) },
+      { id: "b", calendar: structuredClone(gregorian) },
+    ],
+    defaultCalendarId: "a",
+    eventProperty: "event",
+    eventFolder: "",
+  });
+
+  it("finds nothing when only case or order changed, or something was added or deleted", () => {
+    const s = settings();
+    const before = takeNames(s);
+    const cal = s.calendars[0]!.calendar;
+    cal.name = "GREYHAWK";
+    cal.categories = [...cal.categories.slice(1).reverse(), { name: "New", color: "#000000" }];
+    expect(hasRenames(findRenames(before, s))).toBe(false);
+  });
+
+  it("rewrites calendars and categories, including events without a calendar name", () => {
+    const s = settings();
+    const before = takeNames(s);
+    s.calendars[0]!.calendar.name = "Oerth";
+    s.calendars[0]!.calendar.categories[1]!.name = "Holy days";
+    const raw = [
+      { date: d(996, 1, 1), calendar: "greyhawk", category: "Religious Holidays" },
+      { date: d(996, 1, 1), category: "Religious Holidays" },
+      "junk",
+      { date: d(2026, 1, 1), calendar: "Gregorian", category: "Religious Holidays" },
+      { date: d(996, 1, 1), calendar: "Greyhawk" },
+    ];
+    const result = renamedEntries(s, findRenames(before, s), raw);
+    expect(result.map((r) => [r.index, r.entry.calendar, r.entry.category])).toEqual([
+      [0, "Oerth", "Holy days"],
+      [1, undefined, "Holy days"],
+      [4, "Oerth", undefined],
+    ]);
+  });
+
+  it("handles two calendars swapping names", () => {
+    const s = settings();
+    const before = takeNames(s);
+    s.calendars[0]!.calendar.name = "Gregorian";
+    s.calendars[1]!.calendar.name = "Greyhawk";
+    const result = renamedEntries(s, findRenames(before, s), [
+      { date: d(1, 1, 1), calendar: "Greyhawk" },
+      { date: d(1, 1, 1), calendar: "Gregorian" },
+    ]);
+    expect(result.map((r) => r.entry.calendar)).toEqual(["Gregorian", "Greyhawk"]);
+  });
+});

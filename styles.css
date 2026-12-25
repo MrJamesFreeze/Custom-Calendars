@@ -1,0 +1,579 @@
+/* Řádky s více políčky v nastavení pluginu (dny týdne, měsíce, éry...) */
+
+/* Políčka zaberou celý řádek, levý sloupec s názvem řádku ("Month 3") není potřeba vidět. */
+.custom-calendars-row .setting-item-info {
+	display: none;
+}
+
+.custom-calendars-row .setting-item-control {
+	flex: 1;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.custom-calendars-field {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-1);
+	text-align: start;
+}
+
+.custom-calendars-field.mod-wide {
+	flex: 1 1 8em;
+}
+
+.custom-calendars-field.mod-wide > input,
+.custom-calendars-field.mod-wide > select {
+	width: 100%;
+}
+
+/* Popisek políčka není vidět, ale čtečka obrazovky ho přečte. */
+.custom-calendars-caption {
+	position: absolute;
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Tabulky v nastavení. Záhlaví sloupců jsou popisky prvního řádku, takže sedí nad sloupci samy a neopakují se.
+   V úzkém okně (telefon) se políčka zalomí pod sebe, tam má popisky každý řádek. */
+.custom-calendars-table {
+	container: custom-calendars-table / inline-size;
+}
+
+.custom-calendars-table .setting-items > .custom-calendars-row:first-child .custom-calendars-caption {
+	position: static;
+	width: auto;
+	height: auto;
+	clip-path: none;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+/* Políčka stojí na spodní hraně řádku a všechno v něm je stejně vysoké jako ona, takže je to v jedné linii i s popisky. */
+.custom-calendars-table .custom-calendars-row .setting-item-control {
+	flex-wrap: nowrap;
+	align-items: flex-end;
+}
+
+.custom-calendars-table .custom-calendars-row .setting-item-control > .clickable-icon,
+.custom-calendars-table .custom-calendars-row .custom-calendars-unit {
+	display: flex;
+	align-items: center;
+	align-self: flex-end;
+	height: var(--input-height);
+}
+
+.custom-calendars-table input[type="color"] {
+	margin-block: calc((var(--input-height) - var(--swatch-height)) / 2);
+}
+
+/* Pevná šířka sloupců, aby seděly pod sebou i v řádcích, kde popisek není vidět. */
+.custom-calendars-table .custom-calendars-field:has(> input[type="color"]) {
+	flex: none;
+	width: 3em;
+}
+
+.custom-calendars-table .custom-calendars-field > select {
+	width: 9em;
+}
+
+.custom-calendars-table .custom-calendars-field > input.custom-calendars-number {
+	width: 5em;
+}
+
+@container custom-calendars-table (max-width: 480px) {
+	.custom-calendars-table .custom-calendars-row .setting-item-control {
+		flex-wrap: wrap;
+	}
+
+	.custom-calendars-table .custom-calendars-extra-days {
+		width: auto;
+	}
+
+	.custom-calendars-table .custom-calendars-field.mod-wide {
+		flex-basis: 6em;
+	}
+
+	.custom-calendars-table .custom-calendars-row .custom-calendars-caption {
+		position: static;
+		width: auto;
+		height: auto;
+		clip-path: none;
+		color: var(--text-muted);
+		font-size: var(--font-ui-smaller);
+	}
+}
+
+/* Seznam kalendářů: tlačítka místo šipky */
+.custom-calendars-list .setting-item-chevron,
+.custom-calendars-list .custom-calendars-hidden {
+	display: none;
+}
+
+.custom-calendars-buttons {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+}
+
+.custom-calendars-unit {
+	align-self: center;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* Stejná šířka u všech měsíců, ať přestupné dny mají, nebo ne. */
+.custom-calendars-extra-days {
+	justify-content: flex-end;
+	width: 2em;
+}
+
+.custom-calendars-field > input.custom-calendars-number {
+	width: 6em;
+}
+
+.custom-calendars-field > input.custom-calendars-short {
+	width: 5em;
+}
+
+.custom-calendars-field > input.custom-calendars-invalid {
+	border-color: var(--text-error);
+}
+
+.custom-calendars-problems .setting-item-name,
+.custom-calendars-problems .setting-item-description {
+	color: var(--text-error);
+}
+
+.custom-calendars-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+}
+
+/* Text, který se do šířky vejde zmenšením písma (viz src/ui/fit-text.ts) */
+
+.custom-calendars-fit {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: calc(1em * var(--custom-calendars-fit, 1));
+}
+
+/* Měsíční mřížka v Bases */
+
+.custom-calendars-view {
+	container: custom-calendars / inline-size;
+	padding: var(--size-4-2);
+}
+
+.custom-calendars-header {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	margin-bottom: var(--size-4-2);
+}
+
+.custom-calendars-title {
+	flex: 1;
+	min-width: 0;
+	justify-content: flex-start;
+	color: var(--text-normal);
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-semibold);
+}
+
+.custom-calendars-title > .custom-calendars-fit {
+	width: 100%;
+	text-align: start;
+}
+
+.custom-calendars-year {
+	color: var(--text-accent);
+}
+
+.custom-calendars-grid:focus-visible {
+	outline: none;
+}
+
+.custom-calendars-grid:focus-visible .is-selected {
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.custom-calendars-week {
+	display: grid;
+	grid-template-columns: repeat(var(--custom-calendars-columns, 7), minmax(0, 1fr));
+	gap: var(--size-2-1);
+	margin-bottom: var(--size-2-1);
+}
+
+.custom-calendars-weekday {
+	overflow: hidden;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.custom-calendars-weekday .mod-long {
+	display: none;
+}
+
+.custom-calendars-day {
+	min-width: 0;
+	padding: var(--size-2-2) var(--size-2-1);
+	border: 1px solid transparent;
+	border-radius: var(--radius-s);
+	cursor: var(--cursor);
+}
+
+.custom-calendars-day:not(.mod-empty):hover {
+	background-color: var(--background-modifier-hover);
+}
+
+/* Roční období: barevný proužek nahoře v každém dni */
+.custom-calendars-grid.mod-seasons .custom-calendars-day:not(.mod-empty)::before {
+	content: "";
+	display: block;
+	height: 2px;
+	margin-bottom: var(--size-2-1);
+	border-radius: 1px;
+	background-color: var(--custom-calendars-season, transparent);
+}
+
+.custom-calendars-day-number {
+	font-size: var(--font-ui-small);
+	text-align: center;
+}
+
+.custom-calendars-day.has-events {
+	background-color: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
+
+.custom-calendars-day.has-events:hover {
+	background-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+}
+
+.custom-calendars-day.is-current .custom-calendars-day-number {
+	color: var(--text-accent);
+	font-weight: var(--font-bold);
+}
+
+.custom-calendars-day.is-selected {
+	border-color: var(--background-modifier-border-focus);
+}
+
+.custom-calendars-day-events {
+	display: none;
+}
+
+.custom-calendars-event {
+	overflow: hidden;
+	padding: 1px var(--size-2-2);
+	border-inline-start: 3px solid var(--custom-calendars-event, var(--interactive-accent));
+	border-radius: var(--radius-s);
+	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 25%, transparent);
+	font-size: var(--font-ui-smaller);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.custom-calendars-event:hover {
+	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 45%, transparent);
+}
+
+/* Dost místa: celé názvy dnů a názvy událostí přímo v mřížce */
+@container custom-calendars (min-width: 600px) {
+	.custom-calendars-weekday .mod-short {
+		display: none;
+	}
+
+	.custom-calendars-weekday .mod-long {
+		display: inline;
+	}
+
+	.mod-names .custom-calendars-day {
+		min-height: 5.5em;
+	}
+
+	.mod-names .custom-calendars-day-number {
+		text-align: start;
+	}
+
+	/* Názvy jsou vidět, podbarvení dne by se s nimi jen tlouklo. */
+	.mod-names .custom-calendars-day.has-events:not(:hover) {
+		background-color: transparent;
+	}
+
+	.mod-names .custom-calendars-day.has-events:hover {
+		background-color: var(--background-modifier-hover);
+	}
+
+	.mod-names .custom-calendars-day-events {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin-top: 2px;
+	}
+}
+
+.custom-calendars-message {
+	padding: var(--size-4-8) var(--size-4-4);
+	color: var(--text-muted);
+	text-align: center;
+}
+
+.custom-calendars-message-title {
+	margin-bottom: var(--size-4-1);
+	color: var(--text-normal);
+	font-weight: var(--font-semibold);
+}
+
+.custom-calendars-issues {
+	margin-top: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* Denní pohled */
+
+.custom-calendars-day-view:focus {
+	outline: none;
+}
+
+.custom-calendars-day-view > .custom-calendars-header {
+	margin-bottom: 0;
+}
+
+.custom-calendars-switch {
+	gap: var(--size-2-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.custom-calendars-switch svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+.custom-calendars-details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-1) var(--size-4-3);
+	padding-inline-start: var(--size-2-3);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.custom-calendars-season::before {
+	content: "";
+	display: inline-block;
+	width: 0.7em;
+	height: 0.7em;
+	margin-inline-end: var(--size-2-2);
+	border-radius: 50%;
+	background-color: var(--custom-calendars-season, transparent);
+}
+
+.custom-calendars-current {
+	display: flex;
+	align-items: center;
+	min-height: var(--input-height);
+	margin-top: var(--size-4-2);
+	padding-inline-start: var(--size-2-3);
+	color: var(--text-accent);
+	font-size: var(--font-ui-small);
+}
+
+.custom-calendars-moons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-3) var(--size-4-5);
+	margin-top: var(--size-4-3);
+	padding-inline-start: var(--size-2-3);
+}
+
+.custom-calendars-moon {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	font-size: var(--font-ui-small);
+	line-height: var(--line-height-tight);
+}
+
+.custom-calendars-moon-icon {
+	flex: none;
+	width: 28px;
+	height: 28px;
+}
+
+.custom-calendars-moon-outline {
+	fill: none;
+	stroke: var(--text-faint);
+	stroke-width: 1;
+}
+
+.custom-calendars-moon-phase {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.custom-calendars-moon-phase::first-letter {
+	text-transform: uppercase;
+}
+
+.custom-calendars-day-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-2);
+	margin-top: var(--size-4-4);
+}
+
+.custom-calendars-day-list > .custom-calendars-event {
+	display: flex;
+	align-items: center;
+	padding: 0 var(--size-2-1) 0 0;
+	font-size: var(--font-ui-small);
+	white-space: normal;
+}
+
+button.custom-calendars-event-open {
+	flex: 1;
+	display: block;
+	min-width: 0;
+	height: auto;
+	padding: var(--size-2-2) var(--size-4-2);
+	background-color: transparent;
+	box-shadow: none;
+	font-size: inherit;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	cursor: var(--cursor-link);
+}
+
+.custom-calendars-add {
+	align-self: flex-start;
+	gap: var(--size-4-1);
+	font-size: var(--font-ui-small);
+}
+
+.custom-calendars-add > span {
+	display: flex;
+}
+
+.custom-calendars-event-category {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.custom-calendars-empty {
+	padding-inline-start: var(--size-2-3);
+	color: var(--text-faint);
+	font-size: var(--font-ui-small);
+}
+
+/* Formulář události */
+
+.custom-calendars-event-modal .setting-item-control > .custom-calendars-field > input[type="text"] {
+	width: 16em;
+	max-width: 100%;
+}
+
+.custom-calendars-event-modal .setting-item-control {
+	flex-wrap: wrap;
+}
+
+.custom-calendars-event-modal .custom-calendars-error:not(:empty) {
+	margin-top: var(--size-4-3);
+}
+
+.custom-calendars-suggest-path {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+/* Property event v poznámce: štítky */
+
+.custom-calendars-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-2);
+	padding: var(--size-2-1) 0;
+}
+
+.custom-calendars-chip {
+	display: flex;
+	align-items: center;
+	max-width: 100%;
+	border-radius: var(--radius-m);
+	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 35%, var(--background-primary));
+}
+
+.custom-calendars-chip:hover {
+	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 50%, var(--background-primary));
+}
+
+.custom-calendars-chip.is-invalid {
+	background-color: var(--background-modifier-error);
+	color: var(--text-on-accent);
+}
+
+.custom-calendars-chip > button {
+	height: auto;
+	background-color: transparent;
+	box-shadow: none;
+	color: inherit;
+	font-size: var(--font-ui-small);
+	cursor: var(--cursor-link);
+}
+
+button.custom-calendars-chip-main {
+	min-width: 0;
+	gap: var(--size-2-2);
+	padding: var(--size-2-1) var(--size-2-1) var(--size-2-1) var(--size-2-3);
+}
+
+button.custom-calendars-chip-main > span {
+	display: flex;
+}
+
+button.custom-calendars-chip-main > span.custom-calendars-chip-text {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+button.custom-calendars-chip-remove {
+	flex: none;
+	padding: var(--size-2-2) var(--size-2-2);
+	opacity: 0.7;
+}
+
+button.custom-calendars-chip-remove:hover {
+	opacity: 1;
+}
+
+.custom-calendars-chip svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+/* V tabulce Bases mají řádky pevnou výšku, štítky proto zůstanou vedle sebe. */
+.bases-metadata-value .custom-calendars-chips {
+	flex-wrap: nowrap;
+	padding: 0;
+}
+
+.bases-metadata-value .custom-calendars-chip {
+	flex: none;
+}

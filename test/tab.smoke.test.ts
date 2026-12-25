@@ -1,0 +1,350 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { greyhawk } from "../src/fixtures/greyhawk";
+import { gregorian } from "../src/presets/gregorian";
+import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
+import { CustomCalendarsSettingTab } from "../src/settings/tab";
+import {
+  App,
+  ButtonComponent,
+  type Definition,
+  ExtraButtonComponent,
+  Setting,
+  ToggleComponent,
+  created,
+  openedMenus,
+  openedModals,
+} from "./mocks/obsidian";
+
+// Kontrola, že popis nastavení je úplný a že úpravy opravdu mění data. Běží nad napodobeninou Obsidianu
+// (test/mocks/obsidian.ts), takže ověřuje logiku, ne vzhled.
+
+function twoCalendars(): CustomCalendarsSettings {
+  return {
+    version: 1,
+    calendars: [
+      { id: "a", calendar: structuredClone(greyhawk) },
+      { id: "b", calendar: structuredClone(gregorian) },
+    ],
+    defaultCalendarId: "b",
+    eventProperty: "event",
+    eventFolder: "",
+  };
+}
+
+function must<T>(value: T | undefined | null, what = "value"): T {
+  if (value === undefined || value === null) throw new Error(`Missing ${what}`);
+  return value;
+}
+
+function open(settings: CustomCalendarsSettings = twoCalendars()) {
+  const plugin = { settings, requestSave: vi.fn(), saveNow: vi.fn(() => Promise.resolve()), settingsClosed: vi.fn() };
+  const tab = new CustomCalendarsSettingTab(new App() as never, plugin as never);
+  tab.update();
+
+  const root = (): Definition[] => (tab as unknown as { settingItems: Definition[] }).settingItems;
+  const calendars = (): Definition => must(root().find((d) => d.heading === "Calendars"));
+  /** Stránka kalendáře, případně její podstránka. */
+  const pages = (): Definition[] => (calendars().items ?? []).filter((d) => d.type === "page");
+  const page = (index: number, name?: string): Definition => {
+    const calendar = must(pages()[index], "calendar page");
+    return name === undefined ? calendar : must(calendar.items?.find((d) => d.name === name), name);
+  };
+  const list = (index: number, name: string): Definition => must(page(index, name).items?.find((d) => d.type === "list"), "list");
+  /** Vykreslí jeden řádek seznamu a vrátí jeho políčka podle popisku. */
+  const row = (index: number, name: string, item: number) => render(must(list(index, name).items?.[item], "row"));
+  const cal = (index: number) => must(settings.calendars[index]).calendar;
+  return { tab, plugin, settings, root, calendars, pages, page, list, row, cal };
+}
+
+function render(definition: Definition) {
+  const setting = new Setting(document.createElement("div"));
+  must(definition.render, "render")(setting, { listEl: document.createElement("div") });
+  const field = (label: string) => must(fieldsIn(setting.controlEl, label)[0], label);
+  return { setting, field };
+}
+
+/** Vykreslí řádky kalendářů tak, jak to dělá Obsidian, nechá plugin doplnit tlačítka a na jedno klikne. */
+async function clickCalendarButton(t: ReturnType<typeof open>, index: number, tooltip: string): Promise<void> {
+  const listEl = document.createElement("div");
+  for (const _ of t.pages()) {
+    const row = listEl.appendChild(document.createElement("div"));
+    row.className = "mod-navigable";
+    row.appendChild(document.createElement("div")).className = "setting-item-control";
+  }
+  const buttons = must(t.calendars().items?.at(-1));
+  must(buttons.render)(new Setting(document.createElement("div")), { listEl });
+  await Promise.resolve();
+  must(listEl.children[index]?.querySelector<HTMLElement>(`[aria-label="${tooltip}"]`), tooltip).click();
+}
+
+/** Políčka s daným popiskem. */
+function fieldsIn(el: HTMLElement, label: string): (HTMLInputElement | HTMLSelectElement)[] {
+  return [...el.querySelectorAll<HTMLLabelElement>("label")]
+    .filter((l) => l.querySelector("span")?.textContent === label)
+    .flatMap((l) => [...l.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")]);
+}
+
+/** Napodobí uživatele: napíše hodnotu do políčka. Komponenty v napodobenině si pamatují svůj element. */
+const typeInto = (el: HTMLInputElement | HTMLSelectElement, value: string): void => {
+  el.value = value;
+  el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input"));
+};
+
+const clickMenu = (title: string): void => must(openedMenus.at(-1)?.items.find((i) => i.title === title), title).click();
+const modalButtons = (): ButtonComponent[] => {
+  const modal = must(openedModals.at(-1));
+  return created
+    .filter((s) => modal.contentEl.contains(s.settingEl))
+    .flatMap((s) => s.components)
+    .filter((c): c is ButtonComponent => c instanceof ButtonComponent);
+};
+
+beforeEach(() => {
+  openedMenus.length = 0;
+  openedModals.length = 0;
+});
+
+describe("list of calendars", () => {
+  it("adds a blank calendar straight away with the plus button", () => {
+    const t = open(defaultSettings());
+    must(t.calendars().addItem).action(document.createElement("div"));
+    expect(openedMenus).toHaveLength(0);
+    expect(t.cal(0)).toMatchObject({ name: "New calendar", weekdays: [{ name: "Day" }], months: [{ name: "Month" }] });
+  });
+
+  it("starts empty and adds a preset as the default calendar", () => {
+    const t = open(defaultSettings());
+    expect(t.calendars().items).toEqual([]);
+    const button = new ExtraButtonComponent(document.createElement("div"));
+    must(t.calendars().extraButtons?.[0])(button);
+    button.click();
+    expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk"]);
+    clickMenu("Gregorian");
+    expect(t.cal(0).name).toBe("Gregorian");
+    const now = new Date();
+    expect(t.cal(0).current).toEqual({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+    expect(t.settings.defaultCalendarId).toBe(t.settings.calendars[0]?.id);
+    expect(t.pages()).toHaveLength(1);
+    expect(t.plugin.requestSave).toHaveBeenCalled();
+  });
+
+  it("copies a calendar under a unique name, independent of the original", async () => {
+    const t = open();
+    await clickCalendarButton(t, 0, "Duplicate");
+    expect(t.settings.calendars.map((c) => c.calendar.name)).toEqual(["Greyhawk", "Gregorian", "Greyhawk copy"]);
+    must(t.cal(2).months[0]).name = "Changed";
+    expect(t.cal(0).months[0]?.name).toBe("Needfest");
+  });
+
+  it("asks before deleting and picks a new default", async () => {
+    const t = open();
+    await clickCalendarButton(t, 1, "Delete");
+    expect(t.settings.calendars).toHaveLength(2); // zatím se nic nesmazalo
+    expect(modalButtons().map((b) => b.text)).toEqual(["Cancel", "Delete"]);
+    must(modalButtons()[1]).click();
+    expect(t.settings.calendars.map((c) => c.id)).toEqual(["a"]);
+    expect(t.settings.defaultCalendarId).toBe("a");
+  });
+
+  it("cancel leaves the calendar alone", async () => {
+    const t = open();
+    await clickCalendarButton(t, 1, "Delete");
+    must(modalButtons()[0]).click();
+    expect(t.settings.calendars).toHaveLength(2);
+    expect(openedModals.at(-1)?.closed).toBe(true);
+  });
+});
+
+describe("calendar page", () => {
+  it("shows the current date, era names and counts without opening the pages", () => {
+    const t = open();
+    expect(t.page(0).desc).toBe("Fireseek 19, CY 996");
+    expect(t.page(1, "Eras").displayValue?.()).toBe("Before Christ, Anno Domini");
+    expect(t.page(0, "Months").displayValue?.()).toBe("16");
+  });
+
+  it("renames a calendar everywhere and rejects empty or duplicate names", () => {
+    const t = open();
+    const control = must(t.page(1).items?.find((d) => d.name === "Name")?.control);
+    expect(control.validate?.(" ")).toMatch(/needs a name/);
+    expect(control.validate?.("GREYHAWK ")).toMatch(/already uses/);
+    expect(control.validate?.("Earth")).toBeUndefined();
+
+    expect(t.tab.getControlValue(control.key)).toBe("Gregorian");
+    t.tab.setControlValue(control.key, "Earth");
+    expect(t.cal(1).name).toBe("Earth");
+    expect(t.page(1).name).toBe("Earth");
+    const dropdown = must(t.root().find((d) => d.name === "Default calendar")?.control);
+    expect(dropdown.options).toEqual({ a: "Greyhawk", b: "Earth" });
+  });
+
+  it("warns about problems on the page and in the list, and clears the warning again", () => {
+    const t = open();
+    const problems = (): Definition => must(t.page(0).items?.[0]);
+    const visible = (): boolean => (problems().visible as () => boolean)();
+    expect(visible()).toBe(false);
+
+    const { setting } = render(problems());
+    const day = render(must(t.page(0).items?.find((d) => d.name === "Current date"))).field("Day");
+    typeInto(day, "40");
+    expect(visible()).toBe(true);
+    expect(t.page(0).status?.()).toBe("warning");
+    expect(setting.descEl.textContent).toMatch(/current date does not exist/i);
+
+    typeInto(day, "19");
+    expect(visible()).toBe(false);
+    expect(t.page(0).status?.()).toBeNull();
+  });
+});
+
+describe("lists", () => {
+  it("edits a month and ignores invalid lengths", () => {
+    const t = open();
+    const { field } = t.row(1, "Months", 0);
+    typeInto(field("Name"), "Januarius");
+    typeInto(field("Days"), "0");
+    expect(field("Days").classList.contains("custom-calendars-invalid")).toBe(true);
+    expect(t.cal(1).months[0]).toMatchObject({ name: "Januarius", length: 31 });
+    typeInto(field("Days"), "30");
+    expect(field("Days").classList.contains("custom-calendars-invalid")).toBe(false);
+    expect(t.cal(1).months[0]?.length).toBe(30);
+  });
+
+  it("adds empty rows with a hint instead of a made-up name", () => {
+    const t = open();
+    for (const name of ["Weekdays", "Months", "Eras", "Seasons", "Moons", "Categories"]) {
+      must(t.list(0, name).addItem).action(document.createElement("div"));
+      const field = t.row(0, name, must(t.list(0, name).items).length - 1).field("Name") as HTMLInputElement;
+      expect(field.value).toBe("");
+      expect(field.placeholder).toMatch(/name$/);
+    }
+  });
+
+  it("leaves the short name empty and only hints at what will be used instead", () => {
+    const t = open();
+    must(t.list(0, "Weekdays").addItem).action(document.createElement("div"));
+    const { field } = t.row(0, "Weekdays", 7);
+    const short = field("Short name") as HTMLInputElement;
+    expect(short.placeholder).toBe("Short");
+    field("Name").dispatchEvent(new Event("focus"));
+    typeInto(field("Name"), "Restday");
+    field("Name").dispatchEvent(new Event("blur"));
+    expect(short.value).toBe("");
+    expect(short.placeholder).toBe("Res");
+    expect(t.cal(0).weekdays[7]).toEqual({ name: "Restday", abbr: "" });
+  });
+
+  it("keeps tooltips off the fields", () => {
+    const t = open();
+    for (const name of ["Weekdays", "Months", "Eras", "Seasons", "Moons", "Categories"]) {
+      const { setting } = t.row(0, name, 0);
+      expect(setting.controlEl.querySelectorAll("input[aria-label], select[aria-label]")).toHaveLength(0);
+      for (const label of setting.controlEl.querySelectorAll("label")) expect(label.textContent).not.toBe("");
+    }
+  });
+
+  it("adds, reorders and deletes months; seasons and the current date follow", () => {
+    const t = open();
+    must(t.list(0, "Months").addItem).action(document.createElement("div"));
+    expect(t.cal(0).months).toHaveLength(17);
+    expect(t.list(0, "Months").items).toHaveLength(17);
+
+    t.list(0, "Months").onReorder?.(1, 0); // Fireseek před Needfest
+    expect(t.cal(0).months.slice(0, 2).map((m) => m.name)).toEqual(["Fireseek", "Needfest"]);
+    expect(t.cal(0).current.month).toBe(1);
+
+    t.list(0, "Months").onDelete?.(1); // Needfest pryč
+    expect(t.cal(0).months[1]?.name).toBe("Readying");
+    expect(t.cal(0).seasons.find((s) => s.name === "Spring")?.month).toBe(2);
+  });
+
+  it("does not offer deleting the last month, weekday or era", () => {
+    const settings = twoCalendars();
+    const cal = must(settings.calendars[0]).calendar;
+    Object.assign(cal, { months: cal.months.slice(0, 1), weekdays: cal.weekdays.slice(0, 1), seasons: [] });
+    const t = open(settings);
+    for (const name of ["Months", "Weekdays", "Eras"]) expect(t.list(0, name).onDelete).toBeUndefined();
+    expect(t.list(1, "Months").onDelete).toBeDefined();
+  });
+
+  it("edits leap days in their own window, saving every change at once", () => {
+    const t = open();
+    const { setting } = t.row(1, "Months", 1);
+    must(setting.components.find((c): c is ExtraButtonComponent => c instanceof ExtraButtonComponent)).click();
+    const modal = must(openedModals.at(-1));
+    expect(modal.title).toBe("Leap days in February");
+    expect(fieldsIn(modal.contentEl, "Interval in years")).toHaveLength(3);
+
+    typeInto(must(fieldsIn(modal.contentEl, "Interval in years")[0]), "5");
+    expect(t.cal(1).months[1]?.leap?.conditions[0]?.every).toBe(5);
+
+    const toggle = created
+      .filter((s) => modal.contentEl.contains(s.settingEl))
+      .flatMap((s) => s.components)
+      .find((c): c is ToggleComponent => c instanceof ToggleComponent);
+    must(toggle).flip(false);
+    expect(t.cal(1).months[1]?.leap).toBeUndefined();
+    expect(fieldsIn(modal.contentEl, "Interval in years")).toHaveLength(0);
+  });
+
+  it("edits uneven phases in their own window", () => {
+    const t = open();
+    const { setting } = t.row(1, "Moons", 0); // skutečný Měsíc, fáze má rovnoměrné
+    must(setting.components.find((c): c is ExtraButtonComponent => c instanceof ExtraButtonComponent)).click();
+    const modal = must(openedModals.at(-1));
+    expect(modal.title).toBe("Phases of Moon");
+    expect(fieldsIn(modal.contentEl, "Full moon")).toHaveLength(0);
+    const toggle = (): ToggleComponent =>
+      must(
+        created
+          .filter((s) => modal.contentEl.contains(s.settingEl))
+          .flatMap((s) => s.components)
+          .find((c): c is ToggleComponent => c instanceof ToggleComponent),
+      );
+    toggle().flip(true);
+    expect(t.cal(1).moons[0]?.phaseDays).toEqual({ firstQuarter: 7, full: 15, lastQuarter: 22 });
+
+    typeInto(must(fieldsIn(modal.contentEl, "Full moon")[0]), "25");
+    expect(modal.contentEl.querySelector(".custom-calendars-error")?.textContent).toMatch(/must follow one another/);
+    expect(t.page(1).status?.()).toBe("warning");
+    typeInto(must(fieldsIn(modal.contentEl, "Full moon")[0]), "16");
+    expect(modal.contentEl.querySelector(".custom-calendars-error")?.textContent).toBe("");
+    expect(t.cal(1).moons[0]?.phaseDays?.full).toBe(16);
+
+    toggle().flip(false);
+    expect(t.cal(1).moons[0]).not.toHaveProperty("phaseDays");
+  });
+
+  it("adds an era that keeps the calendar valid, and lets the first year stay empty", () => {
+    const t = open();
+    must(t.list(0, "Eras").addItem).action(document.createElement("div"));
+    expect(t.cal(0).eras).toHaveLength(2);
+    expect(t.page(0).status?.()).toBeNull();
+    typeInto(t.row(1, "Eras", 1).field("First year"), "");
+    expect(t.cal(1).eras[1]).not.toHaveProperty("startYear");
+    expect(t.page(1).status?.()).toBe("warning");
+  });
+
+  it("adds seasons, moons and categories", () => {
+    const t = open();
+    for (const [name, count] of [["Seasons", 6], ["Moons", 3], ["Categories", 6]] as const) {
+      must(t.list(0, name).addItem).action(document.createElement("div"));
+      expect(t.list(0, name).items).toHaveLength(count);
+    }
+    typeInto(t.row(0, "Moons", 2).field("Cycle"), "29.5");
+    expect(t.cal(0).moons[2]?.cycle).toBe(29.5);
+  });
+});
+
+it("follows Obsidian's wording rules for headings", () => {
+  const headings: string[] = [];
+  const walk = (items: Definition[] = []): void =>
+    items.forEach((d) => {
+      if (d.heading !== undefined) headings.push(d.heading);
+      walk(d.items);
+    });
+  walk(open().root());
+  expect(headings.length).toBeGreaterThan(6);
+  for (const heading of headings) expect(heading).not.toMatch(/settings|general|custom calendars/i);
+});
