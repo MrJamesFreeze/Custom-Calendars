@@ -2,18 +2,27 @@
 
 Build your own calendar for a fantasy world, or use the real one, and see events from your notes in it. Made for tabletop campaigns and worldbuilding.
 
-![Month view with the day view next to it](docs/calendar.png)
+![A month in a base, with the calendar view and the day view in the sidebar](docs/calendar.png)
 
 ## Features
 
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, several eras including years that count down, such as 44 BC.
 - **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread.
-- **Calendar in the sidebar.** A week, a month or a whole year with the events of your vault. In a wide tab it shows the names of events too.
-- **Calendar as a view in Bases.** The base decides which notes are shown, the calendar shows them in a week, a month or a year.
-- **Day view in the sidebar.** Date, season, moon phases and events of the selected day. It always follows the calendar view, and the calendar view follows it.
+- **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
+- **A day in detail.** Date, season, moon phases and events of the selected day.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
 - **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition and categories.
 - **The current date of your world.** Move it as the story goes on.
+
+## Installation
+
+The plugin is not in the Obsidian community directory yet. Until then, you can build it yourself with [Node.js](https://nodejs.org):
+
+1. Download this repository and run `npm install` and `npm run build` in its folder.
+2. Copy the contents of the `build` folder to `.obsidian/plugins/custom-calendars` in your vault.
+3. In Obsidian, open **Settings → Community plugins** and turn on **Custom Calendars**.
+
+When you update it, replace these files but keep `data.json`, which holds your calendars.
 
 ## Getting started
 
@@ -22,13 +31,39 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 3. Select the plus button in the calendar, or right-click a day and choose **Add event**.
 4. Double-click a day to open the day view.
 
-To show only some notes, create a base. Open the view menu, configure the view, and choose **Custom calendar** as its layout.
+## Views
+
+| View | Which events it shows | Good for |
+| --- | --- | --- |
+| **Calendar view** | the whole vault | a small month in the sidebar, or a year in a wide tab |
+| **Day view** | the whole vault | what happens on a day, and which day of a longer event it is |
+| **Calendar in a base** | the notes selected by the base | one campaign, one character, only holidays... |
+
+The calendar view and the day view follow each other. A calendar in a base stands on its own, so you can have several of them open, each somewhere else. Double-click a day in it to see the day in the other two.
+
+To add a calendar to a base, open its view menu, configure the view, and choose **Custom calendar** as the layout. There you also choose the calendar, the number of events per day, and whether to show the names of events and the seasons. Below the calendar, a base lists the events that cannot be shown, with the reason.
+
+![A year in the calendar view](docs/year.png)
+
+### Moving around
+
+- Switch between **Week**, **Month** and **Year** at the top.
+- Select the date at the top to jump to any other date. In a year, select the name of a month to open it.
+- Use the arrow keys to move the selected day, and Page Up and Page Down to turn to another week, month or year.
+- Hover over an event with Ctrl or Cmd held to preview its note, select it to open the note, or right-click it to edit or delete the event.
+- When a day has more events than fit in, select **+2 more** to see all of them in the day view.
+- In the day view, select the flag to make the day the current date of your world. The flag is filled on the current date.
+
+### Settings of the views
+
+- **Calendar view → Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
+- **Day view → Moon phases** moves the names and phases of moons to tooltips, which helps when a world has many of them.
 
 ## Events
 
 Add an event from the calendar, from the day view, or with the commands **Add event** and **Add event to the current note**. Pick an existing note or type a name for a new one.
 
-![The event form](docs/event-form.png)
+<img src="docs/event-form.png" alt="The event form" width="560">
 
 In the note, events appear as labels in the `event` property. Select a label to edit the event, or the plus button to add another one. The same labels work in the table view of Bases.
 
@@ -44,22 +79,12 @@ event:
     repeat: { every: 1, unit: year }
 ```
 
-- Months are numbered from 1 in the order they have in the settings.
+- Months are numbered from 1 in the order they have in the settings, including festivals. If you change their order later, events stay on the number, not on the name.
 - `repeat` accepts `day`, `week`, `month` and `year`, and an optional `until` date.
 - The year before year 1 is 0, so 44 BC is `-43`. The form converts this for you.
+- Without `calendar`, the event belongs to the default calendar.
 
-An event that cannot be shown, for example because of a date that does not exist, is listed with the reason under a calendar in a base.
-
-## Tips
-
-- Use the arrow keys to move the selected day, and Page Up and Page Down to turn to another week, month or year.
-- Select the date at the top to jump to any other date. In a year, select the name of a month to open it.
-- Hover over an event with Ctrl or Cmd held to preview its note.
-- Renaming a calendar or a category? When you close the settings, the plugin offers to update the notes that use the old name.
-- Days in a wide week or month show three events each and the number of the others. You can change this in the settings, under **Calendar view**, and for a base in the options of its view.
-- Too many moons for a narrow sidebar? In the settings, under **Day view**, you can move their names and phases to tooltips.
-- Every calendar in a base keeps its own period and selected day, so you can have several of them open. Double-click a day to see it in the day view and in the calendar view.
-- The calendar view and the day view show events from the whole vault. A calendar in a base shows only the notes selected by the base, and lists the events that cannot be shown.
+When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
 
 ## Requirements
 
@@ -72,6 +97,9 @@ The plugin works entirely offline. It does not collect any data and does not tou
 ## Planned
 
 - Weather generated for each day from the seasons, with the option to set the weather of a day yourself.
+- Festivals that stand between months without being counted as months.
+- Updating events when months are reordered.
+- Export and import of calendars.
 
 ## Development
 
