@@ -141,7 +141,15 @@ Only a proposal so far, none of it is in the code.
 - **Days already played do not change.** By default, an anchor starts to take effect from the current date at the earliest. Smoothing on both sides can be turned on.
 - **Where it will be:** the logic in `src/core/weather.ts` with tests, the settings on the page of seasons, the display and the override in the day view next to the moons. It will be possible to turn all of it off.
 
+## Backlog
+
+- **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces steps 3 and 4 below.
+- **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
+- **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
+
 ## Release in the Obsidian directory
+
+Every version has a git tag that is exactly its number. Obsidian downloads the files from the GitHub release whose tag matches the version in `manifest.json`, so once the plugin is in the directory, do not raise the version in `main` without a release.
 
 According to the [submission process](https://docs.obsidian.md/plugins/releasing/submit-plugin), the [requirements for plugins](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins) and the [developer policies](https://docs.obsidian.md/Community+directory/Developer+policies).
 
