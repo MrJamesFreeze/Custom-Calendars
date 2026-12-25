@@ -166,6 +166,14 @@
   font-size: calc(1em * var(--custom-calendars-fit, 1));
 }
 
+.custom-calendars-fit.mod-two-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  white-space: normal;
+}
+
 /* Calendar in Bases and the calendar view */
 
 .custom-calendars-view {
