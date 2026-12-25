@@ -111,7 +111,7 @@ Select the pencil in the day view to set the weather of a day. The pencil is fil
 
 ## Events
 
-Add an event from the calendar, from the day view, or with the commands **Add event** and **Add event to the current note**. Pick an existing note or type a name for a new one.
+Add an event from the calendar, from the day view, or with the commands **Add event** and **Add event to the current note**. Pick an existing note or type a name for a new one. An event can have a name of its own, and the form suggests the aliases of its note for it.
 
 <img src="docs/event-form.png" alt="The event form" width="560">
 
@@ -133,6 +133,7 @@ event:
 - `repeat` accepts `day`, `week`, `month` and `year`, and an optional `until` date.
 - The year before year 1 is 0, so 44 BC is `-43`. The form converts this for you.
 - Without `calendar`, the event belongs to the default calendar.
+- `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
 
 When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
 
@@ -142,7 +143,7 @@ Obsidian 1.14.0 or later, with the core plugin Bases turned on.
 
 ## Privacy
 
-The plugin works entirely offline. It does not collect any data and does not touch files outside your vault. It changes a note only when you add, edit or delete an event, or when you confirm an update after renaming.
+The plugin works entirely offline. It does not collect any data and does not touch files outside your vault. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming or removing a category.
 
 ## Planned
 
@@ -151,6 +152,15 @@ The plugin works entirely offline. It does not collect any data and does not tou
 - Export and import of calendars.
 
 ## Changelog
+
+### 0.14.0
+
+- Categories always have a name, and no two have the same one. Unnamed and repeated ones from older versions are removed.
+- A category that exists only in notes has a warning in the day view and in the note. The settings can add it, or remove it from all notes.
+- The event form suggests aliases of the note as the name of the event.
+- Weekdays, seasons, moons and eras without a name are called by their position, such as "Season 2".
+- Wrong values are explained in a red bubble next to the field.
+- A narrow week no longer moves sideways when you turn to another one.
 
 ### 0.13.2
 

@@ -84,6 +84,9 @@ To finish a version:
 src/main.ts              life cycle of the plugin, loading and saving the settings
 src/events/
   collect-events.ts      collects events from notes and records what cannot be displayed
+  remove-category.ts     removing a category from all notes
+  update-notes.ts        changing several notes at once
+  unknown-category.ts    text about a category that the calendar does not have
   event-index.ts         events from all notes for the calendar view and the day view, with a cache
   event-modal.ts         event form
   event-actions.ts       add, edit, delete; menu of an event
@@ -127,6 +130,7 @@ src/core/                pure calendar logic, without Obsidian
   month.ts               layout of a month and of a week, turning to the next one
   week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
+  names.ts               what items without a name are called ("Season 2")
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
 src/fixtures/greyhawk.ts test data: the Greyhawk preset in a running campaign
