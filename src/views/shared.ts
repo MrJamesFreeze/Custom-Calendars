@@ -92,11 +92,20 @@ export function redraw(el: HTMLElement, draw: () => void, fallback: () => HTMLEl
   const focused = el.ownerDocument.activeElement;
   const hadFocus = el.contains(focused);
   const label = hadFocus ? focused?.getAttribute("aria-label") : null;
-  const scroll = el.scrollTop;
+  const scroller = scrollParent(el);
+  const scroll = scroller?.scrollTop ?? 0;
   draw();
-  el.scrollTop = scroll;
+  if (scroller !== null) scroller.scrollTop = scroll;
   if (!hadFocus) return;
   const buttons = Array.from(el.querySelectorAll<HTMLElement>("button"));
   const same = label === null ? undefined : buttons.find((button) => button.getAttribute("aria-label") === label);
   (same ?? fallback() ?? el).focus({ preventScroll: true });
+}
+
+/** The element that scrolls the given one, or the element itself. In Bases it is a part of the window around the calendar. */
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  for (let parent: HTMLElement | null = el; parent !== null; parent = parent.parentElement) {
+    if (parent.scrollHeight > parent.clientHeight && /auto|scroll/.test(getComputedStyle(parent).overflowY)) return parent;
+  }
+  return null;
 }

@@ -9,7 +9,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, several eras including years that count down, such as 44 BC.
 - **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread.
 - **Calendar in the sidebar.** A week, a month or a whole year with the events of your vault. In a wide tab it shows the names of events too.
-- **Calendar as a view in Bases.** The base decides which notes are shown, the calendar shows them by month.
+- **Calendar as a view in Bases.** The base decides which notes are shown, the calendar shows them in a week, a month or a year.
 - **Day view in the sidebar.** Date, season, moon phases and events of the selected day. It always follows the calendar view, and the calendar view follows it.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
 - **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition and categories.
@@ -56,9 +56,9 @@ An event that cannot be shown, for example because of a date that does not exist
 - Select the date at the top to jump to any other date. In a year, select the name of a month to open it.
 - Hover over an event with Ctrl or Cmd held to preview its note.
 - Renaming a calendar or a category? When you close the settings, the plugin offers to update the notes that use the old name.
-- Days in a wide month show three events each and the number of the others. You can change this in the settings, under **Calendar view**, and for a base in the options of its view.
+- Days in a wide week or month show three events each and the number of the others. You can change this in the settings, under **Calendar view**, and for a base in the options of its view.
 - Too many moons for a narrow sidebar? In the settings, under **Day view**, you can move their names and phases to tooltips.
-- Every calendar in a base keeps its own month and selected day, so you can have several of them open. Double-click a day to see it in the day view and in the calendar view.
+- Every calendar in a base keeps its own period and selected day, so you can have several of them open. Double-click a day to see it in the day view and in the calendar view.
 - The calendar view and the day view show events from the whole vault. A calendar in a base shows only the notes selected by the base, and lists the events that cannot be shown.
 
 ## Requirements

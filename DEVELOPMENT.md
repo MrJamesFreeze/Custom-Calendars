@@ -84,7 +84,8 @@ src/events/
 src/state.ts             the selected day shared by the calendar view and the day view, change notifications
 src/views/
   calendar-view.ts       calendar view: a week, a month or a year with events from the whole vault
-  bases-view.ts          calendar in Bases: a month with events from the notes of the base
+  bases-view.ts          calendar in Bases: the same with events from the notes of the base
+  period-calendar.ts     week, month or year with buttons and turning, shared by both calendars
   calendar-grid.ts       drawing of weekdays and days, shared by both calendars
   day-view.ts            day view
   view-types.ts          opening the calendar view and the day view (only one instance)

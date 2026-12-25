@@ -375,6 +375,10 @@
     visibility: hidden;
   }
 
+  .mod-names .custom-calendars-event.mod-over-limit {
+    display: none;
+  }
+
   /* The bar goes on in another week or month: a straight edge without the colored line. */
   .mod-names .custom-calendars-event.mod-from-before {
     padding-inline-start: calc(var(--size-2-2) + 3px);
@@ -406,7 +410,8 @@
 
   .mod-week .custom-calendars-week.mod-head,
   .mod-week .custom-calendars-day.mod-empty,
-  .mod-week .custom-calendars-event.mod-gap {
+  .mod-week .custom-calendars-event.mod-gap,
+  .mod-week .custom-calendars-more {
     display: none;
   }
 
@@ -424,11 +429,11 @@
     margin: 0;
   }
 
-  .mod-week .custom-calendars-day.has-events:not(:hover) {
+  .mod-week.mod-names .custom-calendars-day.has-events:not(:hover) {
     background-color: transparent;
   }
 
-  .mod-week .custom-calendars-day.has-events:hover {
+  .mod-week.mod-names .custom-calendars-day.has-events:hover {
     background-color: var(--custom-calendars-day-hover);
   }
 
@@ -445,7 +450,7 @@
     font-weight: var(--font-normal);
   }
 
-  .mod-week .custom-calendars-day-events {
+  .mod-week.mod-names .custom-calendars-day-events {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -459,10 +464,6 @@
 }
 
 @container custom-calendars (min-width: 600px) {
-  .mod-week .custom-calendars-day {
-    min-height: 14em;
-  }
-
   .mod-week .custom-calendars-event-days {
     display: inline;
   }

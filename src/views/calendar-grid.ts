@@ -55,11 +55,11 @@ export class CalendarGrid {
     }
   }
 
-  /** `eventsPerDay` is the height of the days; without it, they are as tall as their events need. */
-  drawWeek(grid: HTMLElement, week: readonly (DayCell<CalendarEvent> | null)[], eventsPerDay?: number): void {
+  /** `eventsPerDay` is the height of the days. The events above it are only counted. */
+  drawWeek(grid: HTMLElement, week: readonly (DayCell<CalendarEvent> | null)[], eventsPerDay: number): void {
     const row = grid.createDiv({ cls: "custom-calendars-week", attr: { role: "row" } });
-    if (eventsPerDay !== undefined) row.setCssProps({ "--custom-calendars-lines": String(eventsPerDay) });
-    const days = limitLines(layoutWeek(this.entry.calendar, week), eventsPerDay ?? Infinity);
+    row.setCssProps({ "--custom-calendars-lines": String(eventsPerDay) });
+    const days = limitLines(layoutWeek(this.entry.calendar, week), eventsPerDay);
     week.forEach((cell, i) => {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
       else this.drawEvents(this.drawDay(row, cell, this.entry.calendar.weekdays[i]), cell, days[i]);
@@ -123,7 +123,10 @@ export class CalendarGrid {
       el.toggleClass("mod-continues", slot.continues);
       if (slot.span > 1) el.setCssProps({ "--custom-calendars-span": String(slot.span) });
     }
-    if (hidden.length > 0) this.drawMore(list, cell, hidden);
+    if (hidden.length === 0) return;
+    // A narrow week has its days below each other and room for everything, so it shows these instead of their number.
+    for (const event of hidden) this.drawEvent(list, event, cell.date, 0).addClass("mod-over-limit");
+    this.drawMore(list, cell, hidden);
   }
 
   /** With the mouse over one part of an event, all its parts light up, even in other weeks. */

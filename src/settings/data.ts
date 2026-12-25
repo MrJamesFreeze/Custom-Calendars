@@ -33,7 +33,7 @@ export interface DayViewSettings {
   moonInfo: MoonInfo;
 }
 
-/** How many events a day of a month shows by their names. It decides how tall the days are. */
+/** How many events a day of a wide week or month shows by their names. It decides how tall the days are. */
 export const EVENTS_PER_DAY = { min: 1, max: 10, default: 3 };
 
 export interface CalendarViewSettings {

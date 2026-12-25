@@ -1,0 +1,201 @@
+import type { Component, HoverParent } from "obsidian";
+import { addDays, compareDates, isValidDate, monthName } from "../core/calendar";
+import { formatDaysOfYear, formatRange } from "../core/event-format";
+import { buildMonth, buildWeek, shiftMonth, shiftWeek, weekRange } from "../core/month";
+import type { CalDate, CalendarDef } from "../core/types";
+import { formatYear } from "../core/years";
+import type { CalendarEvent } from "../events/collect-events";
+import type CustomCalendarsPlugin from "../main";
+import type { CalendarEntry } from "../settings/data";
+import { fitText } from "../ui/fit-text";
+import { CalendarGrid, type DayActions } from "./calendar-grid";
+import { GoToDateModal } from "./go-to-date-modal";
+import { iconButton } from "./shared";
+
+const PERIODS = { week: "Week", month: "Month", year: "Year" };
+export type Period = keyof typeof PERIODS;
+export const isPeriod = (value: unknown): value is Period => typeof value === "string" && value in PERIODS;
+
+/** What to draw. The calendar in Bases and the calendar view differ only in this. */
+export interface PeriodContent {
+  entry: CalendarEntry;
+  events: readonly CalendarEvent[];
+  period: Period;
+  /** Remembers the period that the user has chosen. */
+  setPeriod: (period: Period) => void;
+  actions: DayActions;
+  eventsPerDay: number;
+  showNames: boolean;
+  showSeasons: boolean;
+  /** Adds something to the line above the date, next to the choice of the period. */
+  drawTop?: (parent: HTMLElement) => void;
+  redraw: () => void;
+}
+
+/**
+ * A calendar that shows a week, a month or a year: the date, the buttons and the days. Shared by the calendar in Bases
+ * and the calendar view. It remembers only where the user has turned to, the rest comes in with every drawing.
+ */
+export class PeriodCalendar {
+  /** A day in the visible week, month or year. Until the user turns elsewhere, it is the selected day. */
+  private turnedTo: CalDate | undefined;
+  private calendarId: string | undefined;
+
+  constructor(
+    private readonly plugin: CustomCalendarsPlugin,
+    private readonly hoverParent: HoverParent,
+    /** The element that the calendar is drawn in, again and again. */
+    private readonly containerEl: HTMLElement,
+  ) {}
+
+  /** Returns to the selected day. */
+  followSelected(): void {
+    this.turnedTo = undefined;
+  }
+
+  /** `rendered` is the lifetime of this drawing. */
+  draw(root: HTMLElement, rendered: Component, content: PeriodContent): void {
+    const { entry, actions } = content;
+    if (entry.id !== this.calendarId) this.turnedTo = undefined;
+    this.calendarId = entry.id;
+    // After the calendar is edited in the settings, the day may no longer exist.
+    if (this.turnedTo !== undefined && !isValidDate(entry.calendar, this.turnedTo)) this.turnedTo = undefined;
+    const shown = this.turnedTo ?? actions.selected;
+
+    this.drawTop(root, content);
+    this.drawHeader(root, rendered, content, shown);
+    const grid = this.drawPeriod(root, content, shown);
+    grid.addEventListener("keydown", (event) => this.onKeyDown(event, content, shown));
+  }
+
+  // ---------- Drawing ----------
+
+  /** The line above the date: what is shown, and how much of it. */
+  private drawTop(root: HTMLElement, content: PeriodContent): void {
+    const top = root.createDiv({ cls: "custom-calendars-top" });
+    content.drawTop?.(top);
+    const periods = top.createDiv({ cls: "custom-calendars-periods", attr: { role: "group", "aria-label": "Show" } });
+    for (const [period, name] of Object.entries(PERIODS)) {
+      const el = periods.createEl("button", { cls: "clickable-icon", text: name });
+      el.toggleClass("is-active", period === content.period);
+      el.setAttr("aria-pressed", String(period === content.period));
+      el.addEventListener("click", () => {
+        if (isPeriod(period)) this.show(content, period);
+      });
+    }
+  }
+
+  private drawHeader(root: HTMLElement, rendered: Component, content: PeriodContent, shown: CalDate): void {
+    const { entry, period, actions } = content;
+    const cal = entry.calendar;
+    const header = root.createDiv({ cls: "custom-calendars-header" });
+    const title = header.createEl("button", { cls: "custom-calendars-title clickable-icon", attr: { "aria-label": "Go to date" } });
+    const text = title.createSpan();
+    drawTitle(text, cal, period, shown);
+    title.addEventListener("click", () => new GoToDateModal(this.plugin.app, cal, shown, actions.select).open());
+    fitText(rendered, text)();
+
+    iconButton(header, "chevron-left", `Previous ${period}`, () => this.turn(content, shown, -1));
+    iconButton(header, "calendar-check", "Go to current date", () => actions.select(cal.current));
+    iconButton(header, "chevron-right", `Next ${period}`, () => this.turn(content, shown, 1));
+    iconButton(header, "plus", "Add event", () => actions.addEvent(actions.selected));
+  }
+
+  private drawPeriod(root: HTMLElement, content: PeriodContent, shown: CalDate): HTMLElement {
+    const { entry, events, period, actions, eventsPerDay, showNames, showSeasons } = content;
+    const cal = entry.calendar;
+    const drawing = new CalendarGrid(this.plugin, this.hoverParent, entry, actions);
+    const grid = drawing.createGrid(root, `mod-${period}`);
+    if (!showSeasons) grid.removeClass("mod-seasons");
+
+    if (period === "year") {
+      cal.months.forEach((_, i) => {
+        const month = i + 1;
+        const el = grid.createDiv({ cls: "custom-calendars-year-month" });
+        const title = el.createEl("button", { cls: "clickable-icon", text: monthName(cal, month) });
+        title.addEventListener("click", () => {
+          this.turnedTo = { year: shown.year, month, day: 1 };
+          this.show(content, "month");
+        });
+        for (const week of buildMonth(cal, events, shown.year, month)) drawing.drawSmallWeek(el, week);
+      });
+      return grid;
+    }
+
+    grid.toggleClass("mod-names", showNames);
+    drawing.drawWeekdays(grid);
+    const weeks = period === "week" ? [buildWeek(cal, events, shown)] : buildMonth(cal, events, shown.year, shown.month);
+    for (const week of weeks) drawing.drawWeek(grid, week, eventsPerDay);
+    return grid;
+  }
+
+  // ---------- Moving around ----------
+
+  private show(content: PeriodContent, period: Period): void {
+    content.setPeriod(period);
+    content.redraw();
+    this.revealSelected();
+  }
+
+  private turn(content: PeriodContent, shown: CalDate, delta: 1 | -1): void {
+    const { entry, period, actions } = content;
+    const cal = entry.calendar;
+    let target: CalDate;
+    if (period === "week") target = shiftWeek(cal, shown, delta);
+    else if (period === "month") target = { ...shiftMonth(cal, shown.year, shown.month, delta), day: 1 };
+    else target = { year: shown.year + delta, month: shown.month, day: 1 };
+    // Back at the selected day, follow it again. Otherwise a switch from a month to a week would show the first week.
+    this.turnedTo = isVisible(cal, period, target, actions.selected) ? undefined : target;
+    content.redraw();
+  }
+
+  /** Arrow keys move the selected day, Page Up and Page Down turn to another week, month or year. */
+  private onKeyDown(event: KeyboardEvent, content: PeriodContent, shown: CalDate): void {
+    const { entry, actions } = content;
+    const cal = entry.calendar;
+    const week = cal.weekdays.length;
+    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -week, ArrowDown: week }[event.key];
+    if (days !== undefined) {
+      actions.select(addDays(cal, actions.selected, days));
+      this.revealSelected();
+    } else if (event.key === "PageUp" || event.key === "PageDown") {
+      this.turn(content, shown, event.key === "PageUp" ? -1 : 1);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  /** A year in a narrow window is long, the selected day may be outside it. */
+  private revealSelected(): void {
+    this.containerEl.querySelector(".custom-calendars-day.is-selected")?.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function drawTitle(el: HTMLElement, cal: CalendarDef, period: Period, shown: CalDate): void {
+  const year = (prefix = ""): void => {
+    el.createSpan({ cls: "custom-calendars-year", text: `${prefix}${formatYear(cal, shown.year)}` });
+  };
+  if (period === "year") {
+    year();
+  } else if (period === "month") {
+    el.createSpan({ text: monthName(cal, shown.month) });
+    year(" ");
+  } else {
+    const { first, last } = weekRange(cal, shown);
+    if (first.year !== last.year) {
+      el.createSpan({ text: formatRange(cal, first, last) });
+    } else {
+      el.createSpan({ text: formatDaysOfYear(cal, first, last) });
+      year(" ");
+    }
+  }
+}
+
+/** Is `date` in the same week, month or year as `shown`? */
+function isVisible(cal: CalendarDef, period: Period, shown: CalDate, date: CalDate): boolean {
+  if (period === "year") return date.year === shown.year;
+  if (period === "month") return date.year === shown.year && date.month === shown.month;
+  const { first, last } = weekRange(cal, shown);
+  return compareDates(first, date) <= 0 && compareDates(date, last) <= 0;
+}

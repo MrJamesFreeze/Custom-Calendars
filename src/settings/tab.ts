@@ -101,7 +101,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
         items: [
           {
             name: "Events per day",
-            desc: "How many events fit in a day when a month is wide enough for their names. If there are more, the day shows how many are left. A calendar in a base has its own option for this.",
+            desc: "How many events fit in a day when a week or a month is wide enough for their names. If there are more, the day shows how many are left. A calendar in a base has its own option for this.",
             control: { type: "slider", key: EVENTS_PER_DAY_KEY, min: EVENTS_PER_DAY.min, max: EVENTS_PER_DAY.max, step: 1 },
           },
         ],
