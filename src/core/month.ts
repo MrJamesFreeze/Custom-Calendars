@@ -1,4 +1,4 @@
-import { compareDates, formatDate, monthGrid } from "./calendar";
+import { addDays, compareDates, formatDate, monthGrid, monthLength, weekdayIndex } from "./calendar";
 import { eventsByDay } from "./events";
 import { seasonAt } from "./seasons";
 import type { CalDate, CalendarDef, EventEntry, SeasonDef } from "./types";
@@ -13,6 +13,16 @@ export interface DayCell<T> {
   events: T[];
 }
 
+function dayCell<T>(cal: CalendarDef, date: CalDate, events: T[]): DayCell<T> {
+  return {
+    date,
+    label: formatDate(cal, date),
+    season: seasonAt(cal, date),
+    isCurrent: compareDates(date, cal.current) === 0,
+    events,
+  };
+}
+
 /** Rows = weeks, cells = days; null is an empty cell before the start or after the end of the month. */
 export function buildMonth<T extends { entry: EventEntry }>(
   cal: CalendarDef,
@@ -22,17 +32,7 @@ export function buildMonth<T extends { entry: EventEntry }>(
 ): (DayCell<T> | null)[][] {
   const byDay = eventsByDay(cal, events, year, month);
   return monthGrid(cal, year, month).map((week) =>
-    week.map((day) => {
-      if (day === null) return null;
-      const date = { year, month, day };
-      return {
-        date,
-        label: formatDate(cal, date),
-        season: seasonAt(cal, date),
-        isCurrent: compareDates(date, cal.current) === 0,
-        events: byDay[day - 1] ?? [],
-      };
-    }),
+    week.map((day) => (day === null ? null : dayCell(cal, { year, month, day }, byDay[day - 1] ?? []))),
   );
 }
 
@@ -42,4 +42,48 @@ export function shiftMonth(cal: CalendarDef, year: number, month: number, delta:
   const index = year * perYear + (month - 1) + delta;
   const shiftedYear = Math.floor(index / perYear);
   return { year: shiftedYear, month: index - shiftedYear * perYear + 1 };
+}
+
+// ---------- Weeks ----------
+
+/**
+ * The days of the week that contains `date`, one for every weekday. When weeks restart every month, a week never
+ * leaves its month, and null stands for the weekdays that the month does not have there.
+ */
+function weekOf(cal: CalendarDef, date: CalDate): (CalDate | null)[] {
+  const position = weekdayIndex(cal, date);
+  const length = monthLength(cal, date.year, date.month);
+  return cal.weekdays.map((_, i) => {
+    if (!cal.weekRestartsEachMonth) return addDays(cal, date, i - position);
+    const day = date.day + i - position;
+    return day >= 1 && day <= length ? { ...date, day } : null;
+  });
+}
+
+/** The first and the last day of the week that contains `date`. */
+export function weekRange(cal: CalendarDef, date: CalDate): { first: CalDate; last: CalDate } {
+  const days = weekOf(cal, date).filter((d) => d !== null);
+  return { first: days[0] ?? date, last: days.at(-1) ?? date };
+}
+
+/** A day in the next (`delta` = 1) or the previous (-1) week. */
+export function shiftWeek(cal: CalendarDef, date: CalDate, delta: 1 | -1): CalDate {
+  const { first, last } = weekRange(cal, date);
+  return delta === 1 ? addDays(cal, last, 1) : addDays(cal, first, -1);
+}
+
+/** The week that contains `date`, as one row of the month grid. It may include days of several months. */
+export function buildWeek<T extends { entry: EventEntry }>(
+  cal: CalendarDef,
+  events: readonly T[],
+  date: CalDate,
+): (DayCell<T> | null)[] {
+  const months = new Map<string, T[][]>();
+  const eventsOn = ({ year, month, day }: CalDate): T[] => {
+    const key = `${year}/${month}`;
+    const byDay = months.get(key) ?? eventsByDay(cal, events, year, month);
+    months.set(key, byDay);
+    return byDay[day - 1] ?? [];
+  };
+  return weekOf(cal, date).map((d) => (d === null ? null : dayCell(cal, d, eventsOn(d))));
 }

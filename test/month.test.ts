@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { monthLength } from "../src/core/calendar";
+import { compareDates, monthLength, toOrdinal } from "../src/core/calendar";
 import { parseEvents } from "../src/core/event-parsing";
 import { eventOccursOn, eventsByDay } from "../src/core/events";
-import { buildMonth, shiftMonth } from "../src/core/month";
+import { buildMonth, buildWeek, shiftMonth, shiftWeek, weekRange } from "../src/core/month";
 import type { EventEntry } from "../src/core/types";
 import { greyhawk } from "../src/fixtures/greyhawk";
 import { gregorian } from "../src/presets/gregorian";
@@ -110,5 +110,49 @@ describe("shiftMonth", () => {
     expect(shiftMonth(gregorian, 1, 1, -1)).toEqual({ year: 0, month: 12 });
     expect(shiftMonth(gregorian, 0, 1, -1)).toEqual({ year: -1, month: 12 });
     expect(shiftMonth(greyhawk, 996, 16, 17)).toEqual({ year: 998, month: 1 });
+  });
+});
+
+describe("weeks", () => {
+  const days = (cal: typeof gregorian, date: ReturnType<typeof d>) => buildWeek(cal, [], date).map((c) => c?.date.day);
+
+  it("crosses months and years when weeks run on", () => {
+    // December 31, 2026 is a Thursday and the week starts on Sunday.
+    expect(days(gregorian, d(2026, 12, 31))).toEqual([27, 28, 29, 30, 31, 1, 2]);
+    expect(weekRange(gregorian, d(2027, 1, 1))).toEqual({ first: d(2026, 12, 27), last: d(2027, 1, 2) });
+  });
+
+  it("stays in its month when weeks restart", () => {
+    expect(days(greyhawk, d(996, 2, 19))).toEqual([15, 16, 17, 18, 19, 20, 21]);
+    const cal = makeCalendar({ weekRestartsEachMonth: true }); // months of 31, 28 and 31 days, a week of 5
+    expect(days(cal, d(1, 1, 31))).toEqual([31, undefined, undefined, undefined, undefined]);
+    expect(days(cal, d(1, 2, 27))).toEqual([26, 27, 28, undefined, undefined]);
+  });
+
+  it("is a row of the month grid", () => {
+    for (const cal of [greyhawk, makeCalendar({ weekRestartsEachMonth: true, firstWeekday: 2 })]) {
+      for (const week of buildMonth(cal, [], 3, 2)) {
+        const day = week.find((c) => c !== null)?.date;
+        expect(day && buildWeek(cal, [], day)).toEqual(week);
+      }
+    }
+  });
+
+  it("turns through all days without a gap, there and back", () => {
+    for (const cal of [gregorian, greyhawk, makeCalendar({ weekRestartsEachMonth: true })]) {
+      let date = d(-1, 1, 1);
+      for (let i = 0; i < 200; i++) {
+        const next = shiftWeek(cal, date, 1);
+        const [week, following] = [weekRange(cal, date), weekRange(cal, next)];
+        expect(toOrdinal(cal, following.first)).toBe(toOrdinal(cal, week.last) + 1);
+        expect(compareDates(weekRange(cal, shiftWeek(cal, next, -1)).first, week.first)).toBe(0);
+        date = next;
+      }
+    }
+  });
+
+  it("collects events from both months of a week", () => {
+    const events = [{ entry: { date: d(2026, 12, 30), end: d(2027, 1, 1) } }];
+    expect(buildWeek(gregorian, events, d(2027, 1, 2)).map((c) => c?.events.length)).toEqual([0, 0, 0, 1, 1, 1, 0]);
   });
 });

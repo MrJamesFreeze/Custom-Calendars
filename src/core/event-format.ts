@@ -30,10 +30,15 @@ export function eventToYaml(entry: EventEntry, original?: unknown): Record<strin
 /** A date or a range without needless repetition: "Fireseek 13 – 17, CY 996". */
 export function formatRange(cal: CalendarDef, start: CalDate, end?: CalDate): string {
   if (end === undefined || compareDates(start, end) === 0) return formatDate(cal, start);
-  const month = (d: CalDate): string => monthName(cal, d.month);
   if (start.year !== end.year) return `${formatDate(cal, start)} – ${formatDate(cal, end)}`;
-  const last = start.month === end.month ? String(end.day) : `${month(end)} ${end.day}`;
-  return `${month(start)} ${start.day} – ${last}, ${formatYear(cal, start.year)}`;
+  return `${formatDaysOfYear(cal, start, end)}, ${formatYear(cal, start.year)}`;
+}
+
+/** A range within one year, without the year: "Fireseek 13 – 17", "Fireseek 26 – Readying 2". */
+export function formatDaysOfYear(cal: CalendarDef, start: CalDate, end: CalDate): string {
+  const first = `${monthName(cal, start.month)} ${start.day}`;
+  if (compareDates(start, end) === 0) return first;
+  return `${first} – ${start.month === end.month ? "" : `${monthName(cal, end.month)} `}${end.day}`;
 }
 
 /** "every year", "every 2 weeks until Sunsebb 28, CY 996" */
