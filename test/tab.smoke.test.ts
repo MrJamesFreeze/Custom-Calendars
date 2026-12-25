@@ -29,6 +29,7 @@ function twoCalendars(): CustomCalendarsSettings {
     defaultCalendarId: "b",
     eventProperty: "event",
     eventFolder: "",
+    dayView: { moonInfo: "beside" },
   };
 }
 
@@ -203,6 +204,16 @@ describe("list of calendars", () => {
     expect(t.settings.calendars).toHaveLength(2);
     expect(openedModals.at(-1)?.closed).toBe(true);
   });
+});
+
+it("lets the day view show moon phases in tooltips", () => {
+  const t = open();
+  const control = must(t.root().find((d) => d.heading === "Day view")?.items?.find((d) => d.name === "Moon phases")?.control);
+  expect(t.tab.getControlValue(control.key)).toBe("beside");
+  expect(Object.keys(control.options ?? {})).toEqual(["beside", "tooltip"]);
+  t.tab.setControlValue(control.key, "tooltip");
+  expect(t.settings.dayView.moonInfo).toBe("tooltip");
+  expect(t.plugin.requestSave).toHaveBeenCalled();
 });
 
 describe("calendar page", () => {

@@ -60,6 +60,7 @@ describe("renames", () => {
     defaultCalendarId: "a",
     eventProperty: "event",
     eventFolder: "",
+    dayView: { moonInfo: "beside" },
   });
 
   it("finds nothing when only case or order changed, or something was added or deleted", () => {

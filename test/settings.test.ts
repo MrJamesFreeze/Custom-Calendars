@@ -22,7 +22,8 @@ const withCalendars = (): CustomCalendarsSettings => ({
   ],
   defaultCalendarId: "b",
   eventProperty: "event",
-    eventFolder: "",
+  eventFolder: "",
+  dayView: { moonInfo: "tooltip" },
 });
 
 describe("loading settings", () => {
@@ -36,6 +37,12 @@ describe("loading settings", () => {
     const original = withCalendars();
     const loaded = normalizeSettings(JSON.parse(JSON.stringify(original)));
     expect(loaded).toEqual(original);
+  });
+
+  it("shows the phases next to the moons unless the settings say otherwise", () => {
+    const moonInfo = (dayView: unknown): string => normalizeSettings({ dayView }).dayView.moonInfo;
+    expect(moonInfo({ moonInfo: "tooltip" })).toBe("tooltip");
+    for (const broken of [undefined, "tooltip", {}, { moonInfo: "elsewhere" }]) expect(moonInfo(broken)).toBe("beside");
   });
 
   it("keeps leap rules with their conditions", () => {

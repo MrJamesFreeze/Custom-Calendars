@@ -53,6 +53,7 @@ An event that cannot be shown, for example because of a date that does not exist
 - Select the name of the month to jump to any date.
 - Hover over an event with Ctrl or Cmd held to preview its note.
 - Renaming a calendar or a category? When you close the settings, the plugin offers to update the notes that use the old name.
+- Too many moons for a narrow sidebar? In the settings, under **Day view**, you can move their names and phases to tooltips.
 - The day view shows events from the whole vault. The calendar shows only the notes selected by its base.
 
 ## Requirements

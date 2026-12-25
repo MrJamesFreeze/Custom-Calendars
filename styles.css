@@ -402,6 +402,14 @@
   font-size: var(--font-ui-small);
 }
 
+/* Only pictures, the names and phases are in tooltips. */
+.custom-calendars-moons.mod-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-inline-start: 0;
+}
+
 .custom-calendars-moon {
   display: flex;
   align-items: center;
@@ -424,10 +432,6 @@
 .custom-calendars-moon-phase {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
-}
-
-.custom-calendars-moon-phase::first-letter {
-  text-transform: uppercase;
 }
 
 .custom-calendars-day-list {

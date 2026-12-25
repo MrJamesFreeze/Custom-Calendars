@@ -168,15 +168,21 @@ export class DayView extends ItemView implements HoverParent {
   private renderMoons(entry: CalendarEntry, date: CalDate): void {
     const cal = entry.calendar;
     if (cal.moons.length === 0) return;
+    const inTooltip = this.plugin.settings.dayView.moonInfo === "tooltip";
     const list = this.contentEl.createDiv({ cls: "custom-calendars-moons" });
+    list.toggleClass("mod-icons", inTooltip);
     moonPhases(cal, date).forEach((phase, i) => {
       const moon = cal.moons[i];
       if (moon === undefined) return;
       const el = list.createDiv({ cls: "custom-calendars-moon" });
       moonIcon(el, moon, phase);
+      if (inTooltip) {
+        el.setAttrs({ role: "img", "aria-label": `${displayName(moon.name)}\n${capitalize(phase.name)}` });
+        return;
+      }
       const text = el.createDiv();
       text.createDiv({ text: displayName(moon.name) });
-      text.createDiv({ cls: "custom-calendars-moon-phase", text: phase.name });
+      text.createDiv({ cls: "custom-calendars-moon-phase", text: capitalize(phase.name) });
     });
   }
 
@@ -214,3 +220,5 @@ export class DayView extends ItemView implements HoverParent {
     });
   }
 }
+
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

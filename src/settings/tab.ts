@@ -12,7 +12,14 @@ import { blankCalendar } from "../presets/blank";
 import { presets } from "../presets";
 import { type CalendarEditor, calendarPage, controlKey } from "./calendar-page";
 import { ConfirmModal } from "../ui/confirm-modal";
-import { type CalendarEntry, calendarProblems, isNameTaken, newCalendarId, uniqueCalendarName } from "./data";
+import {
+  type CalendarEntry,
+  type MoonInfo,
+  calendarProblems,
+  isNameTaken,
+  newCalendarId,
+  uniqueCalendarName,
+} from "./data";
 import { displayName } from "../ui/fields";
 
 // The settings tab of the plugin: the list of calendars. The page of a single calendar is in calendar-page.ts.
@@ -25,6 +32,7 @@ import { displayName } from "../ui/fields";
 const DEFAULT_CALENDAR_KEY = "defaultCalendarId";
 const EVENT_PROPERTY_KEY = "eventProperty";
 const EVENT_FOLDER_KEY = "eventFolder";
+const MOON_INFO_KEY = "dayView/moonInfo";
 
 export class CustomCalendarsSettingTab extends PluginSettingTab {
   private readonly listeners = new Set<() => void>();
@@ -84,6 +92,21 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
           ...(calendars.length > 0 ? [this.calendarButtons()] : []),
         ],
       },
+      {
+        type: "group",
+        heading: "Day view",
+        items: [
+          {
+            name: "Moon phases",
+            desc: "Where to show the names and phases of moons. With tooltips, the moons take less space; hover over one to see its phase.",
+            control: {
+              type: "dropdown",
+              key: MOON_INFO_KEY,
+              options: { beside: "Next to the moon", tooltip: "In a tooltip" } satisfies Record<MoonInfo, string>,
+            },
+          },
+        ],
+      },
     ];
   }
 
@@ -100,6 +123,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     if (key === DEFAULT_CALENDAR_KEY) return settings.defaultCalendarId;
     if (key === EVENT_PROPERTY_KEY) return settings.eventProperty;
     if (key === EVENT_FOLDER_KEY) return settings.eventFolder;
+    if (key === MOON_INFO_KEY) return settings.dayView.moonInfo;
     for (const entry of settings.calendars) {
       if (key === controlKey(entry, "name")) return entry.calendar.name;
       if (key === controlKey(entry, "weekRestartsEachMonth")) return entry.calendar.weekRestartsEachMonth;
@@ -121,6 +145,11 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     }
     if (key === EVENT_FOLDER_KEY && typeof value === "string") {
       settings.eventFolder = value;
+      this.changed();
+      return;
+    }
+    if (key === MOON_INFO_KEY && (value === "beside" || value === "tooltip")) {
+      settings.dayView.moonInfo = value;
       this.changed();
       return;
     }

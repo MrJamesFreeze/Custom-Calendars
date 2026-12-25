@@ -26,6 +26,13 @@ export interface CalendarEntry {
   calendar: CalendarDef;
 }
 
+/** Where the day view shows the name and the phase of a moon: next to its picture, or in a tooltip. */
+export type MoonInfo = "beside" | "tooltip";
+
+export interface DayViewSettings {
+  moonInfo: MoonInfo;
+}
+
 export interface CustomCalendarsSettings {
   version: number;
   calendars: CalendarEntry[];
@@ -35,12 +42,20 @@ export interface CustomCalendarsSettings {
   eventProperty: string;
   /** Folder for new notes with an event. Empty = where Obsidian puts new notes. */
   eventFolder: string;
+  dayView: DayViewSettings;
 }
 
 export const DEFAULT_EVENT_PROPERTY = "event";
 
 export function defaultSettings(): CustomCalendarsSettings {
-  return { version: SETTINGS_VERSION, calendars: [], defaultCalendarId: null, eventProperty: DEFAULT_EVENT_PROPERTY, eventFolder: "" };
+  return {
+    version: SETTINGS_VERSION,
+    calendars: [],
+    defaultCalendarId: null,
+    eventProperty: DEFAULT_EVENT_PROPERTY,
+    eventFolder: "",
+    dayView: { moonInfo: "beside" },
+  };
 }
 
 export function newCalendarId(): string {
@@ -140,6 +155,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
 
   settings.eventProperty = str(raw.eventProperty, "").trim() || DEFAULT_EVENT_PROPERTY;
   settings.eventFolder = str(raw.eventFolder, "");
+  if (isRecord(raw.dayView) && raw.dayView.moonInfo === "tooltip") settings.dayView.moonInfo = "tooltip";
   const usedIds = new Set<string>();
   for (const item of records(raw.calendars)) {
     const calendar = normalizeCalendar(item.calendar);
