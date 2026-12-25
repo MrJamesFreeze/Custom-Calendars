@@ -2,7 +2,7 @@ import { type App, Modal, Setting } from "obsidian";
 import { compareDates, formatDate } from "../core/calendar";
 import type { CalDate, CalendarDef, Sky, TemperatureUnit, WeatherOverride, Wind } from "../core/types";
 import type { Weather } from "../core/weather";
-import { SKY_NAMES, UNIT_SYMBOLS, WIND_NAMES, toCelsius, toUnit } from "../core/weather-format";
+import { SKY_NAMES, UNITS, WIND_NAMES, toCelsius, toUnit } from "../core/weather-format";
 import { numberField, selectField } from "../ui/fields";
 
 const LONGEST_REACH = 7;
@@ -54,7 +54,7 @@ export class WeatherModal extends Modal {
       this.save();
     });
 
-    const temperature = new Setting(contentEl).setName(`Temperature in ${UNIT_SYMBOLS[unit]}`);
+    const temperature = new Setting(contentEl).setName(`Temperature in ${UNITS[unit].symbol}`);
     numberField(temperature, { label: "Temperature" }, toUnit(this.temperature, unit), (n) => {
       this.temperature = toCelsius(n, unit);
     });

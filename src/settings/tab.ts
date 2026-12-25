@@ -6,7 +6,8 @@ import {
   type SettingDefinitionItem,
   type SettingDefinitionRender,
 } from "obsidian";
-import type { CalendarDef, TemperatureUnit } from "../core/types";
+import type { CalendarDef } from "../core/types";
+import { UNITS, isTemperatureUnit } from "../core/weather-format";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
 import { presets } from "../presets";
@@ -133,7 +134,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
             control: {
               type: "dropdown",
               key: TEMPERATURE_KEY,
-              options: { celsius: "Celsius (°C)", fahrenheit: "Fahrenheit (°F)" } satisfies Record<TemperatureUnit, string>,
+              options: Object.fromEntries(Object.entries(UNITS).map(([unit, { name, symbol }]) => [unit, `${name} (${symbol})`])),
             },
           },
         ],
@@ -186,7 +187,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       this.changed();
       return;
     }
-    if (key === TEMPERATURE_KEY && (value === "celsius" || value === "fahrenheit")) {
+    if (key === TEMPERATURE_KEY && isTemperatureUnit(value)) {
       settings.temperatureUnit = value;
       this.changed();
       this.update(); // the pages of calendars show temperatures too

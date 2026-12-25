@@ -246,6 +246,12 @@ describe("weather page", () => {
     typeInto(season(4)("Lowest °F"), "50");
     expect(t.cal(0).seasons[4]?.weather?.low).toBeCloseTo(10);
     expect(t.page(0).status?.()).toBe("warning");
+
+    // Changing the unit only shows the nearest whole number, it does not wear the saved one down.
+    for (const unit of ["kelvin", "celsius", "kelvin", "fahrenheit"]) t.tab.setControlValue("temperatureUnit", unit);
+    expect(season(4)("Lowest °F").value).toBe("50");
+    t.tab.setControlValue("temperatureUnit", "kelvin");
+    expect(season(4)("Lowest K").value).toBe("283");
   });
 
   it("asks for seasons first and lists days set by hand", () => {

@@ -2,7 +2,7 @@ import type { SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } 
 import { formatDate, isValidDate } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
 import type { CalendarDef, SeasonWeather, WeatherDef } from "../core/types";
-import { UNIT_SYMBOLS, WIND_NAMES, formatWeather, toCelsius, toUnit } from "../core/weather-format";
+import { UNITS, WIND_NAMES, formatTemperature, formatWeather, toCelsius, toUnit } from "../core/weather-format";
 import { displayName, numberField, textCell } from "../ui/fields";
 import { type CalendarEditor, TABLE, row, subpage } from "./page-parts";
 
@@ -59,9 +59,14 @@ function details(editor: CalendarEditor, cal: CalendarDef, weather: WeatherDef):
       },
     },
     {
-      name: "How seasons work here",
+      name: "Temperatures decide about snow",
       searchable: false,
-      desc: "Most days are between the lowest and the highest temperature. The other columns say how many days in a hundred have rain or snow, how many of the rest are overcast, and how many have strong wind. Seasons blend into each other. Fog and gales are never generated, you can set them by hand.",
+      desc: `At ${formatTemperature(0, editor.temperatureUnit())} and below it snows, above it rains, whatever the season is called. For a snowy season, set its temperatures below freezing. You can change the unit in the plugin settings, under Weather.`,
+    },
+    {
+      name: "What the columns mean",
+      searchable: false,
+      desc: "Most days are between the lowest and the highest temperature. The rest says how many days in a hundred have rain or snow, how many of the others are overcast, and how many have strong wind. The first numbers are guessed from English names such as Winter or Spring, change them as you like. Seasons blend into each other.",
     },
     {
       type: "list",
@@ -102,7 +107,7 @@ function seasonRow(editor: CalendarEditor, cal: CalendarDef, index: number): Set
 
     textCell(setting, { label: "Season", wide: true }, displayName(season.name));
     for (const [key, label] of [["low", "Lowest"], ["high", "Highest"]] as const) {
-      numberField(setting, { label: `${label} ${UNIT_SYMBOLS[unit]}` }, toUnit(current[key], unit), (n) =>
+      numberField(setting, { label: `${label} ${UNITS[unit].symbol}` }, toUnit(current[key], unit), (n) =>
         change(key, toCelsius(n, unit)),
       );
     }

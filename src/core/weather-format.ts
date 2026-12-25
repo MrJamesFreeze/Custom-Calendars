@@ -19,26 +19,37 @@ export const SKY_NAMES: Record<Sky, string> = {
 
 export const WIND_NAMES: Record<Wind, string> = { calm: "Calm", breeze: "Breeze", strong: "Strong wind", gale: "Gale" };
 
-export const UNIT_SYMBOLS: Record<TemperatureUnit, string> = { celsius: "°C", fahrenheit: "°F" };
+/** A temperature in a unit = degrees Celsius * scale + zero. */
+export const UNITS: Record<TemperatureUnit, { name: string; symbol: string; scale: number; zero: number }> = {
+  celsius: { name: "Celsius", symbol: "°C", scale: 1, zero: 0 },
+  fahrenheit: { name: "Fahrenheit", symbol: "°F", scale: 9 / 5, zero: 32 },
+  kelvin: { name: "Kelvin", symbol: "K", scale: 1, zero: 273.15 },
+};
 
-/** A whole number in the given unit. */
+export const isTemperatureUnit = (value: unknown): value is TemperatureUnit => typeof value === "string" && Object.hasOwn(UNITS, value);
+
+/** The nearest whole number in the given unit. */
 export function toUnit(celsius: number, unit: TemperatureUnit): number {
-  const rounded = Math.round(unit === "celsius" ? celsius : (celsius * 9) / 5 + 32);
+  const { scale, zero } = UNITS[unit];
+  const rounded = Math.round(celsius * scale + zero);
   return rounded === 0 ? 0 : rounded; // JavaScript also has -0, which would be written with a minus
 }
 
 export function toCelsius(value: number, unit: TemperatureUnit): number {
-  return unit === "celsius" ? value : ((value - 32) * 5) / 9;
+  const { scale, zero } = UNITS[unit];
+  return (value - zero) / scale;
 }
+
+const wholeNumber = (celsius: number, unit: TemperatureUnit): string => String(toUnit(celsius, unit)).replace("-", "\u2212");
 
 /** "−14 °C" */
 export function formatTemperature(celsius: number, unit: TemperatureUnit): string {
-  return `${formatDegrees(celsius, unit).slice(0, -1)}\u00a0${UNIT_SYMBOLS[unit]}`;
+  return `${wholeNumber(celsius, unit)}\u00a0${UNITS[unit].symbol}`;
 }
 
-/** "−14°", for places with little space */
+/** "−14°", for places with little space. Kelvins are not degrees, so they keep their symbol: "259 K". */
 export function formatDegrees(celsius: number, unit: TemperatureUnit): string {
-  return `${String(toUnit(celsius, unit)).replace("-", "\u2212")}°`;
+  return unit === "kelvin" ? formatTemperature(celsius, unit) : `${wholeNumber(celsius, unit)}°`;
 }
 
 /** "−14 °C, blizzard" */

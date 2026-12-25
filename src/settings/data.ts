@@ -17,7 +17,7 @@ import type {
   WeatherOverride,
   Weekday,
 } from "../core/types";
-import { SKY_NAMES, WIND_NAMES } from "../core/weather-format";
+import { SKY_NAMES, WIND_NAMES, isTemperatureUnit } from "../core/weather-format";
 import { weatherProblems } from "../core/weather";
 
 // The data that the plugin saves to data.json, and loading it safely.
@@ -216,7 +216,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
   settings.eventFolder = str(raw.eventFolder, "");
   if (isRecord(raw.calendarView)) settings.calendarView.eventsPerDay = toEventsPerDay(raw.calendarView.eventsPerDay);
   if (isRecord(raw.dayView) && raw.dayView.moonInfo === "tooltip") settings.dayView.moonInfo = "tooltip";
-  if (raw.temperatureUnit === "fahrenheit") settings.temperatureUnit = "fahrenheit";
+  if (isTemperatureUnit(raw.temperatureUnit)) settings.temperatureUnit = raw.temperatureUnit;
   const usedIds = new Set<string>();
   for (const item of records(raw.calendars)) {
     const calendar = normalizeCalendar(item.calendar);

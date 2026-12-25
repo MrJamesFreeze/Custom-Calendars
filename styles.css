@@ -660,6 +660,15 @@
   height: 28px;
 }
 
+/* A filled pencil on a day set by hand, like the flag on the current date */
+.custom-calendars-weather > .clickable-icon.mod-set {
+  color: var(--text-accent);
+}
+
+.custom-calendars-weather > .clickable-icon.mod-set svg {
+  fill: currentColor;
+}
+
 .custom-calendars-weather-text {
   flex: 1;
   min-width: 0;

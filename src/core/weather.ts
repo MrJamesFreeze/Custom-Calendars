@@ -118,10 +118,12 @@ function skyName(temperature: number, sky: number, wind: number): Sky {
   if (sky < 0.4) return "clear";
   if (sky < 0.7) return "partlyCloudy";
   if (sky < 1) return "overcast";
-  const freezing = temperature <= 0;
+  // Rounded as it is shown. Otherwise 0.3 °C would say "0 °C, light rain", and it should snow at zero.
+  const shown = Math.round(temperature);
+  const freezing = shown <= 0;
   if (sky < 1.65) return freezing ? "lightSnow" : "lightRain";
   if (freezing) return wind >= 2 ? "blizzard" : "heavySnow";
-  return temperature >= 12 ? "thunderstorm" : "heavyRain";
+  return shown >= 12 ? "thunderstorm" : "heavyRain";
 }
 
 // ---------- Days set by hand ----------

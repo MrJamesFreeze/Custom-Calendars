@@ -144,13 +144,13 @@ export class DayView extends ItemView implements HoverParent {
     const text = el.createDiv({ cls: "custom-calendars-weather-text" });
     text.createDiv({ text: formatWeather(weather, unit) });
     const details = [WIND_NAMES[weather.wind]];
+    const isOwn = weather.override !== undefined && compareDates(weather.override.date, date) === 0;
     if (weather.override !== undefined) {
-      const isOwn = compareDates(weather.override.date, date) === 0;
       details.push(isOwn ? "Set by hand" : `Influenced by ${monthName(cal, weather.override.date.month)} ${weather.override.date.day}`);
     }
     text.createDiv({ cls: "custom-calendars-weather-details", text: details.join(" · ") });
 
-    iconButton(el, "pencil", "Change weather", () =>
+    const edit = iconButton(el, "pencil", "Change weather", () =>
       new WeatherModal(this.app, {
         calendar: cal,
         date,
@@ -164,6 +164,7 @@ export class DayView extends ItemView implements HoverParent {
         },
       }).open(),
     );
+    edit.toggleClass("mod-set", isOwn);
   }
 
   private renderMoons(entry: CalendarEntry, date: CalDate): void {

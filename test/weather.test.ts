@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { addDays, fromOrdinal, toOrdinal } from "../src/core/calendar";
 import { climateOn, seasonWeather } from "../src/core/climate";
 import { moveMonth, removeMonth } from "../src/core/editing";
-import type { CalDate, CalendarDef, SeasonWeather, Sky, WeatherOverride } from "../src/core/types";
+import type { CalDate, CalendarDef, SeasonWeather, Sky, TemperatureUnit, WeatherOverride } from "../src/core/types";
 import { type Weather, removeOverride, setOverride, weatherOn } from "../src/core/weather";
-import { formatWeather, toCelsius, toUnit } from "../src/core/weather-format";
+import { formatDegrees, formatWeather, toCelsius, toUnit } from "../src/core/weather-format";
 import { gregorian } from "../src/presets/gregorian";
 import { greyhawk } from "../src/presets/greyhawk";
 import { makeCalendar } from "./helpers";
@@ -70,7 +70,7 @@ describe("generated weather", () => {
   it("snows only when it freezes, and leaves extremes for days set by hand", () => {
     const all = days(withWeather(greyhawk), 364 * 20);
     const snow: Sky[] = ["lightSnow", "heavySnow", "blizzard"];
-    for (const { sky, temperature } of all.filter(isWet)) expect(snow.includes(sky)).toBe(temperature <= 0);
+    for (const { sky, temperature } of all.filter(isWet)) expect(snow.includes(sky)).toBe(Math.round(temperature) <= 0);
     expect(all.some(({ sky, wind }) => sky === "fog" || wind === "gale")).toBe(false);
   });
 
@@ -175,11 +175,15 @@ describe("units", () => {
   it("writes temperatures in both units", () => {
     expect(formatWeather({ temperature: -14.2, sky: "blizzard" }, "celsius")).toBe("−14\u00a0°C, blizzard");
     expect(formatWeather({ temperature: -14, sky: "partlyCloudy" }, "fahrenheit")).toBe("7\u00a0°F, partly cloudy");
+    expect(formatWeather({ temperature: -14, sky: "clear" }, "kelvin")).toBe("259\u00a0K, clear");
+    expect(["celsius", "fahrenheit", "kelvin"].map((unit) => formatDegrees(-14, unit as TemperatureUnit))).toEqual(["−14°", "7°", "259\u00a0K"]);
     expect(Object.is(toUnit(-0.3, "celsius"), 0)).toBe(true);
   });
 
   it("returns to the same number after a conversion", () => {
-    for (let f = -40; f <= 120; f++) expect(toUnit(toCelsius(f, "fahrenheit"), "fahrenheit")).toBe(f);
+    for (const unit of ["celsius", "fahrenheit", "kelvin"] as const) {
+      for (let n = -40; n <= 320; n++) expect(toUnit(toCelsius(n, unit), unit)).toBe(n);
+    }
   });
 
   it("does not depend on the calendar having the same length of all years", () => {

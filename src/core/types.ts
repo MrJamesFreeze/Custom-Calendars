@@ -92,7 +92,7 @@ export type Sky =
   | "heavySnow"
   | "blizzard";
 export type Wind = "calm" | "breeze" | "strong" | "gale";
-export type TemperatureUnit = "celsius" | "fahrenheit";
+export type TemperatureUnit = "celsius" | "fahrenheit" | "kelvin";
 
 /** The weather of a day set by hand. */
 export interface WeatherOverride {
