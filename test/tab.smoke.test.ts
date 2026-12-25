@@ -48,7 +48,9 @@ function open(settings: CustomCalendarsSettings = twoCalendars()) {
   const pages = (): Definition[] => (calendars().items ?? []).filter((d) => d.type === "page");
   const page = (index: number, name?: string): Definition => {
     const calendar = must(pages()[index], "calendar page");
-    return name === undefined ? calendar : must(calendar.items?.find((d) => d.name === name), name);
+    // Some items are directly on the page, the subpages are in a group with a heading.
+    const items = calendar.items?.flatMap((d) => (d.type === "group" ? (d.items ?? []) : [d]));
+    return name === undefined ? calendar : must(items?.find((d) => d.name === name), name);
   };
   const list = (index: number, name: string): Definition => must(page(index, name).items?.find((d) => d.type === "list"), "list");
   /** Draws one row of a list and returns its fields by label. */
@@ -181,6 +183,13 @@ describe("calendar page", () => {
     expect(t.page(0).desc).toBe("Fireseek 19, CY 996");
     expect(t.page(1, "Eras").displayValue?.()).toBe("Before Christ, Anno Domini");
     expect(t.page(0, "Months").displayValue?.()).toBe("16");
+  });
+
+  it("keeps the name and the date apart from the subpages, which have a heading", () => {
+    const [group, ...others] = (open().page(0).items ?? []).filter((d) => d.type === "group");
+    expect(others).toEqual([]);
+    expect(group?.heading).toBe("Structure");
+    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Categories"]);
   });
 
   it("renames a calendar everywhere and rejects empty or duplicate names", () => {

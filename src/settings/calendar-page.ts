@@ -74,12 +74,18 @@ export function calendarPage(editor: CalendarEditor, validateName: (name: string
         control: { type: "text", key: controlKey(entry, "name"), validate: validateName },
       },
       currentDateRow(editor),
-      weekdaysPage(editor),
-      monthsPage(editor),
-      erasPage(editor),
-      seasonsPage(editor),
-      moonsPage(editor),
-      categoriesPage(editor),
+      {
+        type: "group",
+        heading: "Structure",
+        items: [
+          weekdaysPage(editor),
+          monthsPage(editor),
+          erasPage(editor),
+          seasonsPage(editor),
+          moonsPage(editor),
+          categoriesPage(editor),
+        ],
+      },
     ],
   };
 }
