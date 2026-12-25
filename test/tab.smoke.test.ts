@@ -64,17 +64,27 @@ function render(definition: Definition) {
   return { setting, field };
 }
 
-/** Draws the rows of calendars the way Obsidian does, lets the plugin add the buttons and clicks one of them. */
-async function clickCalendarButton(t: ReturnType<typeof open>, index: number, tooltip: string): Promise<void> {
+/** Draws the rows of calendars the way Obsidian does and lets the plugin add the buttons. Records which pages were opened. */
+async function drawCalendars(t: ReturnType<typeof open>): Promise<{ listEl: HTMLElement; openedPages: (string | undefined)[] }> {
   const listEl = document.createElement("div");
-  for (const _ of t.pages()) {
+  const openedPages: (string | undefined)[] = [];
+  for (const page of t.pages()) {
     const row = listEl.appendChild(document.createElement("div"));
+    row.addEventListener("click", (event) => {
+      if (event.target === row) openedPages.push(page.name);
+    });
     row.className = "mod-navigable";
     row.appendChild(document.createElement("div")).className = "setting-item-control";
   }
   const buttons = must(t.calendars().items?.at(-1));
   must(buttons.render)(new Setting(document.createElement("div")), { listEl });
   await Promise.resolve();
+  return { listEl, openedPages };
+}
+
+/** Draws the rows of calendars and clicks one of their buttons. */
+async function clickCalendarButton(t: ReturnType<typeof open>, index: number, tooltip: string): Promise<void> {
+  const { listEl } = await drawCalendars(t);
   must(listEl.children[index]?.querySelector<HTMLElement>(`[aria-label="${tooltip}"]`), tooltip).click();
 }
 
@@ -120,6 +130,7 @@ describe("list of calendars", () => {
     must(t.calendars().extraButtons?.[0])(button);
     button.click();
     expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk"]);
+    expect(openedMenus.at(-1)?.hasIcons).toBe(false);
     clickMenu("Gregorian");
     expect(t.cal(0).name).toBe("Gregorian");
     const now = new Date();
@@ -127,6 +138,14 @@ describe("list of calendars", () => {
     expect(t.settings.defaultCalendarId).toBe(t.settings.calendars[0]?.id);
     expect(t.pages()).toHaveLength(1);
     expect(t.plugin.requestSave).toHaveBeenCalled();
+  });
+
+  it("opens the page of a new calendar, but only once", async () => {
+    const t = open();
+    expect((await drawCalendars(t)).openedPages).toEqual([]);
+    must(t.calendars().addItem).action(document.createElement("div"));
+    expect((await drawCalendars(t)).openedPages).toEqual(["New calendar"]);
+    expect((await drawCalendars(t)).openedPages).toEqual([]);
   });
 
   it("copies a calendar under a unique name, independent of the original", async () => {

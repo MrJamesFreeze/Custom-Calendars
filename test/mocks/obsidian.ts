@@ -291,6 +291,11 @@ export const openedMenus: Menu[] = [];
 
 export class Menu {
   items: MenuItem[] = [];
+  hasIcons = true;
+  setNoIcon(): this {
+    this.hasIcons = false;
+    return this;
+  }
   addItem(callback: (item: MenuItem) => unknown): this {
     const item = new MenuItem();
     callback(item);

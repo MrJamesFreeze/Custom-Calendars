@@ -30,6 +30,8 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
   private readonly listeners = new Set<() => void>();
   /** The item that was just added and should get the cursor after the window is redrawn. */
   private newItem: object | undefined;
+  /** The calendar that was just created. Its page opens after the list is redrawn. */
+  private newCalendar: CalendarEntry | undefined;
 
   constructor(
     app: App,
@@ -181,7 +183,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
   // ---------- Adding, copying and deleting a calendar ----------
 
   private openPresetMenu(anchor: HTMLElement): void {
-    const menu = new Menu();
+    const menu = new Menu().setNoIcon(); // otherwise there is an empty space for icons before the names
     for (const { title, create } of presets) {
       menu.addItem((item) => item.setTitle(title).onClick(() => this.addCalendar(create())));
     }
@@ -194,6 +196,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     const entry: CalendarEntry = { id: newCalendarId(), calendar: { ...calendar, name } };
     settings.calendars.push(entry);
     settings.defaultCalendarId ??= entry.id;
+    this.newCalendar = entry;
     this.customCalendars.requestSave();
     this.update();
   }
@@ -216,7 +219,11 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
           const rows = group.listEl.querySelectorAll<HTMLElement>(".mod-navigable > .setting-item-control");
           this.customCalendars.settings.calendars.forEach((entry, i) => {
             const row = rows[i];
-            if (row !== undefined) this.addButtons(row, entry);
+            if (row === undefined) return;
+            this.addButtons(row, entry);
+            if (entry !== this.newCalendar) return;
+            this.newCalendar = undefined;
+            openPage(row);
           });
         });
       },
@@ -232,7 +239,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     new ExtraButtonComponent(el)
       .setIcon("pencil")
       .setTooltip("Edit")
-      .onClick(() => row.parentElement?.click()); // ignoreMouse lets a click made by code through
+      .onClick(() => openPage(row));
     new ExtraButtonComponent(el)
       .setIcon("copy")
       .setTooltip("Duplicate")
@@ -269,6 +276,11 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
  */
 function ignoreMouse(event: MouseEvent): void {
   if (event.isTrusted) event.preventDefault();
+}
+
+/** Opens the page of a calendar. Obsidian has no function for it, so this clicks the row; ignoreMouse lets such a click through. */
+function openPage(row: HTMLElement): void {
+  row.parentElement?.click();
 }
 
 /** Opens a menu below the button. The settings may be in a separate window, so its document is passed along. */
