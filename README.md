@@ -8,8 +8,9 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, several eras including years that count down, such as 44 BC.
 - **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread.
+- **Calendar in the sidebar.** A week, a month or a whole year with the events of your vault. In a wide tab it shows the names of events too.
 - **Calendar as a view in Bases.** The base decides which notes are shown, the calendar shows them by month.
-- **Day view in the sidebar.** Date, season, moon phases and events of the selected day. It always follows the calendar, and the calendar follows it.
+- **Day view in the sidebar.** Date, season, moon phases and events of the selected day. It always follows the calendar view, and the calendar view follows it.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
 - **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition and categories.
 - **The current date of your world.** Move it as the story goes on.
@@ -17,9 +18,11 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 ## Getting started
 
 1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one: Gregorian or Greyhawk (the version with seven-day festivals and 364 days in a year).
-2. Create a base. Open the view menu, configure the view, and choose **Custom calendar** as its layout.
+2. Select the calendar icon in the ribbon, or run the command **Open calendar view**.
 3. Select the plus button in the calendar, or right-click a day and choose **Add event**.
 4. Double-click a day to open the day view.
+
+To show only some notes, create a base. Open the view menu, configure the view, and choose **Custom calendar** as its layout.
 
 ## Events
 
@@ -45,16 +48,18 @@ event:
 - `repeat` accepts `day`, `week`, `month` and `year`, and an optional `until` date.
 - The year before year 1 is 0, so 44 BC is `-43`. The form converts this for you.
 
-An event that cannot be shown, for example because of a date that does not exist, is listed under the calendar with the reason.
+An event that cannot be shown, for example because of a date that does not exist, is listed with the reason under a calendar in a base.
 
 ## Tips
 
-- Use the arrow keys to move the selected day, and Page Up and Page Down to change months.
-- Select the name of the month to jump to any date.
+- Use the arrow keys to move the selected day, and Page Up and Page Down to turn to another week, month or year.
+- Select the date at the top to jump to any other date. In a year, select the name of a month to open it.
 - Hover over an event with Ctrl or Cmd held to preview its note.
 - Renaming a calendar or a category? When you close the settings, the plugin offers to update the notes that use the old name.
+- Days in a wide month show three events each and the number of the others. You can change this in the settings, under **Calendar view**, and for a base in the options of its view.
 - Too many moons for a narrow sidebar? In the settings, under **Day view**, you can move their names and phases to tooltips.
-- The day view shows events from the whole vault. The calendar shows only the notes selected by its base.
+- Every calendar in a base keeps its own month and selected day, so you can have several of them open. Double-click a day to see it in the day view and in the calendar view.
+- The calendar view and the day view show events from the whole vault. A calendar in a base shows only the notes selected by the base, and lists the events that cannot be shown.
 
 ## Requirements
 

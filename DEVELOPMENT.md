@@ -2,7 +2,7 @@
 
 Documentation for developers. The description for users is in `README.md`, which the Obsidian directory shows on the page of the plugin.
 
-**Status: 5 of 6 steps are done** (calendar logic, settings, month view in Bases, day view, event form). Step 6, weather, is only planned.
+**Status: 5 of 6 steps are done** (calendar logic, settings, calendar in Bases and in the sidebar, day view, event form). Step 6, weather, is only planned.
 
 ## Required software
 
@@ -64,20 +64,22 @@ After building, turn the plugin off and on in Obsidian to load the new version.
 src/main.ts              life cycle of the plugin, loading and saving the settings
 src/events/
   collect-events.ts      collects events from notes and records what cannot be displayed
-  event-index.ts         events from all notes for the day view, with a cache
+  event-index.ts         events from all notes for the calendar view and the day view, with a cache
   event-modal.ts         event form
   event-actions.ts       add, edit, delete; menu of an event
   note-events.ts         writing to the frontmatter, creating a note
   property-widget.ts     labels in the event property (internal Obsidian API)
   apply-renames.ts       updating notes after a renaming
-src/state.ts             the selected day shared by all windows, change notifications
+src/state.ts             the selected day shared by the calendar view and the day view, change notifications
 src/views/
-  calendar-view.ts       month view in Bases
+  calendar-view.ts       calendar view: a week, a month or a year with events from the whole vault
+  bases-view.ts          calendar in Bases: a month with events from the notes of the base
+  calendar-grid.ts       drawing of weekdays and days, shared by both calendars
   day-view.ts            day view
-  day-view-type.ts       opening the day view (only one instance)
+  view-types.ts          opening the calendar view and the day view (only one instance)
   go-to-date-modal.ts    jumping to a date
   stale-views.ts         reopens calendars after the plugin is turned off or updated
-  shared.ts              link to a note and messages shared by both views
+  shared.ts              buttons, choice of a calendar, link to a note and messages shared by the views
 src/ui/                  shared elements
   fields.ts              fields for rows with several values (text, number, color, selection)
   date-fields.ts         date: day, month, year and era
@@ -97,7 +99,8 @@ src/core/                pure calendar logic, without Obsidian
   event-parsing.ts       converts the event property to events
   event-format.ts        the opposite: an event to YAML and to text
   colors.ts              colors of seasons, a new color different from the ones in use
-  month.ts               layout of a month into weeks and days
+  month.ts               layout of a month and of a week, turning to the next one
+  week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
 src/fixtures/greyhawk.ts test data: the Greyhawk preset in a running campaign
