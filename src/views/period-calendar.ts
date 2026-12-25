@@ -1,6 +1,6 @@
 import type { Component, HoverParent } from "obsidian";
 import { addDays, compareDates, isValidDate, monthName } from "../core/calendar";
-import { formatDaysOfYear, formatRange } from "../core/event-format";
+import { formatDaysOfYear } from "../core/event-format";
 import { buildMonth, buildWeek, shiftMonth, shiftWeek, weekRange } from "../core/month";
 import type { CalDate, CalendarDef } from "../core/types";
 import { formatYear } from "../core/years";
@@ -172,22 +172,26 @@ export class PeriodCalendar {
   }
 }
 
+/** The year is always highlighted, also when a week begins in one year and ends in another. */
 function drawTitle(el: HTMLElement, cal: CalendarDef, period: Period, shown: CalDate): void {
-  const year = (prefix = ""): void => {
-    el.createSpan({ cls: "custom-calendars-year", text: `${prefix}${formatYear(cal, shown.year)}` });
+  const year = (date: CalDate): void => {
+    el.createSpan({ cls: "custom-calendars-year", text: formatYear(cal, date.year) });
   };
   if (period === "year") {
-    year();
+    year(shown);
   } else if (period === "month") {
-    el.createSpan({ text: monthName(cal, shown.month) });
-    year(" ");
+    el.appendText(`${monthName(cal, shown.month)} `);
+    year(shown);
   } else {
     const { first, last } = weekRange(cal, shown);
     if (first.year !== last.year) {
-      el.createSpan({ text: formatRange(cal, first, last) });
+      el.appendText(`${formatDaysOfYear(cal, first, first)} `);
+      year(first);
+      el.appendText(` – ${formatDaysOfYear(cal, last, last)} `);
+      year(last);
     } else {
-      el.createSpan({ text: formatDaysOfYear(cal, first, last) });
-      year(" ");
+      el.appendText(`${formatDaysOfYear(cal, first, last)} `);
+      year(first);
     }
   }
 }
