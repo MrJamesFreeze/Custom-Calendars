@@ -4,5 +4,6 @@
 - **Použití AI se přiznává v README.** V části Usage of AI je tabulka, od které verze pluginu pracoval který model. Když na pluginu něco změní model, který tam ještě není, přidá řádek s verzí, od které pracuje, a předchozí řádek ukončí poslední verzí předchozího modelu. Když si model svou verzí není jistý, zeptá se; nic se neodhaduje.
 - **Zastaralé funkce nepoužívat.** `npm run lint` musí projít bez chyb i varování.
 - **Kód má být čitelný pro někoho, kdo zná C# a Python, ne JavaScript.** Malé soubory, komentáře a dokumentace anglicky, komentáře jen tam, kde vysvětlují proč. Texty v aplikaci anglicky podle pravidel Obsidianu.
+- **Odsazení jsou 2 mezery**, ne tabulátor, ve všech souborech. Hlídá to i `.editorconfig`.
 - **Ověřovat ve skutečném Obsidianu**, ne jen testy. Napodobenina v `test/mocks` řadu chyb neodhalí.
 - Popis struktury, konvence, plán a postup vydání jsou v `DEVELOPMENT.md`.

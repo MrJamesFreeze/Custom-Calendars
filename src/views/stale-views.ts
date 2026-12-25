@@ -7,11 +7,11 @@ import type { App } from "obsidian";
 export const STALE_CLASS = "mod-stale";
 
 export async function reopenStaleViews(app: App): Promise<void> {
-	for (const leaf of app.workspace.getLeavesOfType("bases")) {
-		if (leaf.view.containerEl.querySelector(`.custom-calendars-view.${STALE_CLASS}`) === null) continue;
-		const state = leaf.getViewState();
-		// Obsidian would keep a view of the same type, going through an empty view makes it create a new one.
-		await leaf.setViewState({ type: "empty" });
-		await leaf.setViewState(state);
-	}
+  for (const leaf of app.workspace.getLeavesOfType("bases")) {
+    if (leaf.view.containerEl.querySelector(`.custom-calendars-view.${STALE_CLASS}`) === null) continue;
+    const state = leaf.getViewState();
+    // Obsidian would keep a view of the same type, going through an empty view makes it create a new one.
+    await leaf.setViewState({ type: "empty" });
+    await leaf.setViewState(state);
+  }
 }

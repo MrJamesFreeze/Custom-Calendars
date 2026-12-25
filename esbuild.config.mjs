@@ -18,45 +18,45 @@ const copyStaticFile = (file) => copyFileSync(file, `${outDir}/${file}`);
 
 mkdirSync(outDir, { recursive: true });
 for (const file of ['manifest.json', 'styles.css']) {
-	copyStaticFile(file);
-	// esbuild only watches the source code, these two files have to be watched separately.
-	if (!prod) watchFile(file, { interval: 500 }, () => copyStaticFile(file));
+  copyStaticFile(file);
+  // esbuild only watches the source code, these two files have to be watched separately.
+  if (!prod) watchFile(file, { interval: 500 }, () => copyStaticFile(file));
 }
 
 const context = await esbuild.context({
-	banner: {
-		js: banner,
-	},
-	entryPoints: ['src/main.ts'],
-	bundle: true,
-	external: [
-		'obsidian',
-		'electron',
-		'@codemirror/autocomplete',
-		'@codemirror/collab',
-		'@codemirror/commands',
-		'@codemirror/language',
-		'@codemirror/lint',
-		'@codemirror/search',
-		'@codemirror/state',
-		'@codemirror/view',
-		'@lezer/common',
-		'@lezer/highlight',
-		'@lezer/lr',
-		...builtinModules,
-	],
-	format: 'cjs',
-	target: 'es2022',
-	logLevel: 'info',
-	sourcemap: prod ? false : 'inline',
-	treeShaking: true,
-	outfile: `${outDir}/main.js`,
-	minify: prod,
+  banner: {
+    js: banner,
+  },
+  entryPoints: ['src/main.ts'],
+  bundle: true,
+  external: [
+    'obsidian',
+    'electron',
+    '@codemirror/autocomplete',
+    '@codemirror/collab',
+    '@codemirror/commands',
+    '@codemirror/language',
+    '@codemirror/lint',
+    '@codemirror/search',
+    '@codemirror/state',
+    '@codemirror/view',
+    '@lezer/common',
+    '@lezer/highlight',
+    '@lezer/lr',
+    ...builtinModules,
+  ],
+  format: 'cjs',
+  target: 'es2022',
+  logLevel: 'info',
+  sourcemap: prod ? false : 'inline',
+  treeShaking: true,
+  outfile: `${outDir}/main.js`,
+  minify: prod,
 });
 
 if (prod) {
-	await context.rebuild();
-	process.exit(0);
+  await context.rebuild();
+  process.exit(0);
 } else {
-	await context.watch();
+  await context.watch();
 }

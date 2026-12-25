@@ -2,578 +2,578 @@
 
 /* The fields take the whole row, the left column with the name of the row ("Month 3") does not need to be visible. */
 .custom-calendars-row .setting-item-info {
-	display: none;
+  display: none;
 }
 
 .custom-calendars-row .setting-item-control {
-	flex: 1;
-	flex-wrap: wrap;
-	justify-content: flex-start;
-	align-items: center;
-	gap: var(--size-4-2);
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--size-4-2);
 }
 
 .custom-calendars-field {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	gap: var(--size-2-1);
-	text-align: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  text-align: start;
 }
 
 .custom-calendars-field.mod-wide {
-	flex: 1 1 8em;
+  flex: 1 1 8em;
 }
 
 .custom-calendars-field.mod-wide > input,
 .custom-calendars-field.mod-wide > select {
-	width: 100%;
+  width: 100%;
 }
 
 /* The label of a field is not visible, but screen readers read it. */
 .custom-calendars-caption {
-	position: absolute;
-	overflow: hidden;
-	width: 1px;
-	height: 1px;
-	clip-path: inset(50%);
-	white-space: nowrap;
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Tables in the settings. The labels of the first row serve as column headers, so they line up with the columns on their own and do not repeat.
    In a narrow window (phone) the fields wrap below each other, and every row has its labels. */
 .custom-calendars-table {
-	container: custom-calendars-table / inline-size;
+  container: custom-calendars-table / inline-size;
 }
 
 .custom-calendars-table .setting-items > .custom-calendars-row:first-child .custom-calendars-caption {
-	position: static;
-	width: auto;
-	height: auto;
-	clip-path: none;
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 
 /* The fields sit on the bottom edge of the row and everything else in it is as tall as they are, so it all lines up even with labels. */
 .custom-calendars-table .custom-calendars-row .setting-item-control {
-	flex-wrap: nowrap;
-	align-items: flex-end;
+  flex-wrap: nowrap;
+  align-items: flex-end;
 }
 
 .custom-calendars-table .custom-calendars-row .setting-item-control > .clickable-icon,
 .custom-calendars-table .custom-calendars-row .custom-calendars-unit {
-	display: flex;
-	align-items: center;
-	align-self: flex-end;
-	height: var(--input-height);
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  height: var(--input-height);
 }
 
 .custom-calendars-table input[type="color"] {
-	margin-block: calc((var(--input-height) - var(--swatch-height)) / 2);
+  margin-block: calc((var(--input-height) - var(--swatch-height)) / 2);
 }
 
 /* Fixed column widths, so that columns line up even in rows where the label is not visible. */
 .custom-calendars-table .custom-calendars-field:has(> input[type="color"]) {
-	flex: none;
-	width: 3em;
+  flex: none;
+  width: 3em;
 }
 
 .custom-calendars-table .custom-calendars-field > select {
-	width: 9em;
+  width: 9em;
 }
 
 .custom-calendars-table .custom-calendars-field > input.custom-calendars-number {
-	width: 5em;
+  width: 5em;
 }
 
 @container custom-calendars-table (max-width: 480px) {
-	.custom-calendars-table .custom-calendars-row .setting-item-control {
-		flex-wrap: wrap;
-	}
+  .custom-calendars-table .custom-calendars-row .setting-item-control {
+    flex-wrap: wrap;
+  }
 
-	.custom-calendars-table .custom-calendars-extra-days {
-		width: auto;
-	}
+  .custom-calendars-table .custom-calendars-extra-days {
+    width: auto;
+  }
 
-	.custom-calendars-table .custom-calendars-field.mod-wide {
-		flex-basis: 6em;
-	}
+  .custom-calendars-table .custom-calendars-field.mod-wide {
+    flex-basis: 6em;
+  }
 
-	.custom-calendars-table .custom-calendars-row .custom-calendars-caption {
-		position: static;
-		width: auto;
-		height: auto;
-		clip-path: none;
-		color: var(--text-muted);
-		font-size: var(--font-ui-smaller);
-	}
+  .custom-calendars-table .custom-calendars-row .custom-calendars-caption {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+  }
 }
 
 /* List of calendars: buttons instead of the arrow */
 .custom-calendars-list .setting-item-chevron,
 .custom-calendars-list .custom-calendars-hidden {
-	display: none;
+  display: none;
 }
 
 .custom-calendars-buttons {
-	display: flex;
-	align-items: center;
-	gap: var(--size-4-1);
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
 }
 
 .custom-calendars-unit {
-	align-self: center;
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
+  align-self: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
 }
 
 /* The same width for all months, whether they have leap days or not. */
 .custom-calendars-extra-days {
-	justify-content: flex-end;
-	width: 2em;
+  justify-content: flex-end;
+  width: 2em;
 }
 
 .custom-calendars-field > input.custom-calendars-number {
-	width: 6em;
+  width: 6em;
 }
 
 .custom-calendars-field > input.custom-calendars-short {
-	width: 5em;
+  width: 5em;
 }
 
 .custom-calendars-field > input.custom-calendars-invalid {
-	border-color: var(--text-error);
+  border-color: var(--text-error);
 }
 
 .custom-calendars-problems .setting-item-name,
 .custom-calendars-problems .setting-item-description {
-	color: var(--text-error);
+  color: var(--text-error);
 }
 
 .custom-calendars-error {
-	color: var(--text-error);
-	font-size: var(--font-ui-small);
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
 }
 
 /* Text that fits the width by making its font smaller (see src/ui/fit-text.ts) */
 
 .custom-calendars-fit {
-	display: block;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	font-size: calc(1em * var(--custom-calendars-fit, 1));
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: calc(1em * var(--custom-calendars-fit, 1));
 }
 
 /* Month grid in Bases */
 
 .custom-calendars-view {
-	container: custom-calendars / inline-size;
-	padding: var(--size-4-2);
+  container: custom-calendars / inline-size;
+  padding: var(--size-4-2);
 }
 
 .custom-calendars-header {
-	display: flex;
-	align-items: center;
-	gap: var(--size-4-1);
-	margin-bottom: var(--size-4-2);
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
 }
 
 .custom-calendars-title {
-	flex: 1;
-	min-width: 0;
-	justify-content: flex-start;
-	color: var(--text-normal);
-	font-size: var(--font-ui-large);
-	font-weight: var(--font-semibold);
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  color: var(--text-normal);
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
 }
 
 .custom-calendars-title > .custom-calendars-fit {
-	width: 100%;
-	text-align: start;
+  width: 100%;
+  text-align: start;
 }
 
 .custom-calendars-year {
-	color: var(--text-accent);
+  color: var(--text-accent);
 }
 
 .custom-calendars-grid:focus-visible {
-	outline: none;
+  outline: none;
 }
 
 .custom-calendars-grid:focus-visible .is-selected {
-	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
 .custom-calendars-week {
-	display: grid;
-	grid-template-columns: repeat(var(--custom-calendars-columns, 7), minmax(0, 1fr));
-	gap: var(--size-2-1);
-	margin-bottom: var(--size-2-1);
+  display: grid;
+  grid-template-columns: repeat(var(--custom-calendars-columns, 7), minmax(0, 1fr));
+  gap: var(--size-2-1);
+  margin-bottom: var(--size-2-1);
 }
 
 .custom-calendars-weekday {
-	overflow: hidden;
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
-	text-align: center;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .custom-calendars-weekday .mod-long {
-	display: none;
+  display: none;
 }
 
 .custom-calendars-day {
-	min-width: 0;
-	padding: var(--size-2-2) var(--size-2-1);
-	border: 1px solid transparent;
-	border-radius: var(--radius-s);
-	cursor: var(--cursor);
+  min-width: 0;
+  padding: var(--size-2-2) var(--size-2-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  cursor: var(--cursor);
 }
 
 .custom-calendars-day:not(.mod-empty):hover {
-	background-color: var(--background-modifier-hover);
+  background-color: var(--background-modifier-hover);
 }
 
 /* Seasons: a colored line at the top of every day */
 .custom-calendars-grid.mod-seasons .custom-calendars-day:not(.mod-empty)::before {
-	content: "";
-	display: block;
-	height: 2px;
-	margin-bottom: var(--size-2-1);
-	border-radius: 1px;
-	background-color: var(--custom-calendars-season, transparent);
+  content: "";
+  display: block;
+  height: 2px;
+  margin-bottom: var(--size-2-1);
+  border-radius: 1px;
+  background-color: var(--custom-calendars-season, transparent);
 }
 
 .custom-calendars-day-number {
-	font-size: var(--font-ui-small);
-	text-align: center;
+  font-size: var(--font-ui-small);
+  text-align: center;
 }
 
 .custom-calendars-day.has-events {
-	background-color: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  background-color: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
 }
 
 .custom-calendars-day.has-events:hover {
-	background-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+  background-color: color-mix(in srgb, var(--interactive-accent) 28%, transparent);
 }
 
 .custom-calendars-day.is-current .custom-calendars-day-number {
-	color: var(--text-accent);
-	font-weight: var(--font-bold);
+  color: var(--text-accent);
+  font-weight: var(--font-bold);
 }
 
 .custom-calendars-day.is-selected {
-	border-color: var(--background-modifier-border-focus);
+  border-color: var(--background-modifier-border-focus);
 }
 
 .custom-calendars-day-events {
-	display: none;
+  display: none;
 }
 
 .custom-calendars-event {
-	overflow: hidden;
-	padding: 1px var(--size-2-2);
-	border-inline-start: 3px solid var(--custom-calendars-event, var(--interactive-accent));
-	border-radius: var(--radius-s);
-	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 25%, transparent);
-	font-size: var(--font-ui-smaller);
-	text-overflow: ellipsis;
-	white-space: nowrap;
+  overflow: hidden;
+  padding: 1px var(--size-2-2);
+  border-inline-start: 3px solid var(--custom-calendars-event, var(--interactive-accent));
+  border-radius: var(--radius-s);
+  background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 25%, transparent);
+  font-size: var(--font-ui-smaller);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .custom-calendars-event:hover {
-	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 45%, transparent);
+  background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 45%, transparent);
 }
 
 /* Enough space: full names of weekdays and names of events right in the grid */
 @container custom-calendars (min-width: 600px) {
-	.custom-calendars-weekday .mod-short {
-		display: none;
-	}
+  .custom-calendars-weekday .mod-short {
+    display: none;
+  }
 
-	.custom-calendars-weekday .mod-long {
-		display: inline;
-	}
+  .custom-calendars-weekday .mod-long {
+    display: inline;
+  }
 
-	.mod-names .custom-calendars-day {
-		min-height: 5.5em;
-	}
+  .mod-names .custom-calendars-day {
+    min-height: 5.5em;
+  }
 
-	.mod-names .custom-calendars-day-number {
-		text-align: start;
-	}
+  .mod-names .custom-calendars-day-number {
+    text-align: start;
+  }
 
-	/* The names are visible, a background color of the day would only clash with them. */
-	.mod-names .custom-calendars-day.has-events:not(:hover) {
-		background-color: transparent;
-	}
+  /* The names are visible, a background color of the day would only clash with them. */
+  .mod-names .custom-calendars-day.has-events:not(:hover) {
+    background-color: transparent;
+  }
 
-	.mod-names .custom-calendars-day.has-events:hover {
-		background-color: var(--background-modifier-hover);
-	}
+  .mod-names .custom-calendars-day.has-events:hover {
+    background-color: var(--background-modifier-hover);
+  }
 
-	.mod-names .custom-calendars-day-events {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		margin-top: 2px;
-	}
+  .mod-names .custom-calendars-day-events {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+  }
 }
 
 .custom-calendars-message {
-	padding: var(--size-4-8) var(--size-4-4);
-	color: var(--text-muted);
-	text-align: center;
+  padding: var(--size-4-8) var(--size-4-4);
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .custom-calendars-message-title {
-	margin-bottom: var(--size-4-1);
-	color: var(--text-normal);
-	font-weight: var(--font-semibold);
+  margin-bottom: var(--size-4-1);
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
 }
 
 .custom-calendars-issues {
-	margin-top: var(--size-4-2);
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
+  margin-top: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
 }
 
 /* Day view */
 
 .custom-calendars-day-view:focus {
-	outline: none;
+  outline: none;
 }
 
 .custom-calendars-day-view > .custom-calendars-header {
-	margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .custom-calendars-switch {
-	gap: var(--size-2-1);
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
+  gap: var(--size-2-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 
 .custom-calendars-switch svg {
-	width: var(--icon-xs);
-	height: var(--icon-xs);
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 .custom-calendars-details {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-2-1) var(--size-4-3);
-	padding-inline-start: var(--size-2-3);
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-1) var(--size-4-3);
+  padding-inline-start: var(--size-2-3);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
 }
 
 .custom-calendars-season::before {
-	content: "";
-	display: inline-block;
-	width: 0.7em;
-	height: 0.7em;
-	margin-inline-end: var(--size-2-2);
-	border-radius: 50%;
-	background-color: var(--custom-calendars-season, transparent);
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: var(--size-2-2);
+  border-radius: 50%;
+  background-color: var(--custom-calendars-season, transparent);
 }
 
 .custom-calendars-current {
-	display: flex;
-	align-items: center;
-	min-height: var(--input-height);
-	margin-top: var(--size-4-2);
-	padding-inline-start: var(--size-2-3);
-	color: var(--text-accent);
-	font-size: var(--font-ui-small);
+  display: flex;
+  align-items: center;
+  min-height: var(--input-height);
+  margin-top: var(--size-4-2);
+  padding-inline-start: var(--size-2-3);
+  color: var(--text-accent);
+  font-size: var(--font-ui-small);
 }
 
 .custom-calendars-moons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-4-3) var(--size-4-5);
-	margin-top: var(--size-4-3);
-	padding-inline-start: var(--size-2-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-3) var(--size-4-5);
+  margin-top: var(--size-4-3);
+  padding-inline-start: var(--size-2-3);
 }
 
 .custom-calendars-moon {
-	display: flex;
-	align-items: center;
-	gap: var(--size-4-2);
-	font-size: var(--font-ui-small);
-	line-height: var(--line-height-tight);
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-tight);
 }
 
 .custom-calendars-moon-icon {
-	flex: none;
-	width: 28px;
-	height: 28px;
+  flex: none;
+  width: 28px;
+  height: 28px;
 }
 
 .custom-calendars-moon-outline {
-	fill: none;
-	stroke: var(--text-faint);
-	stroke-width: 1;
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1;
 }
 
 .custom-calendars-moon-phase {
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 
 .custom-calendars-moon-phase::first-letter {
-	text-transform: uppercase;
+  text-transform: uppercase;
 }
 
 .custom-calendars-day-list {
-	display: flex;
-	flex-direction: column;
-	gap: var(--size-2-2);
-	margin-top: var(--size-4-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin-top: var(--size-4-4);
 }
 
 .custom-calendars-day-list > .custom-calendars-event {
-	display: flex;
-	align-items: center;
-	padding: 0 var(--size-2-1) 0 0;
-	font-size: var(--font-ui-small);
-	white-space: normal;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--size-2-1) 0 0;
+  font-size: var(--font-ui-small);
+  white-space: normal;
 }
 
 button.custom-calendars-event-open {
-	flex: 1;
-	display: block;
-	min-width: 0;
-	height: auto;
-	padding: var(--size-2-2) var(--size-4-2);
-	background-color: transparent;
-	box-shadow: none;
-	font-size: inherit;
-	text-align: start;
-	white-space: normal;
-	overflow-wrap: anywhere;
-	cursor: var(--cursor-link);
+  flex: 1;
+  display: block;
+  min-width: 0;
+  height: auto;
+  padding: var(--size-2-2) var(--size-4-2);
+  background-color: transparent;
+  box-shadow: none;
+  font-size: inherit;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: var(--cursor-link);
 }
 
 .custom-calendars-add {
-	align-self: flex-start;
-	gap: var(--size-4-1);
-	font-size: var(--font-ui-small);
+  align-self: flex-start;
+  gap: var(--size-4-1);
+  font-size: var(--font-ui-small);
 }
 
 .custom-calendars-add > span {
-	display: flex;
+  display: flex;
 }
 
 .custom-calendars-event-category {
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 
 .custom-calendars-empty {
-	padding-inline-start: var(--size-2-3);
-	color: var(--text-faint);
-	font-size: var(--font-ui-small);
+  padding-inline-start: var(--size-2-3);
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
 }
 
 /* Event form */
 
 .custom-calendars-event-modal .setting-item-control > .custom-calendars-field > input[type="text"] {
-	width: 16em;
-	max-width: 100%;
+  width: 16em;
+  max-width: 100%;
 }
 
 .custom-calendars-event-modal .setting-item-control {
-	flex-wrap: wrap;
+  flex-wrap: wrap;
 }
 
 .custom-calendars-event-modal .custom-calendars-error:not(:empty) {
-	margin-top: var(--size-4-3);
+  margin-top: var(--size-4-3);
 }
 
 .custom-calendars-suggest-path {
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 
 /* The event property in a note: labels */
 
 .custom-calendars-chips {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--size-2-2);
-	padding: var(--size-2-1) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-2);
+  padding: var(--size-2-1) 0;
 }
 
 .custom-calendars-chip {
-	display: flex;
-	align-items: center;
-	max-width: 100%;
-	border-radius: var(--radius-m);
-	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 35%, var(--background-primary));
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: var(--radius-m);
+  background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 35%, var(--background-primary));
 }
 
 .custom-calendars-chip:hover {
-	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 50%, var(--background-primary));
+  background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 50%, var(--background-primary));
 }
 
 .custom-calendars-chip.is-invalid {
-	background-color: var(--background-modifier-error);
-	color: var(--text-on-accent);
+  background-color: var(--background-modifier-error);
+  color: var(--text-on-accent);
 }
 
 .custom-calendars-chip > button {
-	height: auto;
-	background-color: transparent;
-	box-shadow: none;
-	color: inherit;
-	font-size: var(--font-ui-small);
-	cursor: var(--cursor-link);
+  height: auto;
+  background-color: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: var(--font-ui-small);
+  cursor: var(--cursor-link);
 }
 
 button.custom-calendars-chip-main {
-	min-width: 0;
-	gap: var(--size-2-2);
-	padding: var(--size-2-1) var(--size-2-1) var(--size-2-1) var(--size-2-3);
+  min-width: 0;
+  gap: var(--size-2-2);
+  padding: var(--size-2-1) var(--size-2-1) var(--size-2-1) var(--size-2-3);
 }
 
 button.custom-calendars-chip-main > span {
-	display: flex;
+  display: flex;
 }
 
 button.custom-calendars-chip-main > span.custom-calendars-chip-text {
-	display: block;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 button.custom-calendars-chip-remove {
-	flex: none;
-	padding: var(--size-2-2) var(--size-2-2);
-	opacity: 0.7;
+  flex: none;
+  padding: var(--size-2-2) var(--size-2-2);
+  opacity: 0.7;
 }
 
 button.custom-calendars-chip-remove:hover {
-	opacity: 1;
+  opacity: 1;
 }
 
 .custom-calendars-chip svg {
-	width: var(--icon-xs);
-	height: var(--icon-xs);
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 /* Rows in a Bases table have a fixed height, so the labels stay next to each other. */
 .bases-metadata-value .custom-calendars-chips {
-	flex-wrap: nowrap;
-	padding: 0;
+  flex-wrap: nowrap;
+  padding: 0;
 }
 
 .bases-metadata-value .custom-calendars-chip {
-	flex: none;
+  flex: none;
 }
