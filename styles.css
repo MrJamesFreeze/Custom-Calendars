@@ -392,19 +392,20 @@
   font-size: var(--font-ui-small);
 }
 
+/* Equal columns, wide enough for the longest phase, so that moons stay in place when the name of a phase changes. */
 .custom-calendars-moons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-4-3) var(--size-4-5);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.7em, 100%), 1fr));
+  gap: var(--size-4-3);
   margin-top: var(--size-4-3);
   padding-inline-start: var(--size-2-3);
+  font-size: var(--font-ui-small);
 }
 
 .custom-calendars-moon {
   display: flex;
   align-items: center;
   gap: var(--size-4-2);
-  font-size: var(--font-ui-small);
   line-height: var(--line-height-tight);
 }
 
