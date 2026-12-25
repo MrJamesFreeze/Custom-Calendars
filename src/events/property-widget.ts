@@ -51,16 +51,33 @@ function widgetRegistry(app: App): Record<string, PropertyWidget> | undefined {
   return metadataTypeManager?.registeredTypeWidgets;
 }
 
+/** Labels in one note. */
+interface Chips {
+  list: HTMLElement;
+  /** Draws the same events again, with the current names, colors and warnings. */
+  refresh: () => void;
+}
+
 /** Returns false when the widget could not be registered. */
 export function registerEventWidget(plugin: CustomCalendarsPlugin): boolean {
   const registry = widgetRegistry(plugin.app);
   if (registry === undefined) return false;
+  const drawn = new Set<Chips>();
+  plugin.registerEvent(
+    plugin.state.onCalendarsChanged(() => {
+      for (const chips of drawn) {
+        // Obsidian does not tell when a note is closed, but its labels are no longer in the window.
+        if (chips.list.isConnected) chips.refresh();
+        else drawn.delete(chips);
+      }
+    }),
+  );
   registry[EVENT_PROPERTY_TYPE] = {
     type: EVENT_PROPERTY_TYPE,
     name: () => "Calendar event",
     icon: "calendar-days",
     validate: (value) => value === null || value === undefined || typeof value === "object",
-    render: (el, value, context) => renderWidget(plugin, el, value, context),
+    render: (el, value, context) => renderWidget(plugin, el, value, context, drawn),
   };
   plugin.register(() => {
     delete registry[EVENT_PROPERTY_TYPE];
@@ -73,9 +90,22 @@ function renderWidget(
   el: HTMLElement,
   value: unknown,
   context: PropertyContext,
+  drawn: Set<Chips>,
 ): PropertyComponent {
   const list = el.createDiv({ cls: "custom-calendars-chips" });
-  renderChips(plugin, list, rawEvents(value), context);
+  let events = rawEvents(value);
+  const draw = (): void => {
+    list.empty();
+    renderChips(plugin, list, events, context, save);
+  };
+  // Obsidian redraws a property after a write only sometimes (not when the cursor is in it), so the labels are redrawn right here.
+  const save = (changed: unknown[]): void => {
+    events = changed;
+    context.onChange(changed);
+    draw();
+  };
+  draw();
+  drawn.add({ list, refresh: draw });
   const focus = (): void => list.querySelector<HTMLElement>(".custom-calendars-chip-add")?.focus();
   return {
     type: EVENT_PROPERTY_TYPE,
@@ -83,21 +113,20 @@ function renderWidget(
     focus,
     onFocus: focus,
     setValue: (changed) => {
-      list.empty();
-      renderChips(plugin, list, rawEvents(changed), context);
+      events = rawEvents(changed);
+      draw();
     },
     finishPopoverEdit: () => undefined, // the form is a separate window, there is nothing to finish here
   };
 }
 
-function renderChips(plugin: CustomCalendarsPlugin, list: HTMLElement, events: unknown[], context: PropertyContext): void {
-  // Obsidian redraws a property after a write only sometimes (not when the cursor is in it), so the labels are refreshed right here.
-  const save = (changed: unknown[]): void => {
-    context.onChange(changed);
-    list.empty();
-    renderChips(plugin, list, changed, context);
-  };
-
+function renderChips(
+  plugin: CustomCalendarsPlugin,
+  list: HTMLElement,
+  events: unknown[],
+  context: PropertyContext,
+  save: (changed: unknown[]) => void,
+): void {
   events.forEach((raw, index) => {
     const { text, tooltip, color, invalid, warning } = describe(plugin, raw);
     const chip = list.createDiv({ cls: "custom-calendars-chip" });
