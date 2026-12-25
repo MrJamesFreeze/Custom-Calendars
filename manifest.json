@@ -1,7 +1,7 @@
 {
   "id": "custom-calendars",
   "name": "Custom Calendars",
-  "version": "0.9.4",
+  "version": "0.10.0",
   "minAppVersion": "1.14.0",
   "description": "Build fantasy or real-world calendars with your own months, eras, seasons and moons, and show events from your notes in Bases.",
   "author": "Jakub Frýz",
