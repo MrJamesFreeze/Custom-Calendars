@@ -351,6 +351,8 @@ describe("lists", () => {
       must(t.list(0, name).addItem).action(document.createElement("div"));
       expect(t.list(0, name).items).toHaveLength(count);
     }
+    const colors = t.cal(0).categories.map((c) => c.color);
+    expect(new Set(colors).size).toBe(colors.length);
     typeInto(t.row(0, "Moons", 2).field("Cycle"), "29.5");
     expect(t.cal(0).moons[2]?.cycle).toBe(29.5);
   });

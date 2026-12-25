@@ -1,5 +1,6 @@
 import type { App, Setting, SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { formatDate, isValidDate, monthName } from "../core/calendar";
+import { SEASON_COLORS, distinctColor } from "../core/colors";
 import {
   addMonth,
   addWeekday,
@@ -358,8 +359,8 @@ function nextEraStart(cal: CalendarDef): number {
 
 // ---------- Seasons ----------
 
-/** Colors for newly added seasons, so that they differ from one another right away. */
-const SEASON_COLORS = ["#4caf50", "#fbc02d", "#f57c00", "#29b6f6"];
+/** Newly added seasons take these colors in turn, so that they differ from one another right away. */
+const NEW_SEASON_COLORS = Object.values(SEASON_COLORS);
 
 function seasonsPage(editor: CalendarEditor): SettingDefinitionPage {
   const cal = editor.entry.calendar;
@@ -378,7 +379,7 @@ function seasonsPage(editor: CalendarEditor): SettingDefinitionPage {
         name: "Add season",
         action: () => {
           const count = cal.seasons.length;
-          const color = SEASON_COLORS[count % SEASON_COLORS.length] ?? "#4caf50";
+          const color = NEW_SEASON_COLORS[count % NEW_SEASON_COLORS.length] ?? SEASON_COLORS.spring;
           const season = { name: "", color, month: 1, day: 1 };
           editor.replace({ ...cal, seasons: [...cal.seasons, season] }, season);
         },
@@ -496,7 +497,7 @@ function categoriesPage(editor: CalendarEditor): SettingDefinitionPage {
       addItem: {
         name: "Add category",
         action: () => {
-          const category = { name: "", color: "#2196f3" };
+          const category = { name: "", color: distinctColor(cal.categories.map((c) => c.color)) };
           editor.replace({ ...cal, categories: [...cal.categories, category] }, category);
         },
       },

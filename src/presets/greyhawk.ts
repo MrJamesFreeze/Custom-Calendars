@@ -1,3 +1,4 @@
+import { SEASON_COLORS } from "../core/colors";
 import type { CalendarDef } from "../core/types";
 
 /**
@@ -41,11 +42,11 @@ export const greyhawk: CalendarDef = {
   eras: [{ name: "Common Year", format: "CY {{year}}" }],
   // Seasons always change on the 4th, just like the solstices and equinoxes in the middle of the festivals.
   seasons: [
-    { name: "Spring", color: "#72fb60", month: 3, day: 4 },
-    { name: "Low Summer", color: "#fb9d4b", month: 5, day: 4 },
-    { name: "High Summer", color: "#ff0000", month: 9, day: 4 },
-    { name: "Autumn", color: "#fba050", month: 13, day: 4 },
-    { name: "Winter", color: "#00f7ff", month: 16, day: 4 },
+    { name: "Spring", color: SEASON_COLORS.spring, month: 3, day: 4 },
+    { name: "Low Summer", color: SEASON_COLORS.earlySummer, month: 5, day: 4 },
+    { name: "High Summer", color: SEASON_COLORS.summer, month: 9, day: 4 },
+    { name: "Autumn", color: SEASON_COLORS.autumn, month: 13, day: 4 },
+    { name: "Winter", color: SEASON_COLORS.winter, month: 16, day: 4 },
   ],
   // Celene is full on the 4th day of every festival and new on the 11th of the middle month between festivals. That is not half
   // of the cycle, so it has its own phase days. Once a year, on Richfest 4, both moons are full.

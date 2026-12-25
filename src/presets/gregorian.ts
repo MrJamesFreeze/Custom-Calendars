@@ -1,5 +1,6 @@
 // The classic (proleptic) Gregorian calendar. A preset in the plugin settings and test data at the same time.
 // The core numbers years astronomically: 1 BC = year 0, 44 BC = year -43.
+import { SEASON_COLORS } from "../core/colors";
 import type { CalendarDef } from "../core/types";
 
 export const gregorian: CalendarDef = {
@@ -49,10 +50,10 @@ export const gregorian: CalendarDef = {
   ],
   // Astronomical seasons of the northern hemisphere (approximately).
   seasons: [
-    { name: "Spring", color: "#72fb60", month: 3, day: 20 },
-    { name: "Summer", color: "#fbd24b", month: 6, day: 21 },
-    { name: "Autumn", color: "#fba050", month: 9, day: 22 },
-    { name: "Winter", color: "#00f7ff", month: 12, day: 21 },
+    { name: "Spring", color: SEASON_COLORS.spring, month: 3, day: 20 },
+    { name: "Summer", color: SEASON_COLORS.earlySummer, month: 6, day: 21 },
+    { name: "Autumn", color: SEASON_COLORS.autumn, month: 9, day: 22 },
+    { name: "Winter", color: SEASON_COLORS.winter, month: 12, day: 21 },
   ],
   // The real Moon: the mean synodic month has 29.530589 days. The reference new moon was on January 6, 2000 at 18:14 UTC.
   // (The offset is reduced by whole cycles, so it is a small number with the same result.)

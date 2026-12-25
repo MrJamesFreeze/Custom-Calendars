@@ -96,6 +96,7 @@ src/core/                pure calendar logic, without Obsidian
   types.ts calendar.ts years.ts moons.ts phase-days.ts seasons.ts events.ts
   event-parsing.ts       converts the event property to events
   event-format.ts        the opposite: an event to YAML and to text
+  colors.ts              colors of seasons, a new color different from the ones in use
   month.ts               layout of a month into weeks and days
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
