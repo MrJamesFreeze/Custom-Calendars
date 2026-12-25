@@ -1,8 +1,7 @@
 import { type HoverParent, Keymap, Menu } from "obsidian";
-import { compareDates, fromOrdinal } from "../core/calendar";
+import { compareDates } from "../core/calendar";
 import { shortName } from "../core/editing";
-import { formatRange } from "../core/event-format";
-import { occurrenceOn } from "../core/events";
+import { dayOfEvent, occurrenceOn } from "../core/events";
 import type { DayCell } from "../core/month";
 import type { CalDate, Weekday } from "../core/types";
 import { type DayLines, layoutWeek, limitLines } from "../core/week-layout";
@@ -27,6 +26,9 @@ export interface DayActions {
  * and behave the same. It keeps nothing: a new one is created for every drawing.
  */
 export class CalendarGrid {
+  /** Everything drawn for one occurrence of an event: its bars in all weeks, or its days in a narrow week. */
+  private readonly parts = new Map<string, HTMLElement[]>();
+
   constructor(
     private readonly plugin: CustomCalendarsPlugin,
     private readonly hoverParent: HoverParent,
@@ -69,7 +71,7 @@ export class CalendarGrid {
     const row = grid.createDiv({ cls: "custom-calendars-week", attr: { role: "row" } });
     for (const cell of week) {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
-      else this.drawDay(row, cell, undefined);
+      else this.drawDay(row, cell, undefined).setAttrs(tooltip(cell));
     }
   }
 
@@ -82,11 +84,6 @@ export class CalendarGrid {
     el.toggleClass("has-events", cell.events.length > 0);
     el.setAttr("aria-selected", String(isSelected));
     if (cell.season !== undefined) el.setCssProps({ "--custom-calendars-season": cell.season.color });
-    if (cell.events.length > 0) {
-      // A tooltip with the names of events: in a narrow window they are not shown anywhere else.
-      const names = cell.events.map((e) => e.name).join("\n");
-      el.setAttr("aria-label", `${cell.label}\n${names}`);
-    }
 
     const number = el.createDiv({ cls: "custom-calendars-day-number" });
     // Visible only in a narrow week, which has its days below each other and no header.
@@ -109,18 +106,34 @@ export class CalendarGrid {
   private drawEvents(day: HTMLElement, cell: DayCell<CalendarEvent>, content: DayLines<CalendarEvent> | undefined): void {
     const { lines, hidden } = content ?? { lines: [], hidden: [] };
     const list = day.createDiv({ cls: "custom-calendars-day-events" });
+    // A narrow month does not show the names of events, a tooltip has to do. It is set on pointerover, because Obsidian
+    // already looks for it on mouseover, which comes right after.
+    day.addEventListener("pointerover", () => {
+      if (list.offsetParent === null) day.setAttrs(tooltip(cell));
+      else day.removeAttribute("aria-label");
+    });
     for (const slot of lines) {
       if (slot === null) {
         list.createDiv({ cls: "custom-calendars-event mod-gap", text: "\u00a0" });
         continue;
       }
-      const el = this.drawEvent(list, slot.event, cell.date);
+      const el = this.drawEvent(list, slot.event, cell.date, slot.span);
       el.toggleClass("mod-covered", slot.span === 0);
       el.toggleClass("mod-from-before", slot.fromBefore);
       el.toggleClass("mod-continues", slot.continues);
       if (slot.span > 1) el.setCssProps({ "--custom-calendars-span": String(slot.span) });
     }
     if (hidden.length > 0) this.drawMore(list, cell, hidden);
+  }
+
+  /** With the mouse over one part of an event, all its parts light up, even in other weeks. */
+  private hoverTogether(el: HTMLElement, occurrence: string): void {
+    const parts = this.parts.get(occurrence) ?? [];
+    parts.push(el);
+    this.parts.set(occurrence, parts);
+    const light = (on: boolean) => (): void => parts.forEach((part) => part.toggleClass("is-hovered", on));
+    el.addEventListener("mouseenter", light(true));
+    el.addEventListener("mouseleave", light(false));
   }
 
   /** The number of events that did not fit in the day. A click shows all of them in the day view. */
@@ -133,14 +146,20 @@ export class CalendarGrid {
     });
   }
 
-  private drawEvent(parent: HTMLElement, event: CalendarEvent, date: CalDate): HTMLElement {
-    const el = parent.createDiv({ cls: "custom-calendars-event", text: event.name });
+  private drawEvent(parent: HTMLElement, event: CalendarEvent, date: CalDate, span: number): HTMLElement {
     const { calendar } = this.entry;
-    const occurrence = event.entry.end === undefined ? undefined : occurrenceOn(calendar, event.entry, date);
-    if (occurrence !== undefined) {
-      const range = formatRange(calendar, fromOrdinal(calendar, occurrence.start), fromOrdinal(calendar, occurrence.end));
-      el.setAttr("aria-label", `${event.name}\n${range}`);
+    const el = parent.createDiv({ cls: "custom-calendars-event" });
+    el.createSpan({ cls: "custom-calendars-event-name", text: event.name });
+    const position = dayOfEvent(calendar, event.entry, date);
+    if (position !== undefined) {
+      // Only a week shows these: the first one where every day has its own line, the second one in a bar over several days.
+      const { day, days } = position;
+      const last = day + Math.max(span, 1) - 1;
+      el.createSpan({ cls: "custom-calendars-event-day", text: `Day ${day} of ${days}` });
+      const covered = last - day + 1 === days ? `${days} days` : day === last ? `Day ${day} of ${days}` : `Days ${day} – ${last} of ${days}`;
+      el.createSpan({ cls: "custom-calendars-event-days", text: covered });
     }
+    this.hoverTogether(el, `${event.file.path}/${event.index}/${occurrenceOn(calendar, event.entry, date)?.start ?? ""}`);
     if (event.color !== undefined) el.setCssProps({ "--custom-calendars-event": event.color });
     linkToNote(this.plugin.app, this.hoverParent, el, event.file);
     el.addEventListener("contextmenu", (evt) => {
@@ -190,6 +209,11 @@ export class CalendarGrid {
     }
     menu.showAtMouseEvent(evt);
   }
+}
+
+/** Obsidian shows the text of aria-label as a tooltip. */
+function tooltip(cell: DayCell<CalendarEvent>): Record<string, string> {
+  return cell.events.length === 0 ? {} : { "aria-label": [cell.label, ...cell.events.map((event) => event.name)].join("\n") };
 }
 
 /** The short name is optional, a missing one is derived from the name. */

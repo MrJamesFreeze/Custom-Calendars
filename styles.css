@@ -236,7 +236,7 @@
 }
 
 .custom-calendars-day:not(.mod-empty):hover {
-  background-color: var(--background-modifier-hover);
+  background-color: var(--custom-calendars-day-hover, var(--background-modifier-hover));
 }
 
 /* Seasons: a colored line at the top of every day */
@@ -277,18 +277,34 @@
 }
 
 .custom-calendars-event {
+  display: flex;
+  gap: var(--size-4-2);
   overflow: hidden;
   padding: 1px var(--size-2-2);
   border-inline-start: 3px solid var(--custom-calendars-event, var(--interactive-accent));
   border-radius: var(--radius-s);
   background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 25%, transparent);
   font-size: var(--font-ui-smaller);
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.custom-calendars-event:hover {
+.custom-calendars-event:hover,
+.custom-calendars-event.is-hovered {
   background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 45%, transparent);
+}
+
+.custom-calendars-event-name {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.custom-calendars-event-day,
+.custom-calendars-event-days {
+  display: none;
+  flex: none;
+  color: var(--text-muted);
 }
 
 .custom-calendars-more {
@@ -316,6 +332,11 @@
     display: inline;
   }
 
+  /* Events are half transparent, so a day under the mouse shines through them. It should be only a hint. */
+  .mod-names {
+    --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
+  }
+
   .mod-names .custom-calendars-day-number {
     text-align: start;
   }
@@ -326,15 +347,15 @@
   }
 
   .mod-names .custom-calendars-day.has-events:hover {
-    background-color: var(--background-modifier-hover);
+    background-color: var(--custom-calendars-day-hover);
   }
 
   .mod-names .custom-calendars-day-events {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--size-2-2);
     /* As tall as the given number of events: a line of text, its padding and the gap between events. */
-    min-height: calc(var(--custom-calendars-lines, 1) * (1lh + 4px) - 2px);
+    min-height: calc(var(--custom-calendars-lines, 1) * (1lh + 2px + var(--size-2-2)) - var(--size-2-2));
     margin-top: 2px;
     font-size: var(--font-ui-smaller);
   }
@@ -375,6 +396,10 @@
 
 /* Week: in a narrow window, days are below each other, so that names of events fit in */
 @container custom-calendars (max-width: 599.98px) {
+  .mod-week {
+    --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
+  }
+
   .mod-week .custom-calendars-week {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -404,7 +429,7 @@
   }
 
   .mod-week .custom-calendars-day.has-events:hover {
-    background-color: var(--background-modifier-hover);
+    background-color: var(--custom-calendars-day-hover);
   }
 
   .mod-week .custom-calendars-day-number {
@@ -424,14 +449,22 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--size-2-2);
     min-width: 0;
+  }
+
+  .mod-week .custom-calendars-event-day {
+    display: inline;
   }
 }
 
 @container custom-calendars (min-width: 600px) {
   .mod-week .custom-calendars-day {
     min-height: 14em;
+  }
+
+  .mod-week .custom-calendars-event-days {
+    display: inline;
   }
 }
 
@@ -644,7 +677,7 @@ button.custom-calendars-event-open {
   display: flex;
 }
 
-.custom-calendars-event-category {
+.custom-calendars-event-details {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
 }

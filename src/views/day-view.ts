@@ -1,6 +1,6 @@
 import { Component, type HoverParent, type HoverPopover, ItemView, Menu, type WorkspaceLeaf, setIcon } from "obsidian";
 import { addDays, compareDates, dayOfYear, monthName, weekdayIndex } from "../core/calendar";
-import { eventsByDay } from "../core/events";
+import { dayOfEvent, eventsByDay } from "../core/events";
 import { moonPhases } from "../core/moons";
 import { seasonAt } from "../core/seasons";
 import type { CalDate } from "../core/types";
@@ -155,7 +155,7 @@ export class DayView extends ItemView implements HoverParent {
   private renderEvents(entry: CalendarEntry, date: CalDate): void {
     const list = this.contentEl.createDiv({ cls: "custom-calendars-day-list" });
     const events = eventsByDay(entry.calendar, this.plugin.eventIndex.get(entry), date.year, date.month)[date.day - 1] ?? [];
-    for (const event of events) this.renderEvent(list, entry, event);
+    for (const event of events) this.renderEvent(list, entry, event, date);
     if (events.length === 0) list.createDiv({ cls: "custom-calendars-empty", text: "No events on this day" });
     const add = list.createEl("button", { cls: "custom-calendars-add clickable-icon" });
     setIcon(add.createSpan(), "plus");
@@ -163,15 +163,15 @@ export class DayView extends ItemView implements HoverParent {
     add.addEventListener("click", () => openAddEvent(this.plugin, { calendar: entry, date }));
   }
 
-  private renderEvent(parent: HTMLElement, calendar: CalendarEntry, event: CalendarEvent): void {
+  private renderEvent(parent: HTMLElement, calendar: CalendarEntry, event: CalendarEvent, date: CalDate): void {
     const el = parent.createDiv({ cls: "custom-calendars-event" });
     if (event.color !== undefined) el.setCssProps({ "--custom-calendars-event": event.color });
 
     const open = el.createEl("button", { cls: "custom-calendars-event-open" });
     open.createDiv({ text: event.name });
-    if (event.entry.category !== undefined) {
-      open.createDiv({ cls: "custom-calendars-event-category", text: event.entry.category });
-    }
+    const position = dayOfEvent(calendar.calendar, event.entry, date);
+    const details = [position && `Day ${position.day} of ${position.days}`, event.entry.category].filter((text) => text !== undefined);
+    if (details.length > 0) open.createDiv({ cls: "custom-calendars-event-details", text: details.join(" · ") });
     linkToNote(this.app, this, open, event.file);
 
     const edit = el.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Edit event" } });
