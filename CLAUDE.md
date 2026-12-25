@@ -1,6 +1,6 @@
 # Pokyny pro Claude v tomto projektu
 
-- **Autor je jen James Freeze.** Jméno modelu do `manifest.json` nepatří.
+- **Autor je jen Jakub Frýz.** Jméno modelu do `manifest.json` nepatří.
 - **Použití AI se přiznává v README.** V části Usage of AI je tabulka, od které verze pluginu pracoval který model. Když na pluginu něco změní model, který tam ještě není, přidá řádek s verzí, od které pracuje, a předchozí řádek ukončí poslední verzí předchozího modelu. Když si model svou verzí není jistý, zeptá se; nic se neodhaduje.
 - **Zastaralé funkce nepoužívat.** `npm run lint` musí projít bez chyb i varování.
 - **Kód má být čitelný pro někoho, kdo zná C# a Python, ne JavaScript.** Malé soubory, komentáře česky a jen tam, kde vysvětlují proč. Texty v aplikaci anglicky podle pravidel Obsidianu.

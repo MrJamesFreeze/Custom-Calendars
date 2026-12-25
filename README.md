@@ -81,7 +81,7 @@ The labels in the `event` property rely on a part of Obsidian that has no public
 
 ## Usage of AI
 
-This plugin was made with an AI tool, Claude by Anthropic. James Freeze decides what the plugin does and how it should behave. Claude wrote the code, the tests, the texts and this documentation, and tried the plugin out in Obsidian.
+This plugin was made with an AI tool, Claude by Anthropic. Jakub Frýz decides what the plugin does and how it should behave. Claude wrote the code, the tests, the texts and this documentation, and tried the plugin out in Obsidian.
 
 | Plugin version | AI model |
 | --- | --- |
@@ -92,7 +92,7 @@ The plugin itself does not use AI and does not send your notes anywhere.
 
 ## Credits
 
-Made by [James Freeze](https://github.com/MrJamesFreeze).
+Made by [Jakub Frýz](https://github.com/MrJamesFreeze).
 
 Inspired by [Calendarium](https://github.com/javalent/calendarium) and by the property labels of [Leaflet bases](https://github.com/requiae/obsidian-leaflet-bases-plugin). No code was taken from either.
 
