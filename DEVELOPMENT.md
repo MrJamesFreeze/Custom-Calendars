@@ -52,11 +52,20 @@ npm test          # tests of the logic and the settings (on a mock of Obsidian)
 npm run typecheck # type check
 npm run lint      # Obsidian rules for plugins, also reports deprecated functions
 npm run build     # type check and a minified plugin for release, in the build folder
+npm run perf      # speed of the built plugin in a real Obsidian, see below
 ```
 
 After building, turn the plugin off and on in Obsidian to load the new version.
 
 `npm install` prints several `ERESOLVE overriding peer dependency` warnings. Some of the packages with Obsidian rules do not declare support for ESLint 10 yet, although they work with it. The warnings can be ignored.
+
+## Performance
+
+`npm run perf` starts a separate Obsidian with a temporary vault of 1500 notes and 800 events and measures how long the views take to draw, whether writing in a note freezes anything, and what stays in the memory. It takes about a minute, needs a fresh `npm run build`, and does not touch your vaults. When something is over its limit, it ends with an error; the limits are at the top of `scripts/perf.mjs`.
+
+Run it before every version, and after changes of drawing or of reading events. A limit should be raised only on purpose, with a reason in the commit.
+
+Views redraw only when something they show has changed. Obsidian announces every change of every note, so `event-index.ts` and `bases-view.ts` first compare the events with the last ones.
 
 ## Branches and versions
 
@@ -65,7 +74,7 @@ After building, turn the plugin off and on in Obsidian to load the new version.
 
 To finish a version:
 
-1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests and build.
+1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests, build and the performance check (`npm run perf`).
 2. Merge `dev` into `main` right away. `main` has no commits of its own, so the merge only moves it forward (`git merge --ff-only dev`).
 3. Tag that commit with exactly the number of the version (`0.10.0`, without `v`) and push `dev`, `main` and the tag together.
 
@@ -116,6 +125,7 @@ src/core/                pure calendar logic, without Obsidian
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
 src/fixtures/greyhawk.ts test data: the Greyhawk preset in a running campaign
+scripts/perf.mjs         performance check in a real Obsidian
 test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian
 ```
 

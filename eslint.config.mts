@@ -7,6 +7,7 @@ export default defineConfig(
     'node_modules',
     'dist',
     'test',
+    'scripts',
     'eslint.config.mts',
     'esbuild.config.mjs',
     'vitest.config.ts',
