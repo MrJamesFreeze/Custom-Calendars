@@ -1,11 +1,11 @@
 import type { CalendarDef } from "./types";
 
-// Úpravy kalendáře, které mění pořadí nebo počet položek. Odkazují na ně jiné části kalendáře
-// (ročnímu období patří číslo měsíce, "dnešní" datum má číslo měsíce, první den týdne je číslo dne),
-// takže po přesunu nebo smazání je potřeba tyto odkazy přepsat. Všechny funkce vracejí nový kalendář
-// a původní nechávají beze změny.
+// Calendar edits that change the order or the number of items. Other parts of the calendar refer to those items
+// (a season has a month number, the current date has a month number, the first weekday is a day number),
+// so these references have to be rewritten after a move or a removal. All functions return a new calendar
+// and leave the original unchanged.
 
-/** Kam se dostane položka s indexem `index`, když se prvek z pozice `from` přesune na pozici `to`. */
+/** Where the item at `index` ends up when the element at position `from` moves to position `to`. */
 export function indexAfterMove(index: number, from: number, to: number): number {
   if (index === from) return to;
   if (from < to && index > from && index <= to) return index - 1;
@@ -25,13 +25,13 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
   return copy;
 }
 
-// Nové položky mají prázdný název: v políčku je místo něj nápověda a kurzor.
+// New items have an empty name: the field shows a placeholder and gets the cursor instead.
 
 export function addWeekday(cal: CalendarDef): CalendarDef {
   return { ...cal, weekdays: [...cal.weekdays, { name: "", abbr: "" }] };
 }
 
-/** Zkratka dne, který žádnou vlastní nemá: první tři písmena, u číslovaných názvů písmeno a číslo ("Starday" -> "Sta", "Day 12" -> "D12"). */
+/** Short name for a day that has none of its own: the first three letters, or a letter and a number for numbered names ("Starday" -> "Sta", "Day 12" -> "D12"). */
 export function shortName(name: string): string {
   const letters = Array.from(name.trim());
   const number = /\d+$/.exec(name.trim())?.[0];
@@ -48,7 +48,7 @@ export function moveWeekday(cal: CalendarDef, from: number, to: number): Calenda
   };
 }
 
-/** Poslední den týdne se smazat nedá. */
+/** The last weekday cannot be removed. */
 export function removeWeekday(cal: CalendarDef, index: number): CalendarDef {
   if (cal.weekdays.length <= 1 || !inRange(cal.weekdays.length, index)) return cal;
   const weekdays = cal.weekdays.filter((_, i) => i !== index);
@@ -64,7 +64,7 @@ export function addMonth(cal: CalendarDef): CalendarDef {
 
 export function moveMonth(cal: CalendarDef, from: number, to: number): CalendarDef {
   if (!inRange(cal.months.length, from, to)) return cal;
-  // Měsíce v odkazech se číslují od 1, indexy v poli od 0.
+  // References number months from 1, array indexes start at 0.
   const remap = (month: number): number => indexAfterMove(month - 1, from, to) + 1;
   return {
     ...cal,
@@ -75,8 +75,8 @@ export function moveMonth(cal: CalendarDef, from: number, to: number): CalendarD
 }
 
 /**
- * Smaže měsíc. Poslední měsíc se smazat nedá. Roční období a "dnešní" datum, která v měsíci začínala,
- * se přesunou na měsíc, který na jeho místo nastoupil (nebo na poslední), aby nezmizela.
+ * Removes a month. The last month cannot be removed. Seasons and the current date that pointed to the month
+ * move to the month that took its place (or to the last one), so that they do not disappear.
  */
 export function removeMonth(cal: CalendarDef, index: number): CalendarDef {
   if (cal.months.length <= 1 || !inRange(cal.months.length, index)) return cal;

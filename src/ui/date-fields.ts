@@ -5,9 +5,9 @@ import { displayYear, eraIndexAt, yearFromDisplay } from "../core/years";
 import { numberField, selectField } from "./fields";
 
 /**
- * Políčka pro datum v daném kalendáři: den, měsíc, rok a případně éra.
- * Rok se zadává tak, jak se píše ("44" a "Before Christ"), ne jak ho interně drží jádro (-43).
- * `apply` dostane pokaždé celé nové datum. Neexistující den (30. února) se tu nehlídá, to je na volajícím.
+ * Fields for a date in the given calendar: day, month, year and, if needed, era.
+ * The year is entered the way people write it ("44" and "Before Christ"), not the way the core keeps it (-43).
+ * `apply` receives the whole new date every time. A day that does not exist (February 30) is not checked here, that is up to the caller.
  */
 export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, apply: (date: CalDate) => void): void {
 	const date = { ...value };
@@ -25,7 +25,7 @@ export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, a
 
 	const applyYear = (): boolean => {
 		const year = yearFromDisplay(cal, era, yearNumber);
-		if (year === undefined) return false; // například rok 0 AD
+		if (year === undefined) return false; // for example year 0 AD
 		date.year = year;
 		apply({ ...date });
 		return true;

@@ -1,6 +1,6 @@
-// Minimální náhrada modulu "obsidian" pro testy v jsdom. Neumí nic navíc: jen to, co záložka nastavení potřebuje,
-// a zaznamenává vytvořené řádky a ovládací prvky, aby je test mohl najít a "kliknout" na ně.
-// Je to jen kouzlo pro rychlou kontrolu, že se záložka vykreslí a že úpravy mění data. Skutečné vzhled a chování ověří až Obsidian.
+// A minimal replacement of the "obsidian" module for tests in jsdom. It does nothing extra: only what the settings tab needs,
+// and it records the rows and controls that were created, so that a test can find them and "click" them.
+// It is only a quick check that the tab is drawn and that edits change the data. The real look and behavior can only be verified in Obsidian.
 
 type ElOptions = { text?: string; cls?: string; value?: string };
 
@@ -32,7 +32,7 @@ function installDomHelpers(): void {
   proto.toggleClass = function (this: HTMLElement, cls: string, on: boolean) {
     this.classList.toggle(cls, on);
   };
-  proto.scrollIntoView = () => {}; // jsdom ho nemá
+  proto.scrollIntoView = () => {}; // jsdom does not have it
   proto.setAttr = function (this: HTMLElement, name: string, value: string) {
     this.setAttribute(name, String(value));
   };
@@ -170,7 +170,7 @@ export class ColorComponent {
   }
 }
 
-/** Všechny řádky nastavení, které kdy vznikly (test si z nich vybere ty, které jsou právě na obrazovce). */
+/** All settings rows ever created (a test picks the ones that are currently on the screen). */
 export const created: Setting[] = [];
 
 type Callback<T> = (component: T) => unknown;
@@ -229,7 +229,7 @@ export class Setting {
   }
 }
 
-/** Popis nastavení, jak ho vrací getSettingDefinitions (jen to, co testy používají). */
+/** Description of the settings as returned by getSettingDefinitions (only what the tests use). */
 export interface Definition {
   type?: string;
   name?: string;
@@ -247,7 +247,7 @@ export interface Definition {
   status?: () => string | null;
 }
 
-/** Skutečný Obsidian záložku vykresluje sám. Tady update() jen znovu načte popis, řádky si vykreslí až test. */
+/** The real Obsidian draws the tab itself. Here update() only reads the description again, the test draws the rows. */
 export abstract class PluginSettingTab {
   app: App;
   settingItems: Definition[] = [];

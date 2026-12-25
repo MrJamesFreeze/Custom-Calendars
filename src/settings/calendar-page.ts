@@ -26,28 +26,28 @@ import {
 import { LeapModal } from "./leap-modal";
 import { PhasesModal } from "./phases-modal";
 
-// Stránka jednoho kalendáře v nastavení a její podstránky (dny týdne, měsíce, éry...).
+// The settings page of one calendar and its subpages (weekdays, months, eras...).
 //
-// Nic se tu nevykresluje přímo. Funkce jen vracejí popis ("stránka s tímto seznamem, seznam má tyto řádky")
-// a okno podle něj sestaví Obsidian. Díky tomu funguje i vyhledávání v nastavení, přetahování řádků a mazání.
+// Nothing is drawn here directly. The functions only return a description ("a page with this list, the list has these rows")
+// and Obsidian builds the window from it. This is what makes search in the settings, dragging of rows and deleting work.
 
-/** Co stránka potřebuje od záložky nastavení. */
+/** What the page needs from the settings tab. */
 export interface CalendarEditor {
 	app: App;
 	entry: CalendarEntry;
-	/** Seznam problémů kalendáře (prázdný = v pořádku). */
+	/** List of problems of the calendar (empty = all good). */
 	problems(): string[];
-	/** Změnila se hodnota: uložit a zkontrolovat. Okno se nepřekresluje. */
+	/** A value changed: save and check. The window is not redrawn. */
 	changed(): void;
-	/** Změnil se počet nebo pořadí řádků: uložit a sestavit okno znovu. `focus` je nová položka, na kterou má skočit kurzor. */
+	/** The number or the order of rows changed: save and rebuild the window. `focus` is a new item that should get the cursor. */
 	replace(calendar: CalendarDef, focus?: object): void;
-	/** Když je `item` právě přidaná položka, přesune kurzor do jejího políčka. */
+	/** When `item` is the item that was just added, moves the cursor to its field. */
 	focusIfNew(item: object, input: HTMLInputElement): void;
-	/** Zaregistruje funkci, která se zavolá po každé změně (pro texty, které se mění podle dat). Vrací odhlášení. */
+	/** Registers a function that is called after every change (for texts that depend on the data). Returns a function that unregisters it. */
 	onChanged(callback: () => void): () => void;
 }
 
-/** Klíče hodnot, které Obsidian čte a zapisuje sám přes getControlValue a setControlValue v záložce. */
+/** Keys of the values that Obsidian reads and writes itself through getControlValue and setControlValue in the tab. */
 export type CalendarField = "name" | "weekRestartsEachMonth";
 export function controlKey(entry: CalendarEntry, field: CalendarField): string {
 	return `${entry.id}/${field}`;
@@ -60,7 +60,7 @@ export function calendarPage(editor: CalendarEditor, validateName: (name: string
 		type: "page",
 		id: entry.id,
 		name: displayName(cal.name),
-		// Getter, aby se datum zjistilo až při vykreslení řádku. Po návratu ze stránky kalendáře už může být jiné.
+		// A getter, so that the date is read only when the row is drawn. It may have changed by the time the user returns from the calendar page.
 		get desc() {
 			return isValidDate(cal, cal.current) ? formatDate(cal, cal.current) : "";
 		},
@@ -83,9 +83,9 @@ export function calendarPage(editor: CalendarEditor, validateName: (name: string
 	};
 }
 
-// ---------- Společné části ----------
+// ---------- Shared parts ----------
 
-/** Řádek s výpisem problémů. Je na začátku každé stránky a ukáže se, jen když je co ukázat. */
+/** A row with a list of problems. It is at the top of every page and shows only when there is something to show. */
 function problemsRow(editor: CalendarEditor): SettingDefinition {
 	return {
 		name: "This calendar needs attention",
@@ -114,10 +114,10 @@ function subpage(
 	return { type: "page", name, desc, displayValue: () => String(count()), items: [problemsRow(editor), ...items] };
 }
 
-/** Třída pro seznamy s více sloupci. Záhlaví sloupců ukazuje podle ní styles.css. */
+/** Class for lists with several columns. styles.css uses it to show the column headers. */
 const TABLE = "custom-calendars-table";
 
-/** Řádek seznamu s vlastními políčky. */
+/** A row of a list with its own fields. */
 function row(name: string, build: (setting: Setting) => void | (() => void)): SettingDefinition {
 	return {
 		name,
@@ -129,7 +129,7 @@ function row(name: string, build: (setting: Setting) => void | (() => void)): Se
 	};
 }
 
-// ---------- Aktuální datum ----------
+// ---------- Current date ----------
 
 function currentDateRow(editor: CalendarEditor): SettingDefinition {
 	const cal = editor.entry.calendar;
@@ -155,7 +155,7 @@ function monthNames(cal: CalendarDef): string[] {
 	return cal.months.map((_, i) => monthName(cal, i + 1));
 }
 
-// ---------- Dny týdne ----------
+// ---------- Weekdays ----------
 
 function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
 	const { entry } = editor;
@@ -178,7 +178,7 @@ function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
 				},
 			},
 			onReorder: (from, to) => editor.replace(moveWeekday(cal, from, to)),
-			// Poslední položku smazat nejde, tak se u ní koš ani neukáže.
+			// The last item cannot be deleted, so it does not even show the delete button.
 			onDelete: cal.weekdays.length > 1 ? (index) => editor.replace(removeWeekday(cal, index)) : undefined,
 			items: cal.weekdays.map((day, i) =>
 				row(`Weekday ${i + 1}`, (setting) => {
@@ -188,7 +188,7 @@ function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
 						editor.changed();
 					});
 					editor.focusIfNew(day, name);
-					// V prázdném políčku je vidět zkratka, která se místo ní použije.
+					// The empty field shows the short name that will be used instead.
 					const shortHint = (): string => shortName(day.name) || "Short";
 					const short = textField(setting, { label: "Short name", placeholder: shortHint() }, day.abbr, (value) => {
 						day.abbr = value;
@@ -206,7 +206,7 @@ function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
 					name: "First weekday",
 					desc: "The weekday on which year 1 begins. All other dates are counted from it.",
 					render: (setting) => {
-						// Možnosti se plní znovu po každé změně, aby seznam ukazoval právě přepsané názvy.
+						// The options are filled in again after every change, so that the list shows the names as they were just edited.
 						const fill = (): void => {
 							setting.controlEl.empty();
 							selectField(setting, { label: "First weekday" }, cal.weekdays.map((d) => d.name), cal.firstWeekday, (i) => {
@@ -228,7 +228,7 @@ function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
 	]);
 }
 
-// ---------- Měsíce ----------
+// ---------- Months ----------
 
 function monthsPage(editor: CalendarEditor): SettingDefinitionPage {
 	const cal = editor.entry.calendar;
@@ -287,7 +287,7 @@ function monthRow(editor: CalendarEditor, setting: Setting, month: MonthDef): vo
 	});
 }
 
-// ---------- Éry ----------
+// ---------- Eras ----------
 
 function erasPage(editor: CalendarEditor): SettingDefinitionPage {
 	const cal = editor.entry.calendar;
@@ -345,20 +345,20 @@ function erasPage(editor: CalendarEditor): SettingDefinitionPage {
 				},
 			],
 		),
-		// U ér je užitečnější vidět jejich názvy než počet.
+		// For eras, their names are more useful than their number.
 		displayValue: () => cal.eras.map((era) => displayName(era.name)).join(", "),
 	};
 }
 
-/** Nová éra začíná až po poslední existující, aby kalendář nebyl hned po přidání neplatný. */
+/** A new era starts after the last existing one, so that the calendar does not become invalid right after adding it. */
 function nextEraStart(cal: CalendarDef): number {
 	const last = cal.eras.at(-1)?.startYear;
 	return Math.max(cal.current.year, last === undefined ? 1 : last + 1);
 }
 
-// ---------- Roční období ----------
+// ---------- Seasons ----------
 
-/** Barvy pro nově přidaná období, aby se od sebe hned lišila. */
+/** Colors for newly added seasons, so that they differ from one another right away. */
 const SEASON_COLORS = ["#4caf50", "#fbc02d", "#f57c00", "#29b6f6"];
 
 function seasonsPage(editor: CalendarEditor): SettingDefinitionPage {
@@ -409,7 +409,7 @@ function seasonsPage(editor: CalendarEditor): SettingDefinitionPage {
 	]);
 }
 
-// ---------- Měsíce na obloze ----------
+// ---------- Moons ----------
 
 function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
 	const cal = editor.entry.calendar;
@@ -483,7 +483,7 @@ function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
 	]);
 }
 
-// ---------- Kategorie událostí ----------
+// ---------- Event categories ----------
 
 function categoriesPage(editor: CalendarEditor): SettingDefinitionPage {
 	const cal = editor.entry.calendar;

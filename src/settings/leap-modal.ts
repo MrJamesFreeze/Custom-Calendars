@@ -3,14 +3,14 @@ import type { LeapRule, MonthDef } from "../core/types";
 import { displayName, numberField, prepareRow, selectField, unit } from "../ui/fields";
 
 /**
- * Přestupné dny jednoho měsíce. Otevírá se ikonou v řádku měsíce.
- * Stejně jako zbytek nastavení ukládá každou změnu hned, takže tu není co potvrzovat ani rušit; křížek jen zavře okno.
+ * Leap days of one month. Opened with the icon in the row of the month.
+ * Like the rest of the settings, it saves every change immediately, so there is nothing to confirm or cancel; the cross just closes the window.
  */
 export class LeapModal extends Modal {
 	constructor(
 		app: App,
 		private readonly month: MonthDef,
-		/** Zavolá se po každé změně. */
+		/** Called after every change. */
 		private readonly onChange: () => void,
 	) {
 		super(app);
@@ -25,7 +25,7 @@ export class LeapModal extends Modal {
 		this.contentEl.empty();
 	}
 
-	/** Překreslí okno. Volá se jen při přidání nebo odebrání řádku, ne při psaní. */
+	/** Redraws the window. Called only when a row is added or removed, not while typing. */
 	private render(): void {
 		const { contentEl, month } = this;
 		contentEl.empty();
@@ -95,7 +95,7 @@ export class LeapModal extends Modal {
 					this.onChange();
 				},
 			);
-			// Bez podmínky by pravidlo nedávalo smysl, poslední proto smazat nejde. Přestupné dny se vypínají přepínačem nahoře.
+			// The rule would make no sense without a condition, so the last one cannot be deleted. Leap days are turned off with the toggle at the top.
 			if (leap.conditions.length > 1) {
 				row.addExtraButton((button) =>
 					button

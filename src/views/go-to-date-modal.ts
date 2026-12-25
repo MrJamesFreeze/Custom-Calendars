@@ -3,7 +3,7 @@ import { isValidDate } from "../core/calendar";
 import type { CalDate, CalendarDef } from "../core/types";
 import { dateFields } from "../ui/date-fields";
 
-/** Okno pro skok na datum. Hodí se hlavně pro vzdálené roky, kam by se šipkami klikalo dlouho. */
+/** A window for jumping to a date. Useful mainly for distant years, which would take long to reach with the arrows. */
 export class GoToDateModal extends Modal {
 	constructor(
 		app: App,

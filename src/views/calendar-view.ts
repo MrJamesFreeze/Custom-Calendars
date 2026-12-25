@@ -26,16 +26,16 @@ import { GoToDateModal } from "./go-to-date-modal";
 import { isUsable, linkToNote, renderMessage } from "./shared";
 import { STALE_CLASS } from "./stale-views";
 
-// Pohled "Calendar" v Bases: měsíční mřížka s událostmi z poznámek, které base vybrala.
+// The "Calendar" view in Bases: a month grid with events from the notes that the base selected.
 //
-// Vybraný den si pohled nedrží sám, je ve společném stavu pluginu (src/state.ts).
-// Tady je jen to, co patří tomuto oknu: který měsíc je právě vidět.
+// The view does not keep the selected day itself, it is in the shared state of the plugin (src/state.ts).
+// Only what belongs to this window is here: which month is currently visible.
 
 export const CALENDAR_VIEW_TYPE = "custom-calendars";
 
 const DEFAULT_CALENDAR = "default";
 
-/** Nastavení pohledu v nabídce Bases. Ukládá ho sám Obsidian do souboru base. */
+/** Options of the view in the Bases menu. Obsidian saves them to the base file itself. */
 export function calendarViewOptions(plugin: CustomCalendarsPlugin): BasesAllOptions[] {
 	const calendars = plugin.settings.calendars.map((c) => [c.id, displayName(c.calendar.name)] as const);
 	return [
@@ -55,14 +55,14 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 	readonly type = CALENDAR_VIEW_TYPE;
 	hoverPopover: HoverPopover | null = null;
 
-	/** Plugin, ke kterému pohled patří, už neběží (viz stale-views.ts). */
+	/** The plugin that the view belongs to is no longer running (see stale-views.ts). */
 	private isStale = false;
 
 	private readonly rootEl: HTMLElement;
-	/** Měsíc, který je vidět. Dokud uživatel nelistuje, je to měsíc vybraného dne. */
+	/** The visible month. Until the user changes months, it is the month of the selected day. */
 	private shown: { year: number; month: number } | undefined;
 	private shownCalendarId: string | undefined;
-	/** Životnost jednoho vykreslení: co se na něj zaregistruje, uklidí se při dalším překreslení. */
+	/** Lifetime of one drawing: whatever is registered on it is cleaned up at the next redraw. */
 	private rendered = new Component();
 
 	constructor(
@@ -78,7 +78,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		this.registerEvent(
 			this.plugin.state.onSelect((id) => {
 				if (id !== this.calendar()?.id) return;
-				this.shown = undefined; // přeskočí na měsíc vybraného dne
+				this.shown = undefined; // jumps to the month of the selected day
 				this.render();
 			}),
 		);
@@ -92,19 +92,19 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		);
 	}
 
-	/** Bases volají po změně poznámek, filtru nebo nastavení pohledu. */
+	/** Called by Bases after a change of notes, of the filter or of the view options. */
 	override onDataUpdated(): void {
 		this.render();
 	}
 
-	/** Kalendář zvolený v nastavení pohledu; když už neexistuje, použije se výchozí. */
+	/** The calendar chosen in the view options; when it no longer exists, the default one is used. */
 	private calendar(): CalendarEntry | undefined {
 		const { settings } = this.plugin;
 		const id = this.config.get("calendar");
 		return (typeof id === "string" ? findEntry(settings, id) : undefined) ?? findEntry(settings, settings.defaultCalendarId);
 	}
 
-	// ---------- Vykreslení ----------
+	// ---------- Drawing ----------
 
 	private render(): void {
 		const hadFocus = this.rootEl.contains(this.rootEl.ownerDocument.activeElement);
@@ -163,7 +163,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		button("plus", "Add event", () => this.addEvent(entry, this.plugin.state.getSelected(entry)));
 	}
 
-	/** Novou poznámku založí Bases, takže splní filtr base (třeba složku) a událost se v kalendáři hned ukáže. */
+	/** Bases create the new note, so it passes the filter of the base (a folder, for example) and the event shows up in the calendar right away. */
 	private addEvent(calendar: CalendarEntry, date: CalDate): void {
 		openAddEvent(this.plugin, {
 			calendar,
@@ -199,7 +199,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		const head = grid.createDiv({ cls: "custom-calendars-week mod-head", attr: { role: "row" } });
 		for (const weekday of cal.weekdays) {
 			const el = head.createDiv({ cls: "custom-calendars-weekday", attr: { role: "columnheader" } });
-			// Zkratka, nebo celý název: podle šířky okna vybírá styles.css. Zkratka není povinná, chybějící se odvodí.
+			// Short or full name: styles.css chooses by the width of the window. The short name is optional, a missing one is derived.
 			el.createSpan({ cls: "mod-short", text: weekday.abbr.trim() || shortName(weekday.name) });
 			el.createSpan({ cls: "mod-long", text: weekday.name });
 		}
@@ -222,7 +222,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		el.setAttr("aria-selected", String(isSelected));
 		if (cell.season !== undefined) el.setCssProps({ "--custom-calendars-season": cell.season.color });
 		if (cell.events.length > 0) {
-			// Tooltip s názvy událostí: v úzkém okně se jinak nikde neukážou.
+			// A tooltip with the names of events: in a narrow window they are not shown anywhere else.
 			const names = cell.events.map((e) => e.name).join("\n");
 			el.setAttr("aria-label", `${cell.label}\n${names}`);
 		}
@@ -233,7 +233,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 
 		el.addEventListener("click", (evt) => {
 			this.plugin.state.select(entry, cell.date);
-			// Po prvním kliku se mřížka překreslí, takže událost dblclick by nepřišla. Počet kliků ale prohlížeč ví.
+			// The grid is redrawn after the first click, so a dblclick event would never arrive. The browser does know the number of clicks, though.
 			if (evt.detail === 2) void openDayView(this.app);
 		});
 		el.addEventListener("contextmenu", (evt) => this.openDayMenu(evt, entry, cell));
@@ -245,7 +245,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		linkToNote(this.app, this, el, event.file);
 		el.addEventListener("contextmenu", (evt) => {
 			evt.preventDefault();
-			evt.stopPropagation(); // jinak by se otevřela i nabídka dne
+			evt.stopPropagation(); // otherwise the menu of the day would open as well
 			const menu = new Menu();
 			addEventMenuItems(menu, this.plugin, calendar, event);
 			menu.showAtMouseEvent(evt);
@@ -292,7 +292,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		menu.showAtMouseEvent(evt);
 	}
 
-	/** Seznam poznámek, jejichž události nejdou zobrazit. Bez něj by událost s překlepem prostě tiše chyběla. */
+	/** List of notes whose events cannot be displayed. Without it, an event with a typo would just silently be missing. */
 	private renderIssues(issues: EventIssue[]): void {
 		const el = this.rootEl.createEl("details", { cls: "custom-calendars-issues" });
 		const count = issues.length === 1 ? "1 event cannot be shown" : `${issues.length} events cannot be shown`;
@@ -305,9 +305,9 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 		}
 	}
 
-	// ---------- Klávesnice ----------
+	// ---------- Keyboard ----------
 
-	/** Šipky posouvají vybraný den, PageUp a PageDown listují měsíci. */
+	/** Arrow keys move the selected day, Page Up and Page Down change months. */
 	private onKeyDown(event: KeyboardEvent, entry: CalendarEntry): void {
 		const cal = entry.calendar;
 		const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cal.weekdays.length, ArrowDown: cal.weekdays.length }[event.key];

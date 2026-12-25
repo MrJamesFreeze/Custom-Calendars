@@ -41,12 +41,12 @@ describe("yearly events (Winter Solstice, Needfest 4)", () => {
     expect(on(everyThird, 10, 3, 11)).toBe(true);
     expect(on(everyThird, 13, 3, 11)).toBe(true);
     expect(on(everyThird, 12, 3, 11)).toBe(false);
-    expect(on(everyThird, 7, 3, 11)).toBe(false); // před začátkem
+    expect(on(everyThird, 7, 3, 11)).toBe(false); // before the start
   });
 });
 
 describe("weekly events (The Mass of Knowledge)", () => {
-  // Jeden záznam místo čtyř: každých 7 dní od Needfest 4, 996, do konce roku.
+  // One entry instead of four: every 7 days from Needfest 4, 996, until the end of the year.
   const mass: EventEntry = {
     date: { year: 996, month: 1, day: 4 },
     repeat: { every: 1, unit: "week", until: { year: 996, month: 16, day: 28 } },
@@ -56,7 +56,7 @@ describe("weekly events (The Mass of Knowledge)", () => {
     for (const month of [2, 3, 6, 16]) {
       for (const day of [4, 11, 18, 25]) expect(on(mass, 996, month, day)).toBe(true);
     }
-    expect(on(mass, 996, 1, 4)).toBe(true); // i v sedmidenním Needfest padne čtvrtý den
+    expect(on(mass, 996, 1, 4)).toBe(true); // the fourth day exists even in the seven-day Needfest
     expect(on(mass, 996, 5, 4)).toBe(true); // Growfest
   });
 
@@ -75,7 +75,7 @@ describe("weekly events (The Mass of Knowledge)", () => {
 });
 
 describe("repeat units", () => {
-  const cal = makeCalendar(); // 5denní týden, měsíce 31/28/31
+  const cal = makeCalendar(); // 5-day week, months of 31/28/31 days
 
   it("uses the calendar's week length for weeks", () => {
     const entry: EventEntry = { date: { year: 1, month: 1, day: 1 }, repeat: { every: 1, unit: "week" } };
@@ -87,16 +87,16 @@ describe("repeat units", () => {
   it("repeats every N days across months", () => {
     const entry: EventEntry = { date: { year: 1, month: 1, day: 1 }, repeat: { every: 10, unit: "day" } };
     expect(on(entry, 1, 1, 11, cal)).toBe(true);
-    expect(on(entry, 1, 2, 10, cal)).toBe(true); // 10. den měsíce B je 40. den od začátku (pořadí 40 je násobek deseti)
+    expect(on(entry, 1, 2, 10, cal)).toBe(true); // day 10 of month B is day 40 from the start (40 is a multiple of ten)
     expect(on(entry, 1, 2, 9, cal)).toBe(false);
   });
 
   it("shortens a monthly day that does not exist to the last day of the month", () => {
     const entry: EventEntry = { date: { year: 1, month: 1, day: 31 }, repeat: { every: 1, unit: "month" } };
-    expect(on(entry, 1, 2, 28, cal)).toBe(true); // B má jen 28 dní
+    expect(on(entry, 1, 2, 28, cal)).toBe(true); // B has only 28 days
     expect(on(entry, 1, 2, 27, cal)).toBe(false);
     expect(on(entry, 1, 3, 31, cal)).toBe(true);
-    expect(on(entry, 2, 1, 31, cal)).toBe(true); // navazuje do dalšího roku
+    expect(on(entry, 2, 1, 31, cal)).toBe(true); // continues into the next year
   });
 
   it("repeats every other month", () => {
@@ -104,7 +104,7 @@ describe("repeat units", () => {
     expect(on(entry, 1, 1, 5, cal)).toBe(true);
     expect(on(entry, 1, 2, 5, cal)).toBe(false);
     expect(on(entry, 1, 3, 5, cal)).toBe(true);
-    expect(on(entry, 2, 2, 5, cal)).toBe(true); // rok 2, měsíc 2 je přesně 4 měsíce po začátku, tedy dva intervaly
+    expect(on(entry, 2, 2, 5, cal)).toBe(true); // year 2, month 2 is exactly 4 months after the start, that is two intervals
   });
 
   it("covers a multi-day span on each repetition", () => {

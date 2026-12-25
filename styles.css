@@ -1,6 +1,6 @@
-/* Řádky s více políčky v nastavení pluginu (dny týdne, měsíce, éry...) */
+/* Rows with several fields in the plugin settings (weekdays, months, eras...) */
 
-/* Políčka zaberou celý řádek, levý sloupec s názvem řádku ("Month 3") není potřeba vidět. */
+/* The fields take the whole row, the left column with the name of the row ("Month 3") does not need to be visible. */
 .custom-calendars-row .setting-item-info {
 	display: none;
 }
@@ -30,7 +30,7 @@
 	width: 100%;
 }
 
-/* Popisek políčka není vidět, ale čtečka obrazovky ho přečte. */
+/* The label of a field is not visible, but screen readers read it. */
 .custom-calendars-caption {
 	position: absolute;
 	overflow: hidden;
@@ -40,8 +40,8 @@
 	white-space: nowrap;
 }
 
-/* Tabulky v nastavení. Záhlaví sloupců jsou popisky prvního řádku, takže sedí nad sloupci samy a neopakují se.
-   V úzkém okně (telefon) se políčka zalomí pod sebe, tam má popisky každý řádek. */
+/* Tables in the settings. The labels of the first row serve as column headers, so they line up with the columns on their own and do not repeat.
+   In a narrow window (phone) the fields wrap below each other, and every row has its labels. */
 .custom-calendars-table {
 	container: custom-calendars-table / inline-size;
 }
@@ -55,7 +55,7 @@
 	font-size: var(--font-ui-smaller);
 }
 
-/* Políčka stojí na spodní hraně řádku a všechno v něm je stejně vysoké jako ona, takže je to v jedné linii i s popisky. */
+/* The fields sit on the bottom edge of the row and everything else in it is as tall as they are, so it all lines up even with labels. */
 .custom-calendars-table .custom-calendars-row .setting-item-control {
 	flex-wrap: nowrap;
 	align-items: flex-end;
@@ -73,7 +73,7 @@
 	margin-block: calc((var(--input-height) - var(--swatch-height)) / 2);
 }
 
-/* Pevná šířka sloupců, aby seděly pod sebou i v řádcích, kde popisek není vidět. */
+/* Fixed column widths, so that columns line up even in rows where the label is not visible. */
 .custom-calendars-table .custom-calendars-field:has(> input[type="color"]) {
 	flex: none;
 	width: 3em;
@@ -110,7 +110,7 @@
 	}
 }
 
-/* Seznam kalendářů: tlačítka místo šipky */
+/* List of calendars: buttons instead of the arrow */
 .custom-calendars-list .setting-item-chevron,
 .custom-calendars-list .custom-calendars-hidden {
 	display: none;
@@ -128,7 +128,7 @@
 	font-size: var(--font-ui-small);
 }
 
-/* Stejná šířka u všech měsíců, ať přestupné dny mají, nebo ne. */
+/* The same width for all months, whether they have leap days or not. */
 .custom-calendars-extra-days {
 	justify-content: flex-end;
 	width: 2em;
@@ -156,7 +156,7 @@
 	font-size: var(--font-ui-small);
 }
 
-/* Text, který se do šířky vejde zmenšením písma (viz src/ui/fit-text.ts) */
+/* Text that fits the width by making its font smaller (see src/ui/fit-text.ts) */
 
 .custom-calendars-fit {
 	display: block;
@@ -166,7 +166,7 @@
 	font-size: calc(1em * var(--custom-calendars-fit, 1));
 }
 
-/* Měsíční mřížka v Bases */
+/* Month grid in Bases */
 
 .custom-calendars-view {
 	container: custom-calendars / inline-size;
@@ -238,7 +238,7 @@
 	background-color: var(--background-modifier-hover);
 }
 
-/* Roční období: barevný proužek nahoře v každém dni */
+/* Seasons: a colored line at the top of every day */
 .custom-calendars-grid.mod-seasons .custom-calendars-day:not(.mod-empty)::before {
 	content: "";
 	display: block;
@@ -289,7 +289,7 @@
 	background-color: color-mix(in srgb, var(--custom-calendars-event, var(--interactive-accent)) 45%, transparent);
 }
 
-/* Dost místa: celé názvy dnů a názvy událostí přímo v mřížce */
+/* Enough space: full names of weekdays and names of events right in the grid */
 @container custom-calendars (min-width: 600px) {
 	.custom-calendars-weekday .mod-short {
 		display: none;
@@ -307,7 +307,7 @@
 		text-align: start;
 	}
 
-	/* Názvy jsou vidět, podbarvení dne by se s nimi jen tlouklo. */
+	/* The names are visible, a background color of the day would only clash with them. */
 	.mod-names .custom-calendars-day.has-events:not(:hover) {
 		background-color: transparent;
 	}
@@ -342,7 +342,7 @@
 	font-size: var(--font-ui-small);
 }
 
-/* Denní pohled */
+/* Day view */
 
 .custom-calendars-day-view:focus {
 	outline: none;
@@ -480,7 +480,7 @@ button.custom-calendars-event-open {
 	font-size: var(--font-ui-small);
 }
 
-/* Formulář události */
+/* Event form */
 
 .custom-calendars-event-modal .setting-item-control > .custom-calendars-field > input[type="text"] {
 	width: 16em;
@@ -500,7 +500,7 @@ button.custom-calendars-event-open {
 	font-size: var(--font-ui-smaller);
 }
 
-/* Property event v poznámce: štítky */
+/* The event property in a note: labels */
 
 .custom-calendars-chips {
 	display: flex;
@@ -568,7 +568,7 @@ button.custom-calendars-chip-remove:hover {
 	height: var(--icon-xs);
 }
 
-/* V tabulce Bases mají řádky pevnou výšku, štítky proto zůstanou vedle sebe. */
+/* Rows in a Bases table have a fixed height, so the labels stay next to each other. */
 .bases-metadata-value .custom-calendars-chips {
 	flex-wrap: nowrap;
 	padding: 0;

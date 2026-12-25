@@ -1,11 +1,11 @@
 import type { CalendarDef } from "../core/types";
 
 /**
- * Kalendář světa Greyhawk (Common Year). Rok má 364 dní: 12 měsíců po 28 dnech a mezi nimi čtyři týdenní svátky,
- * které jsou tu jako krátké měsíce. Každý měsíc i svátek začíná ve Starday.
+ * Calendar of the world of Greyhawk (Common Year). A year has 364 days: 12 months of 28 days with four week-long festivals
+ * between them, which are short months here. Every month and festival starts on Starday.
  *
- * Existuje i starší verze se šestidenními svátky a rokem o 360 dnech. Ta tu schválně není: 364 dní je přesně 13 cyklů
- * Luny a 4 cykly Celene, takže fáze vycházejí každý rok na stejné datum. S 360 dny by se rok od roku posouvaly.
+ * There is also an older version with six-day festivals and a 360-day year. It is left out on purpose: 364 days are exactly
+ * 13 cycles of Luna and 4 cycles of Celene, so the phases fall on the same dates every year. With 360 days they would shift each year.
  */
 export const greyhawk: CalendarDef = {
   name: "Greyhawk",
@@ -39,7 +39,7 @@ export const greyhawk: CalendarDef = {
     { name: "Sunsebb", length: 28 },
   ],
   eras: [{ name: "Common Year", format: "CY {{year}}" }],
-  // Sezóny se střídají vždy 4. den, stejně jako slunovraty a rovnodennosti uprostřed svátků.
+  // Seasons always change on the 4th, just like the solstices and equinoxes in the middle of the festivals.
   seasons: [
     { name: "Spring", color: "#72fb60", month: 3, day: 4 },
     { name: "Low Summer", color: "#fb9d4b", month: 5, day: 4 },
@@ -47,8 +47,8 @@ export const greyhawk: CalendarDef = {
     { name: "Autumn", color: "#fba050", month: 13, day: 4 },
     { name: "Winter", color: "#00f7ff", month: 16, day: 4 },
   ],
-  // Celene je v úplňku 4. den každého svátku a v novu 11. den prostředního měsíce mezi svátky. To není polovina cyklu,
-  // proto má vlastní dny fází. Jednou za rok, 4. Richfestu, jsou v úplňku obě luny.
+  // Celene is full on the 4th day of every festival and new on the 11th of the middle month between festivals. That is not half
+  // of the cycle, so it has its own phase days. Once a year, on Richfest 4, both moons are full.
   moons: [
     { name: "Luna", cycle: 28, offset: 3, faceColor: "#ffffff", shadowColor: "#000000" },
     {
@@ -61,6 +61,6 @@ export const greyhawk: CalendarDef = {
     },
   ],
   categories: [],
-  // Rok, do kterého byl svět zasazený, když poprvé vyšel.
+  // The year in which the world was set when it was first published.
   current: { year: 576, month: 1, day: 1 },
 };

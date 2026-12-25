@@ -4,26 +4,26 @@ import { eventProblems } from "../core/events";
 import type { EventEntry } from "../core/types";
 import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent, sameName } from "../settings/data";
 
-/** Událost připravená k zobrazení. */
+/** An event ready to be displayed. */
 export interface CalendarEvent {
 	entry: EventEntry;
 	name: string;
-	/** Barva kategorie, pokud událost nějakou má. */
+	/** Color of the category, if the event has one. */
 	color: string | undefined;
 	file: TFile;
-	/** Kolikátý je záznam v poznámce (od 0). */
+	/** Position of the entry in the note (from 0). */
 	index: number;
 }
 
-/** Poznámka, jejíž událost nejde zobrazit, a proč. */
+/** A note whose event cannot be displayed, and why. */
 export interface EventIssue {
 	file: TFile;
 	problem: string;
 }
 
 /**
- * Posbírá z poznámek události patřící do daného kalendáře.
- * Čte přímo frontmatter poznámky, protože Bases složené hodnoty (objekt v seznamu) nepředávají v použitelné podobě.
+ * Collects the events of the given calendar from the notes.
+ * Reads the frontmatter directly, because Bases do not pass on nested values (an object in a list) in a usable form.
  */
 export function collectEvents(
 	app: App,
@@ -46,7 +46,7 @@ export function collectEvents(
 				issues.push({ file, problem: `There is no calendar named "${entry.calendar ?? ""}".` });
 				continue;
 			}
-			if (owner.id !== calendar.id) continue; // patří do jiného kalendáře, to není chyba
+			if (owner.id !== calendar.id) continue; // belongs to another calendar, which is not an error
 
 			const invalid = eventProblems(calendar.calendar, entry);
 			if (invalid.length > 0) {

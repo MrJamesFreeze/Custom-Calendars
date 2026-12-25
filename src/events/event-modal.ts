@@ -8,31 +8,31 @@ import { numberField, selectField, textField } from "../ui/fields";
 import { NoteSuggest } from "../ui/note-suggest";
 import { noteNameProblem } from "./note-events";
 
-/** Kam se nová událost zapíše: do vybrané poznámky, nebo do nové s daným názvem. */
+/** Where a new event is written: to the selected note, or to a new one with the given name. */
 export type EventTarget = { file: TFile } | { newNote: string };
 
 export interface EventFormOptions {
 	settings: CustomCalendarsSettings;
 	calendar: CalendarEntry;
-	/** Datum, které je ve formuláři předvyplněné. */
+	/** The date that the form starts with. */
 	date: CalDate;
-	/** Upravovaná událost. Když chybí, zakládá se nová. */
+	/** The event being edited. When missing, a new one is created. */
 	entry?: EventEntry;
-	/** Když je poznámka daná předem, formulář se na ni neptá. */
+	/** When the note is given in advance, the form does not ask for it. */
 	noteName?: string;
-	/** Vybraný den v jiném kalendáři, pro případ, že ho uživatel ve formuláři přepne. */
+	/** The selected day in another calendar, in case the user switches to it in the form. */
 	dateIn: (calendar: CalendarEntry) => CalDate;
-	/** Uloží událost. Chybu, kterou vyhodí, formulář ukáže a zůstane otevřený. */
+	/** Saves the event. If it throws an error, the form shows it and stays open. */
 	onSubmit: (entry: EventEntry, target: EventTarget | undefined) => Promise<void> | void;
 }
 
 const UNITS: readonly RepeatUnit[] = ["day", "week", "month", "year"];
 
 /**
- * Formulář události. Stejný pro všechny cesty: nová událost z kalendáře, úprava, i property v poznámce.
+ * The event form. The same for all paths: a new event from the calendar, editing, and the property in a note.
  *
- * Na rozdíl od nastavení se tu nic neukládá průběžně. Poznámka se změní až tlačítkem dole,
- * zavření křížkem nebo klávesou Esc nechá všechno, jak bylo.
+ * Unlike in the settings, nothing is saved along the way. The note changes only after the button at the bottom is used,
+ * closing the form with the cross or Esc leaves everything as it was.
  */
 export class EventModal extends Modal {
 	private calendar: CalendarEntry;
@@ -69,7 +69,7 @@ export class EventModal extends Modal {
 		this.setTitle(this.options.entry === undefined ? "Add event" : "Edit event");
 		this.modalEl.addClass("custom-calendars-event-modal");
 		this.scope.register([], "Enter", (event) => {
-			// V políčku Enter uloží, na tlačítku nebo výběru dělá to, co obvykle.
+			// Enter saves when pressed in a text field; on a button or a dropdown it does what it usually does.
 			if ((event.target as HTMLElement).tagName !== "INPUT") return;
 			event.preventDefault();
 			void this.submit();
@@ -97,7 +97,7 @@ export class EventModal extends Modal {
 			},
 		);
 
-		// Kalendáře s chybou v definici se nenabízejí, nešlo by v nich zadat datum.
+		// Calendars with an error in their definition are not offered, a date could not be entered in them.
 		const calendars = options.settings.calendars.filter(
 			(c) => c === this.calendar || calendarProblems(options.settings, c).length === 0,
 		);
@@ -129,7 +129,7 @@ export class EventModal extends Modal {
 		);
 
 		if (cal.categories.length > 0) {
-			// Na kategorii bez názvu by se událost neměla jak odkázat.
+			// An event would have no way to refer to a category without a name.
 			const names = cal.categories.map((c) => c.name).filter((name) => name.trim() !== "");
 			const current = names.findIndex((n) => sameName(n, this.category ?? ""));
 			selectField(new Setting(contentEl).setName("Category"), { label: "Category" }, ["None", ...names], current + 1, (index) => {
@@ -152,7 +152,7 @@ export class EventModal extends Modal {
 
 	private changeCalendar(calendar: CalendarEntry): void {
 		this.calendar = calendar;
-		// Datum z jednoho kalendáře v druhém nedává smysl, začíná se od vybraného dne v novém.
+		// A date from one calendar makes no sense in another, so start from the selected day of the new one.
 		this.date = this.options.dateIn(calendar);
 		this.end = undefined;
 		this.until = undefined;
@@ -172,7 +172,7 @@ export class EventModal extends Modal {
 		describe();
 		const input = textField(setting, { label: "Note" }, this.noteName, (value) => {
 			this.noteName = value;
-			this.noteFile = undefined; // po přepsání už to není vybraná poznámka
+			this.noteFile = undefined; // once the text is changed, this is no longer the selected note
 			this.clearError();
 			describe();
 		});
@@ -183,7 +183,7 @@ export class EventModal extends Modal {
 		});
 	}
 
-	/** Přepínač a pod ním datum, které je vidět, jen když je zapnutý. */
+	/** A toggle and a date below it, which is visible only when the toggle is on. */
 	private renderOptionalDate(
 		toggleName: string,
 		dateName: string,
@@ -216,7 +216,7 @@ export class EventModal extends Modal {
 
 	private renderRepeat(): void {
 		const setting = new Setting(this.contentEl).setName("Repeats");
-		// Řádky, které mají smysl jen u opakované události.
+		// Rows that make sense only for a repeating event.
 		const details = this.contentEl.createDiv();
 		selectField(
 			setting,
@@ -256,7 +256,7 @@ export class EventModal extends Modal {
 		renderDetails();
 	}
 
-	// ---------- Uložení ----------
+	// ---------- Saving ----------
 
 	private showError(message: string): void {
 		this.errorEl.setText(message);
@@ -289,14 +289,14 @@ export class EventModal extends Modal {
 			if (this.noteFile !== undefined) {
 				target = { file: this.noteFile };
 			} else {
-				// Bez názvu poznámky stačí název události.
+				// Without a name for the note, the name of the event is enough.
 				const name = this.noteName.trim() === "" ? this.name : this.noteName;
 				const problem = noteNameProblem(name);
 				if (problem !== undefined) problems.unshift(problem);
 				target = { newNote: name.trim() };
 			}
 		}
-		// Políčko s nesmyslem (rok 0 AD, písmena v čísle) drží poslední platnou hodnotu, ale uložit ji by mátlo.
+		// A field with nonsense in it (year 0 AD, letters in a number) keeps its last valid value, but saving that would be confusing.
 		if (this.contentEl.querySelector(".custom-calendars-invalid") !== null) problems.unshift("Fix the highlighted field.");
 		if (problems.length > 0) {
 			this.showError(problems.join(" "));

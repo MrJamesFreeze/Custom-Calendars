@@ -99,7 +99,7 @@ describe("buildMonth", () => {
   });
 
   it("leaves gaps where the week does not start with the month", () => {
-    const weeks = buildMonth(gregorian, [], 2026, 12); // 1. 12. 2026 je úterý
+    const weeks = buildMonth(gregorian, [], 2026, 12); // December 1, 2026 is a Tuesday
     expect(weeks[0]?.slice(0, 3).map((c) => c?.date.day)).toEqual([undefined, undefined, 1]);
   });
 });

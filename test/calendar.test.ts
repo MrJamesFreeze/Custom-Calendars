@@ -120,7 +120,7 @@ describe("weekdays", () => {
   it("flow across months when the week does not restart", () => {
     const cal = makeCalendar({ weekRestartsEachMonth: false });
     expect(weekdayIndex(cal, { year: 1, month: 1, day: 1 })).toBe(0);
-    expect(weekdayIndex(cal, { year: 1, month: 2, day: 1 })).toBe(1); // 31 dní po začátku, 31 % 5 = 1
+    expect(weekdayIndex(cal, { year: 1, month: 2, day: 1 })).toBe(1); // 31 days after the start, 31 % 5 = 1
   });
 
   it("start on the configured first weekday", () => {

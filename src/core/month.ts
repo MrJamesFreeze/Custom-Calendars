@@ -3,17 +3,17 @@ import { eventsByDay } from "./events";
 import { seasonAt } from "./seasons";
 import type { CalDate, CalendarDef, EventEntry, SeasonDef } from "./types";
 
-/** Všechno, co je potřeba k vykreslení jednoho dne v měsíční mřížce. */
+/** Everything needed to draw one day in the month grid. */
 export interface DayCell<T> {
   date: CalDate;
-  /** Celé datum slovy, např. "Fireseek 19, CY 996". */
+  /** The whole date in words, e.g. "Fireseek 19, CY 996". */
   label: string;
   season: SeasonDef | undefined;
   isCurrent: boolean;
   events: T[];
 }
 
-/** Řádky = týdny, buňky = dny; null je prázdné políčko před začátkem nebo po konci měsíce. */
+/** Rows = weeks, cells = days; null is an empty cell before the start or after the end of the month. */
 export function buildMonth<T extends { entry: EventEntry }>(
   cal: CalendarDef,
   events: readonly T[],
@@ -36,7 +36,7 @@ export function buildMonth<T extends { entry: EventEntry }>(
   );
 }
 
-/** Měsíc vzdálený o `delta` měsíců, i přes hranice roku. */
+/** The month `delta` months away, across years too. */
 export function shiftMonth(cal: CalendarDef, year: number, month: number, delta: number): { year: number; month: number } {
   const perYear = cal.months.length;
   const index = year * perYear + (month - 1) + delta;

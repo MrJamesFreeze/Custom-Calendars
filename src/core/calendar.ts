@@ -2,15 +2,15 @@ import type { CalDate, CalendarDef, LeapRule, MonthDef } from "./types";
 import { phaseDaysFit } from "./phase-days";
 import { formatYear } from "./years";
 
-/** Matematické modulo, které je i pro záporná čísla v rozsahu 0..n-1. */
+/** Mathematical modulo that stays in the range 0..n-1 for negative numbers too. */
 export const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
 /*
- * Klíčový pojem: "pořadové číslo dne" (ordinal) = kolik dní uplynulo od 1. dne 1. měsíce roku 1.
- * Dny před tím mají číslo záporné (den před rokem 1 je -1).
- * Se dvěma čísly se počítá mnohem snáz než s datem: rozdíl dat je odčítání,
- * posun o N dní je sčítání a den v týdnu je zbytek po dělení.
- * Funkce toOrdinal a fromOrdinal převádějí mezi datem a tímto číslem.
+ * Key concept: the "ordinal" of a day = how many days have passed since day 1 of month 1 of year 1.
+ * Earlier days have a negative ordinal (the day before year 1 is -1).
+ * Two numbers are much easier to work with than two dates: the difference of dates is a subtraction,
+ * moving by N days is an addition and the day of the week is the remainder of a division.
+ * The functions toOrdinal and fromOrdinal convert between a date and this number.
  */
 
 function monthDef(cal: CalendarDef, month: number): MonthDef {
@@ -21,13 +21,13 @@ function monthDef(cal: CalendarDef, month: number): MonthDef {
   return def;
 }
 
-// ---------- Přestupné roky ----------
-// Podmínky přestupného roku se opakují s periodou = nejmenší společný násobek všech "every"
-// (gregoriánský kalendář má periodu 400 let). Pro každé pravidlo si jednou spočítáme tabulku
-// "kolik přestupných let je v prvních r letech periody" a pak umíme odpovědět na
-// "kolik přestupných let uplynulo do roku N" okamžitě, bez cyklu přes všechny roky.
+// ---------- Leap years ----------
+// Leap year conditions repeat with a period = the least common multiple of all "every" values
+// (the Gregorian calendar has a period of 400 years). For each rule we compute a table once,
+// "how many leap years are in the first r years of the period", and can then answer
+// "how many leap years have passed before year N" immediately, without looping over all the years.
 
-/** Nejdelší povolená perioda pravidla. Chrání před pravidly, jejichž tabulka by byla obrovská. */
+/** The longest period a rule may have. Protects against rules whose table would be huge. */
 export const MAX_LEAP_PERIOD = 100_000;
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -47,14 +47,14 @@ export function isLeapYear(rule: LeapRule, year: number): boolean {
 interface LeapTable {
   period: number;
   perPeriod: number;
-  /** prefix[r] = počet přestupných let mezi roky 1 a r (r = 0 až period - 1). */
+  /** prefix[r] = number of leap years between years 1 and r (r = 0 to period - 1). */
   prefix: number[];
 }
 
 const leapTables = new Map<string, LeapTable>();
 
 function leapTable(rule: LeapRule): LeapTable {
-  // Klíč je obsah pravidla, ne objekt, aby se tabulka obnovila, když nastavení pravidlo upraví.
+  // The key is the content of the rule, not the object, so that the table is rebuilt when the settings change the rule.
   const key = JSON.stringify(rule.conditions);
   const cached = leapTables.get(key);
   if (cached !== undefined) return cached;
@@ -74,8 +74,8 @@ function leapTable(rule: LeapRule): LeapTable {
 }
 
 /**
- * Počet přestupných let od roku 1 po rok n včetně. Pro n < 0 vychází záporné číslo
- * (mínus počet přestupných let mezi n+1 a 0), což přesně potřebujeme pro roky před rokem 1.
+ * Number of leap years from year 1 up to and including year n. For n < 0 the result is negative
+ * (minus the number of leap years between n+1 and 0), which is exactly what years before year 1 need.
  */
 function leapYearsUpTo(rule: LeapRule, n: number): number {
   const { period, perPeriod, prefix } = leapTable(rule);
@@ -94,7 +94,7 @@ export function yearLength(cal: CalendarDef, year: number): number {
   return total;
 }
 
-/** Průměrná délka roku (kvůli přestupným dnům není vždy celé číslo). Slouží jen k odhadu roku. */
+/** Average length of a year (not always a whole number because of leap days). Only used to estimate the year. */
 function averageYearLength(cal: CalendarDef): number {
   let total = 0;
   for (const def of cal.months) {
@@ -107,7 +107,7 @@ function averageYearLength(cal: CalendarDef): number {
   return total;
 }
 
-/** Ordinal prvního dne roku (pro roky před rokem 1 je záporný). */
+/** Ordinal of the first day of the year (negative for years before year 1). */
 function yearStartOrdinal(cal: CalendarDef, year: number): number {
   let total = 0;
   for (const def of cal.months) {
@@ -134,7 +134,7 @@ export function toOrdinal(cal: CalendarDef, d: CalDate): number {
 
 export function fromOrdinal(cal: CalendarDef, ordinal: number): CalDate {
   if (!Number.isInteger(ordinal)) throw new RangeError(`Ordinal must be an integer, got ${ordinal}`);
-  // Odhad roku podle průměrné délky, pak doladění o rok nahoru/dolů kvůli přestupným dnům.
+  // Estimate the year from the average length, then adjust it by a year up or down because of leap days.
   let year = Math.floor(ordinal / averageYearLength(cal)) + 1;
   while (yearStartOrdinal(cal, year) > ordinal) year--;
   while (yearStartOrdinal(cal, year + 1) <= ordinal) year++;
@@ -156,19 +156,19 @@ export function compareDates(a: CalDate, b: CalDate): number {
   return a.year - b.year || a.month - b.month || a.day - b.day;
 }
 
-/** Pořadí dne v roce od 1 (to je "Day 32" v denním pohledu). */
+/** Number of the day in the year, from 1 (the "Day 32" in the day view). */
 export function dayOfYear(cal: CalendarDef, d: CalDate): number {
   return toOrdinal(cal, d) - yearStartOrdinal(cal, d.year) + 1;
 }
 
-/** Index dne v týdnu (od 0) do `cal.weekdays`. */
+/** Index of the weekday (from 0) into `cal.weekdays`. */
 export function weekdayIndex(cal: CalendarDef, d: CalDate): number {
   const n = cal.weekdays.length;
   if (cal.weekRestartsEachMonth) return mod(d.day - 1 + cal.firstWeekday, n);
   return mod(toOrdinal(cal, d) + cal.firstWeekday, n);
 }
 
-/** Mřížka měsíce: řádky = týdny, buňky = číslo dne nebo null pro prázdné políčko. */
+/** Month grid: rows = weeks, cells = day number, or null for an empty cell. */
 export function monthGrid(cal: CalendarDef, year: number, month: number): (number | null)[][] {
   const n = cal.weekdays.length;
   const len = monthLength(cal, year, month);
@@ -184,7 +184,7 @@ export function monthGrid(cal: CalendarDef, year: number, month: number): (numbe
   return weeks;
 }
 
-/** Název měsíce. Dokud není vyplněný, ukazuje se jeho pořadí ("Month 5"). */
+/** Name of the month. Until it is filled in, its position is shown instead ("Month 5"). */
 export function monthName(cal: CalendarDef, month: number): string {
   const name = cal.months[month - 1]?.name ?? "";
   return name.trim() === "" ? `Month ${month}` : name;
@@ -195,13 +195,13 @@ export function formatDate(cal: CalendarDef, d: CalDate): string {
 }
 
 /**
- * Zkontroluje definici kalendáře a vrátí seznam problémů (prázdný = v pořádku).
- * Nastavení v Obsidianu to bude volat po každé změně a chyby ukáže u příslušného políčka.
+ * Checks the calendar definition and returns a list of problems (empty = all good).
+ * The settings call this after every change and show the problems to the user.
  */
 export function validateCalendar(cal: CalendarDef): string[] {
   const problems: string[] = [];
   const positiveInt = (v: number) => Number.isInteger(v) && v >= 1;
-  // Jak položku v textu označit: názvem, a dokud žádný nemá, tak pořadím.
+  // How to refer to an item in the text: by its name, or by its position while it has none.
   const label = (kind: string, name: string, index: number) => (name.trim() === "" ? `${kind} ${index + 1}` : `${kind} "${name}"`);
 
   if (cal.name.trim() === "") problems.push("The calendar needs a name.");
@@ -261,7 +261,7 @@ export function validateCalendar(cal: CalendarDef): string[] {
     }
   });
 
-  // Aktuální datum kontrolujeme až když je zbytek v pořádku, jinak by ověření padalo na dalších chybách.
+  // The current date is checked only when everything else is fine, otherwise the check would fail on the other errors.
   if (problems.length === 0 && !isValidDate(cal, cal.current)) {
     problems.push("The current date does not exist in this calendar.");
   }

@@ -1,35 +1,35 @@
 import { ColorComponent, DropdownComponent, type Setting, TextComponent } from "obsidian";
 
-// Políčka pro řádky, které mají víc hodnot najednou (měsíc = název + počet dní, období = barva + název + začátek...).
-// Obsidian umí sám vykreslit řádek s jednou hodnotou; pro víc hodnot si řádek skládáme tady.
+// Fields for rows that hold several values at once (month = name + number of days, season = color + name + start...).
+// Obsidian can draw a row with one value by itself; rows with more values are put together here.
 //
-// Každé políčko při změně zavolá `apply` s novou hodnotou. Nic se nepřekresluje, takže při psaní neutíká kurzor.
+// Every field calls `apply` with the new value when it changes. Nothing is redrawn, so the cursor stays in place while typing.
 
 export interface FieldOptions {
 	/**
-	 * Co políčko znamená. Popisek je vždycky součástí stránky, aby ho přečetla čtečka obrazovky, ale vidět je jen tam,
-	 * kde ho zapne CSS: v tabulkách nad prvním řádkem jako záhlaví sloupců a v úzkém okně u každého řádku.
-	 * Tooltip záměrně nemá. Obsidian ho dělá z atributu aria-label a ten patří jen tlačítkům s ikonou.
+	 * What the field means. The label is always part of the page so that screen readers can read it, but it is visible only
+	 * where CSS turns it on: above the first row of a table as a column header, and in every row in a narrow window.
+	 * It has no tooltip on purpose. Obsidian makes tooltips from the aria-label attribute, which belongs only to icon buttons.
 	 */
 	label: string;
-	/** Nápověda v prázdném políčku. */
+	/** Placeholder of the empty field. */
 	placeholder?: string;
-	/** Široké políčko si vezme volné místo v řádku (typicky název). */
+	/** A wide field takes the free space in the row (typically a name). */
 	wide?: boolean;
 }
 
 export interface NumberFieldOptions extends FieldOptions {
-	/** Výchozí je true: jen celá čísla. */
+	/** The default is true: whole numbers only. */
 	integer?: boolean;
 	min?: number;
 }
 
-/** Připraví řádek: skryje levý sloupec s názvem, aby políčka měla celou šířku. */
+/** Prepares the row: hides the left column with the name so that the fields get the full width. */
 export function prepareRow(setting: Setting): void {
 	setting.settingEl.addClass("custom-calendars-row");
 }
 
-/** Obal jednoho políčka. Je to <label>, takže kliknutí na popisek vybere políčko. */
+/** Wrapper of one field. It is a <label>, so clicking the label selects the field. */
 function createFieldEl(setting: Setting, options: FieldOptions): HTMLElement {
 	const el = setting.controlEl.createEl("label", { cls: "custom-calendars-field" });
 	if (options.wide === true) el.addClass("mod-wide");
@@ -48,7 +48,7 @@ export function textField(
 	return text.inputEl;
 }
 
-/** Číslo, které musí být vyplněné. Neplatný zápis se nepoužije a políčko zčervená. */
+/** A number that must be filled in. Invalid input is not used and the field turns red. */
 export function numberField(
 	setting: Setting,
 	options: NumberFieldOptions,
@@ -60,7 +60,7 @@ export function numberField(
 	});
 }
 
-/** Číslo, které může zůstat prázdné (undefined = "bez hodnoty"). */
+/** A number that may stay empty (undefined = "no value"). */
 export function optionalNumberField(
 	setting: Setting,
 	options: NumberFieldOptions,
@@ -85,11 +85,11 @@ function createNumberInput(
 	if (options.min !== undefined) input.min = String(options.min);
 	input.addClass("custom-calendars-number");
 	if (options.placeholder !== undefined) text.setPlaceholder(options.placeholder);
-	// Po skoku do políčka se vybere celé číslo, takže se rovnou přepíše a nepíše se za něj ("30" -> "3028").
+	// Moving to the field selects the whole number, so typing replaces it instead of adding to it ("30" -> "3028").
 	input.addEventListener("focus", () => input.select());
 
 	text.setValue(value === undefined ? "" : String(value)).onChange((raw) => {
-		// Když je v číselném políčku nesmysl (třeba "1e"), prohlížeč vrací prázdný text a nastaví badInput.
+		// When a number field contains nonsense (such as "1e"), the browser returns an empty text and sets badInput.
 		const empty = raw.trim() === "" && !input.validity.badInput;
 		const n = Number(raw);
 		const valid = empty
@@ -108,7 +108,7 @@ export function colorField(setting: Setting, options: FieldOptions, value: strin
 	new ColorComponent(createFieldEl(setting, options)).setValue(value).onChange(apply);
 }
 
-/** Výběr ze seznamu. Pracuje s pořadím položky od 0. */
+/** Selection from a list. Works with the position of the item, from 0. */
 export function selectField(
 	setting: Setting,
 	options: FieldOptions,
@@ -121,7 +121,7 @@ export function selectField(
 	dropdown.setValue(String(selected)).onChange((value) => apply(Number(value)));
 }
 
-/** Krátký text mezi políčky, například jednotka ("days"). */
+/** Short text between fields, for example a unit ("days"). */
 export function unit(setting: Setting, text: string): HTMLElement {
 	return setting.controlEl.createSpan({ cls: "custom-calendars-unit", text });
 }

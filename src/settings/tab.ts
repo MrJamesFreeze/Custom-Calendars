@@ -15,12 +15,12 @@ import { ConfirmModal } from "../ui/confirm-modal";
 import { type CalendarEntry, calendarProblems, isNameTaken, newCalendarId, uniqueCalendarName } from "./data";
 import { displayName } from "../ui/fields";
 
-// Záložka nastavení pluginu: seznam kalendářů. Obsah stránky jednoho kalendáře je v calendar-page.ts.
+// The settings tab of the plugin: the list of calendars. The page of a single calendar is in calendar-page.ts.
 //
-// Každá změna se ukládá hned, žádné "Uložit" ani "Zrušit" tu není.
-// Rozlišují se dva druhy změn:
-//  - změna hodnoty (přepsaný název, jiné číslo): jen se uloží a zkontroluje, okno se nepřekresluje,
-//  - změna struktury (přidání, smazání, přesun): navíc se zavolá update() a Obsidian okno sestaví znovu.
+// Every change is saved immediately, there is no "Save" or "Cancel".
+// There are two kinds of changes:
+//  - a change of a value (an edited name, another number): it is only saved and checked, the window is not redrawn,
+//  - a change of structure (add, delete, move): update() is called as well and Obsidian rebuilds the window.
 
 const DEFAULT_CALENDAR_KEY = "defaultCalendarId";
 const EVENT_PROPERTY_KEY = "eventProperty";
@@ -28,7 +28,7 @@ const EVENT_FOLDER_KEY = "eventFolder";
 
 export class CustomCalendarsSettingTab extends PluginSettingTab {
 	private readonly listeners = new Set<() => void>();
-	/** Právě přidaná položka, do které má po překreslení skočit kurzor. */
+	/** The item that was just added and should get the cursor after the window is redrawn. */
 	private newItem: object | undefined;
 
 	constructor(
@@ -38,7 +38,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 		super(app, customCalendars);
 	}
 
-	/** Popis celé záložky. Obsidian ho volá při registraci pluginu a po každém update(). */
+	/** Description of the whole tab. Obsidian calls it when the plugin registers and after every update(). */
 	override getSettingDefinitions(): SettingDefinitionItem[] {
 		const { calendars } = this.customCalendars.settings;
 		const options = Object.fromEntries(calendars.map((c) => [c.id, displayName(c.calendar.name)]));
@@ -91,7 +91,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 		this.customCalendars.settingsClosed();
 	}
 
-	// ---------- Hodnoty, které Obsidian čte a zapisuje sám ----------
+	// ---------- Values that Obsidian reads and writes itself ----------
 
 	override getControlValue(key: string): unknown {
 		const { settings } = this.customCalendars;
@@ -126,7 +126,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 			if (key === controlKey(entry, "name") && typeof value === "string") {
 				entry.calendar.name = value;
 				this.changed();
-				this.update(); // název je i v seznamu kalendářů a ve výběru výchozího
+				this.update(); // the name is also in the list of calendars and in the dropdown for the default one
 			} else if (key === controlKey(entry, "weekRestartsEachMonth") && typeof value === "boolean") {
 				entry.calendar.weekRestartsEachMonth = value;
 				this.changed();
@@ -134,19 +134,19 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 		}
 	}
 
-	/** Vrací text chyby; Obsidian ho ukáže pod políčkem a neplatný název neuloží. */
+	/** Returns the text of an error; Obsidian shows it below the field and does not save the invalid name. */
 	private validateName(entry: CalendarEntry, name: string): string | undefined {
 		if (name.trim() === "") return "A calendar needs a name.";
 		if (isNameTaken(this.customCalendars.settings, name, entry.id)) return "Another calendar already uses this name.";
 		return undefined;
 	}
 
-	// ---------- Propojení se stránkou kalendáře ----------
+	// ---------- Connection to the calendar page ----------
 
 	private changed(): void {
 		this.customCalendars.requestSave();
 		for (const listener of this.listeners) listener();
-		this.refreshDomState(); // ukáže nebo skryje řádek s problémy
+		this.refreshDomState(); // shows or hides the row with problems
 	}
 
 	private editorFor(entry: CalendarEntry): CalendarEditor {
@@ -164,7 +164,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 			focusIfNew: (item, input) => {
 				if (item !== this.newItem) return;
 				this.newItem = undefined;
-				// Řádek v tuhle chvíli ještě není v okně, kurzor do něj jde dát až po dokončení vykreslení.
+				// The row is not in the window yet at this point, it can get the cursor only after the drawing is finished.
 				window.setTimeout(() => {
 					input.focus();
 					input.select();
@@ -178,7 +178,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 		};
 	}
 
-	// ---------- Přidání, kopie a smazání kalendáře ----------
+	// ---------- Adding, copying and deleting a calendar ----------
 
 	private openPresetMenu(anchor: HTMLElement): void {
 		const menu = new Menu();
@@ -199,19 +199,19 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 	}
 
 	/**
-	 * Tlačítka upravit, kopírovat a smazat u každého kalendáře.
+	 * The edit, copy and delete buttons of every calendar.
 	 *
-	 * Řádek, který otevírá stránku, si vykresluje Obsidian sám a vlastní tlačítka do něj přidat neumí. Proto je na konci
-	 * seznamu ještě jeden, skrytý řádek, a ten je po vykreslení doplní řádkům nad sebou. Kdyby to v budoucí verzi
-	 * Obsidianu přestalo fungovat, zmizí jen tlačítka a kalendář se bude otevírat kliknutím na řádek.
+	 * A row that opens a page is drawn by Obsidian itself and cannot be given buttons of its own. That is why there is one more,
+	 * hidden row at the end of the list, which adds them to the rows above it once it is drawn. If this stopped working in a future
+	 * version of Obsidian, only the buttons would disappear and a calendar would open by clicking its row.
 	 */
 	private calendarButtons(): SettingDefinitionRender {
 		return {
 			name: "Calendar buttons",
 			searchable: false,
 			render: (setting, group) => {
-				setting.settingEl.addClass("custom-calendars-hidden"); // hide() by Obsidian po vykreslení zase zrušil
-				// Až bude seznam celý hotový: v tuhle chvíli v něm ještě můžou být řádky smazaných kalendářů.
+				setting.settingEl.addClass("custom-calendars-hidden"); // Obsidian would undo hide() after drawing
+				// Wait until the whole list is finished: at this point it may still contain rows of deleted calendars.
 				queueMicrotask(() => {
 					const rows = group.listEl.querySelectorAll<HTMLElement>(".mod-navigable > .setting-item-control");
 					this.customCalendars.settings.calendars.forEach((entry, i) => {
@@ -226,13 +226,13 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 	private addButtons(row: HTMLElement, entry: CalendarEntry): void {
 		row.querySelector(".custom-calendars-buttons")?.remove();
 		const el = row.createDiv({ cls: "custom-calendars-buttons" });
-		// Obsidian otevírá stránku kliknutím kamkoli do řádku. Tady to má dělat jen tužka.
+		// Obsidian opens the page after a click anywhere in the row. Here only the pencil should do it.
 		row.parentElement?.addEventListener("click", ignoreMouse, { capture: true });
 
 		new ExtraButtonComponent(el)
 			.setIcon("pencil")
 			.setTooltip("Edit")
-			.onClick(() => row.parentElement?.click()); // kliknutí z kódu ignoreMouse propustí
+			.onClick(() => row.parentElement?.click()); // ignoreMouse lets a click made by code through
 		new ExtraButtonComponent(el)
 			.setIcon("copy")
 			.setTooltip("Duplicate")
@@ -264,14 +264,14 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 }
 
 /**
- * Zruší kliknutí, které udělal člověk (`isTrusted`), a nechá projít to z kódu. Obsidian zrušené kliknutí na řádek ignoruje.
- * Je to pojmenovaná funkce schválně: stejnou funkci prohlížeč na jeden řádek nepřidá podruhé, ani když se řádek vykreslí znovu.
+ * Cancels a click made by a person (`isTrusted`) and lets one made by code through. Obsidian ignores a canceled click on a row.
+ * It is a named function on purpose: the browser does not add the same function to a row twice, even when the row is drawn again.
  */
 function ignoreMouse(event: MouseEvent): void {
 	if (event.isTrusted) event.preventDefault();
 }
 
-/** Otevře nabídku pod tlačítkem. Nastavení může být v samostatném okně, proto se předává i jeho dokument. */
+/** Opens a menu below the button. The settings may be in a separate window, so its document is passed along. */
 function showBelow(menu: Menu, anchor: HTMLElement): void {
 	const rect = anchor.getBoundingClientRect();
 	menu.showAtPosition({ x: rect.left, y: rect.bottom }, anchor.ownerDocument);

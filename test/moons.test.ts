@@ -7,9 +7,9 @@ import { greyhawk as preset } from "../src/presets/greyhawk";
 const luna = greyhawk.moons[0]!;
 const celene = greyhawk.moons[1]!;
 
-// Kotvy z obrazovek Calendaria (rok 996):
-//  - Fireseek 25: Luna nov
-//  - Readying 11: Luna úplněk, Celene nov (v popisu události Great Moons Glory)
+// Reference points from screenshots of Calendarium (year 996):
+//  - Fireseek 25: Luna new
+//  - Readying 11: Luna full, Celene new (in the description of the event Great Moons Glory)
 const fireseek25 = { year: 996, month: 2, day: 25 };
 const readying11 = { year: 996, month: 3, day: 11 };
 
@@ -78,20 +78,20 @@ describe("moon cycle", () => {
 });
 
 describe("moonLitPath", () => {
-  /** Plocha uvnitř cesty, spočítaná z bodů na obou obloucích. */
+  /** Area inside the path, computed from points on both arcs. */
   function area(path: string): { area: number; centerX: number } {
     const n = path.match(/-?\d+(\.\d+)?/g)!.map(Number);
     const [r, edgeSweep, rx, sweep] = [n[2]!, n[6]!, n[9]!, n[13]!];
     const points: [number, number][] = [];
-    // Obě poloviny vedou mezi horním a dolním bodem; sweep určuje, kterou stranou.
+    // Both halves run between the top and the bottom point; sweep determines on which side.
     const half = (radiusX: number, right: boolean, down: boolean): void => {
       for (let i = 0; i <= 200; i++) {
         const t = -Math.PI / 2 + (Math.PI * (down ? i : 200 - i)) / 200;
         points.push([(right ? 1 : -1) * radiusX * Math.cos(t), r * Math.sin(t)]);
       }
     };
-    half(r, edgeSweep === 1, true); // shora dolů: po směru hodin = vpravo
-    half(rx, sweep === 0, false); // zdola nahoru: proti směru hodin = vpravo
+    half(r, edgeSweep === 1, true); // top to bottom: clockwise = on the right
+    half(rx, sweep === 0, false); // bottom to top: counterclockwise = on the right
     let doubled = 0;
     let cx = 0;
     points.forEach(([x, y], i) => {
@@ -114,18 +114,18 @@ describe("moonLitPath", () => {
   });
 });
 
-// Tabulka fází, podle které se v Greyhawku hraje: měsíc, den, fáze.
+// The table of phases that the Greyhawk campaign uses: month, day, phase.
 describe("moons of the Greyhawk preset", () => {
   const phase = (moon: number, month: number, day: number) => moonPhase(preset, preset.moons[moon]!, { year: 576, month, day });
   const expectExactly = (moon: number, month: number, day: number, name: string): void => {
     const { fraction, name: actual } = phase(moon, month, day);
     expect(`${month}/${day} ${actual}`).toBe(`${month}/${day} ${name}`);
-    expect((fraction * 4) % 1).toBeCloseTo(0, 5); // přesně ten den, ne jen v toleranci
+    expect((fraction * 4) % 1).toBeCloseTo(0, 5); // exactly on that day, not just within the tolerance
   };
 
   it("match the table for Luna", () => {
     const order = ["new", "first quarter", "full", "last quarter"];
-    // Svátek má jen 4. den; každá řada měsíců mezi svátky začíná 4. dne jinou fází.
+    // A festival only has the 4th; every group of months between festivals starts with a different phase on the 4th.
     const festivals: [number, string][] = [[1, "new"], [5, "first quarter"], [9, "full"], [13, "last quarter"]];
     for (const [month, name] of festivals) expectExactly(0, month, 4, name);
     const blocks: [number[], string][] = [

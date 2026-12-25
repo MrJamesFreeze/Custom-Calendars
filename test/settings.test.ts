@@ -84,7 +84,7 @@ describe("loading settings", () => {
     const loaded = normalizeSettings(raw);
     expect(loaded.calendars.map((c) => c.calendar.name)).toEqual(["One", "Two", "Three"]);
     expect(new Set(loaded.calendars.map((c) => c.id)).size).toBe(3);
-    expect(loaded.defaultCalendarId).toBe("x"); // neexistující výchozí se nahradí prvním kalendářem
+    expect(loaded.defaultCalendarId).toBe("x"); // a default that does not exist is replaced by the first calendar
   });
 
   it("finds the default calendar", () => {
@@ -118,7 +118,7 @@ describe("calendar names and problems", () => {
     for (const preset of presets) expect(validateCalendar(preset.create())).toEqual([]);
     const blank = blankCalendar("Test");
     expect(validateCalendar(blank)).toEqual([]);
-    // Jen povinné věci, od každé jedna.
+    // Only the required things, one of each.
     expect([blank.weekdays, blank.months, blank.eras].map((items) => items.length)).toEqual([1, 1, 1]);
     expect([blank.seasons, blank.moons, blank.categories].flat()).toEqual([]);
     expect(formatDate(blank, blank.current)).toBe("Month 1, Year 1");

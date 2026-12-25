@@ -1,5 +1,5 @@
-// Klasický (prolepticky) gregoriánský kalendář. Předvolba v nastavení pluginu a zároveň testovací data.
-// Roky se v jádru číslují astronomicky: 1 př. n. l. = rok 0, 44 př. n. l. = rok -43.
+// The classic (proleptic) Gregorian calendar. A preset in the plugin settings and test data at the same time.
+// The core numbers years astronomically: 1 BC = year 0, 44 BC = year -43.
 import type { CalendarDef } from "../core/types";
 
 export const gregorian: CalendarDef = {
@@ -14,14 +14,14 @@ export const gregorian: CalendarDef = {
     { name: "Saturday", abbr: "Sat" },
   ],
   weekRestartsEachMonth: false,
-  // 1. 1. roku 1 je v prolepticky gregoriánském kalendáři pondělí (index 1 při týdnu od neděle).
+  // Day 1 of year 1 is a Monday in the proleptic Gregorian calendar (index 1 in a week that starts on Sunday).
   firstWeekday: 1,
   months: [
     { name: "January", length: 31 },
     {
       name: "February",
       length: 28,
-      // Přestupný je každý 4. rok, kromě každého 100., ale každý 400. zase ano.
+      // Every 4th year is a leap year, except every 100th, but every 400th is one again.
       leap: {
         extraDays: 1,
         conditions: [
@@ -42,21 +42,21 @@ export const gregorian: CalendarDef = {
     { name: "November", length: 30 },
     { name: "December", length: 31 },
   ],
-  // Před rokem 1 se počítá směrem dozadu: rok 0 je 1 BC, rok -1 je 2 BC. Roku nula se v zápisu nepíše.
+  // Before year 1, years count backwards: year 0 is 1 BC, year -1 is 2 BC. There is no year zero in writing.
   eras: [
     { name: "Before Christ", format: "{{year}} BC", reverse: true },
     { name: "Anno Domini", format: "{{year}} AD", startYear: 1 },
   ],
-  // Astronomická období severní polokoule (přibližně).
+  // Astronomical seasons of the northern hemisphere (approximately).
   seasons: [
     { name: "Spring", color: "#72fb60", month: 3, day: 20 },
     { name: "Summer", color: "#fbd24b", month: 6, day: 21 },
     { name: "Autumn", color: "#fba050", month: 9, day: 22 },
     { name: "Winter", color: "#00f7ff", month: 12, day: 21 },
   ],
-  // Skutečný Měsíc: průměrný synodický měsíc 29,530589 dne. Referenční nov byl 6. 1. 2000 v 18:14 UTC.
-  // (Posun je zkrácený o celé cykly, takže je to malé číslo se stejným výsledkem.)
-  // Fáze se počítá pro začátek dne, proto je offset posunutý o půl dne, aby fáze seděla na poledne.
+  // The real Moon: the mean synodic month has 29.530589 days. The reference new moon was on January 6, 2000 at 18:14 UTC.
+  // (The offset is reduced by whole cycles, so it is a small number with the same result.)
+  // The phase is computed for the start of the day, so the offset is shifted by half a day to make the phase match noon.
   moons: [{ name: "Moon", cycle: 29.530588853, offset: 9.9809, faceColor: "#f5f3ce", shadowColor: "#000000" }],
   categories: [],
   current: { year: 2026, month: 12, day: 25 },

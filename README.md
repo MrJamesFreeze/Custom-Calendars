@@ -69,7 +69,7 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 ## Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) (in Czech).
+See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ```
 npm install

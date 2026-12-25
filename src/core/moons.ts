@@ -12,25 +12,25 @@ export type PhaseName =
   | "last quarter"
   | "waning crescent";
 
-/** Hlavní fáze nastávají v přesný okamžik cyklu, mezi nimi jsou fáze přechodné. */
+/** Main phases happen at an exact moment of the cycle, the phases between them are transitional. */
 const MAIN_PHASES: readonly PhaseName[] = ["new", "first quarter", "full", "last quarter"];
 const BETWEEN_PHASES: readonly PhaseName[] = ["waxing crescent", "waxing gibbous", "waning gibbous", "waning crescent"];
 
 export interface MoonPhase {
   moon: string;
-  /** Kolikátý den cyklu to je (0 = nov). */
+  /** Which day of the cycle it is (0 = new moon). */
   cycleDay: number;
-  /** Poloha v cyklu, 0 až <1. 0 = nov, 0.5 = úplněk. */
+  /** Position in the cycle, 0 to <1. 0 = new moon, 0.5 = full moon. */
   fraction: number;
-  /** Osvětlená část kotouče, 0 (nov) až 1 (úplněk). */
+  /** Lit part of the disc, 0 (new moon) to 1 (full moon). */
   illumination: number;
   waxing: boolean;
   name: PhaseName;
 }
 
 /**
- * Fáze měsíce v daný den. Vzorec: (pořadí dne - offset) mod cyklus, kde 0 je nov.
- * Pořadí dne je počet dní od 1. 1. roku 1 (viz toOrdinal), takže fáze plynule navazují i mezi roky.
+ * Phase of the moon on the given day. Formula: (ordinal of the day - offset) mod cycle, where 0 is the new moon.
+ * The ordinal counts days from day 1 of year 1 (see toOrdinal), so phases continue smoothly from year to year.
  */
 export function moonPhase(cal: CalendarDef, moon: MoonDef, date: CalDate): MoonPhase {
   const cycleDay = mod(toOrdinal(cal, date) - moon.offset, moon.cycle);
@@ -40,11 +40,11 @@ export function moonPhase(cal: CalendarDef, moon: MoonDef, date: CalDate): MoonP
 }
 
 /**
- * Najde čtvrtinu cyklu, do které den patří, a polohu v ní. Čtvrtiny nemusí být stejně dlouhé: kratší měsíc projde
- * rychleji, delší pomaleji, takže se podoba měsíce mění plynule a hlavní fáze vyjdou přesně na zadané dny.
+ * Finds the quarter of the cycle that the day belongs to and the position in it. Quarters may differ in length: the moon
+ * goes through a shorter one faster and a longer one slower, so its look changes smoothly and the main phases fall exactly on the given days.
  *
- * Hlavní fáze (nov, čtvrti, úplněk) trvá jeden den, u měsíců s dlouhým cyklem úměrně déle
- * (28denní cyklus: 1 den, 91denní: 3 dny). Zbytek času patří srpku nebo dorůstajícímu/couvajícímu měsíci.
+ * A main phase (new, quarters, full) lasts one day, and proportionally longer for moons with a long cycle
+ * (28-day cycle: 1 day, 91-day cycle: 3 days). The rest of the time is a crescent or a gibbous moon.
  */
 function phaseAt(moon: MoonDef, cycleDay: number): { fraction: number; name: PhaseName } {
   const { firstQuarter, full, lastQuarter } = moon.phaseDays ?? evenPhaseDays(moon.cycle);
@@ -62,9 +62,9 @@ function phaseAt(moon: MoonDef, cycleDay: number): { fraction: number; name: Pha
 }
 
 /**
- * Obrys osvětlené části měsíce jako cesta pro SVG, střed kotouče je v bodě 0,0.
- * Skládá se ze dvou oblouků: okraj kotouče na osvětlené straně a rozhraní světla a stínu (polovina elipsy).
- * Dorůstající měsíc svítí vpravo, couvající vlevo, jako při pohledu ze severní polokoule.
+ * Outline of the lit part of the moon as an SVG path, with the center of the disc at 0,0.
+ * It consists of two arcs: the edge of the disc on the lit side and the border between light and shadow (half of an ellipse).
+ * A waxing moon is lit on the right, a waning one on the left, as seen from the northern hemisphere.
  */
 export function moonLitPath(fraction: number, radius: number): string {
   const r = radius;
@@ -72,7 +72,7 @@ export function moonLitPath(fraction: number, radius: number): string {
   const terminator = Math.round(Math.abs(Math.cos(2 * Math.PI * fraction)) * r * 1000) / 1000;
   const crescent = fraction < 0.25 || fraction > 0.75;
   const edgeSweep = waxing ? 1 : 0;
-  // U srpku se rozhraní vyklenuje na osvětlenou stranu, jinak na opačnou.
+  // The border of a crescent bulges towards the lit side, otherwise towards the other one.
   const terminatorSweep = crescent ? 1 - edgeSweep : edgeSweep;
   return `M 0 ${-r} A ${r} ${r} 0 0 ${edgeSweep} 0 ${r} A ${terminator} ${r} 0 0 ${terminatorSweep} 0 ${-r} Z`;
 }

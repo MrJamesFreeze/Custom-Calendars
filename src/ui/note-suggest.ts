@@ -2,7 +2,7 @@ import { AbstractInputSuggest, type App, type TFile, prepareFuzzySearch } from "
 
 const LIMIT = 20;
 
-/** Našeptávání existujících poznámek v textovém políčku. */
+/** Suggests existing notes in a text field. */
 export class NoteSuggest extends AbstractInputSuggest<TFile> {
 	constructor(
 		app: App,

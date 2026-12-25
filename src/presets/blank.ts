@@ -1,6 +1,6 @@
 import type { CalendarDef } from "../core/types";
 
-/** Prázdný kalendář: jen to, bez čeho kalendář nemůže být, a od všeho jeden kus. Zbytek si přidá uživatel. */
+/** A blank calendar: only what a calendar cannot do without, and one of each. The user adds the rest. */
 export function blankCalendar(name: string): CalendarDef {
   return {
     name,

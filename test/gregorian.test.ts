@@ -19,7 +19,7 @@ import { gregorian } from "../src/presets/gregorian";
 import { greyhawk } from "../src/fixtures/greyhawk";
 import { makeCalendar } from "./helpers";
 
-/** Pořadí dne podle vestavěného JS Date (prolepticky gregoriánský kalendář). Slouží jako nezávislá reference. */
+/** Ordinal of a day according to the built-in JS Date (proleptic Gregorian calendar). Serves as an independent reference. */
 function referenceOrdinal(year: number, month: number, day: number): { ordinal: number; weekday: number } {
   const t = new Date(0);
   t.setUTCFullYear(year, month - 1, day);
@@ -116,7 +116,7 @@ describe("AD and BC", () => {
   it("converts displayed years back to the internal year", () => {
     expect(yearFromDisplay(gregorian, 0, 44)).toBe(-43);
     expect(yearFromDisplay(gregorian, 1, 2026)).toBe(2026);
-    expect(yearFromDisplay(gregorian, 1, 0)).toBeUndefined(); // 0 AD neexistuje
+    expect(yearFromDisplay(gregorian, 1, 0)).toBeUndefined(); // there is no 0 AD
     expect(yearFromDisplay(gregorian, 0, 0)).toBeUndefined();
     expect(yearFromDisplay(gregorian, 2, 5)).toBeUndefined();
   });
@@ -151,7 +151,7 @@ describe("AD and BC", () => {
 });
 
 describe("real Moon", () => {
-  // Skutečné nové a úplňky (UTC). Průměrný synodický měsíc se od skutečnosti liší o desítky hodin, proto tolerance 1 den.
+  // Real new and full moons (UTC). The mean synodic month differs from reality by many hours, hence the tolerance of 1 day.
   const newMoons = ["2000-01-06", "2023-01-21", "2024-01-11", "2025-01-29"];
   const fullMoons = ["2000-01-21", "2024-01-25", "2025-01-13"];
   const moon = gregorian.moons[0]!;

@@ -1,7 +1,7 @@
 import { monthLength, mod, toOrdinal, isValidDate } from "./calendar";
 import type { CalDate, CalendarDef, EventEntry } from "./types";
 
-/** Seznam problémů se záznamem události (prázdný = v pořádku). Formulář to použije k ověření vstupu. */
+/** List of problems with an event entry (empty = all good). The form uses it to validate its input. */
 export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
   const problems: string[] = [];
   if (!isValidDate(cal, entry.date)) problems.push("The event date does not exist in this calendar.");
@@ -27,9 +27,9 @@ export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
 }
 
 /**
- * Začíná nebo probíhá událost v daný den?
- * Počítá se rovnou z pravidla opakování, žádný seznam výskytů se nevytváří,
- * takže "každých 7 dní" nebo "každý rok" jsou stejně levné.
+ * Does the event start or take place on the given day?
+ * This is computed directly from the repetition rule, no list of occurrences is created,
+ * so "every 7 days" and "every year" are equally cheap.
  */
 export function eventOccursOn(cal: CalendarDef, entry: EventEntry, date: CalDate): boolean {
   const problems = eventProblems(cal, entry);
@@ -38,8 +38,8 @@ export function eventOccursOn(cal: CalendarDef, entry: EventEntry, date: CalDate
 }
 
 /**
- * Rozdělí události do dnů jednoho měsíce. Výsledek má pro každý den seznam (index 0 = 1. den)
- * a pořadí událostí v něm je stejné jako na vstupu. Všechny události musí být platné (viz eventProblems).
+ * Sorts events into the days of one month. The result has a list for every day (index 0 = day 1)
+ * with the events in the same order as in the input. All events must be valid (see eventProblems).
  */
 export function eventsByDay<T extends { entry: EventEntry }>(
   cal: CalendarDef,
@@ -55,9 +55,9 @@ export function eventsByDay<T extends { entry: EventEntry }>(
   for (const event of events) {
     const { entry } = event;
     const start = toOrdinal(cal, entry.date);
-    if (start > last) continue; // začíná až po tomto měsíci
+    if (start > last) continue; // starts after this month
     if (entry.repeat === undefined) {
-      // Bez opakování stačí průnik dvou úseků, není potřeba zkoušet den po dni.
+      // Without repetition the overlap of two ranges is enough, no need to try day by day.
       const end = entry.end === undefined ? start : toOrdinal(cal, entry.end);
       for (let day = Math.max(start, first); day <= Math.min(end, last); day++) days[day - first]?.push(event);
     } else {
@@ -69,7 +69,7 @@ export function eventsByDay<T extends { entry: EventEntry }>(
   return days;
 }
 
-/** Jako eventOccursOn, ale bez kontroly, že je záznam platný. */
+/** Like eventOccursOn, but without checking that the entry is valid. */
 function occursOn(cal: CalendarDef, entry: EventEntry, date: CalDate): boolean {
   const start = toOrdinal(cal, entry.date);
   const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - start;
@@ -84,7 +84,7 @@ function occursOn(cal: CalendarDef, entry: EventEntry, date: CalDate): boolean {
   return day <= occurrence + span;
 }
 
-/** Ordinal začátku posledního výskytu, který nastal nejpozději v den `day`. */
+/** Ordinal of the start of the last occurrence that began no later than on `day`. */
 function latestOccurrenceStart(
   cal: CalendarDef,
   entry: EventEntry,
@@ -98,13 +98,13 @@ function latestOccurrenceStart(
   switch (repeat.unit) {
     case "day":
     case "week": {
-      // Týden = tolik dní, kolik dní má týden v tomto kalendáři.
+      // A week = as many days as a week has in this calendar.
       const step = repeat.every * (repeat.unit === "week" ? cal.weekdays.length : 1);
       return start + Math.floor((day - start) / step) * step;
     }
     case "month": {
       const perYear = cal.months.length;
-      // Výskyt číslo n: n * every měsíců po počátku. Den, který v měsíci neexistuje (31. v únoru), se zkrátí na poslední den.
+      // Occurrence number n: n * every months after the start. A day that the month does not have (February 31) becomes its last day.
       const at = (n: number): number => {
         const total = entry.date.month - 1 + n * repeat.every;
         const year = entry.date.year + Math.floor(total / perYear);

@@ -3,12 +3,12 @@ import { evenPhaseDays, phaseDaysFit } from "../core/phase-days";
 import type { MoonDef, PhaseDays } from "../core/types";
 import { displayName, numberField } from "../ui/fields";
 
-/** Fáze měsíce, který nedorůstá a necouvá rovnoměrně. Otevírá se ikonou v řádku měsíce a každou změnu ukládá hned. */
+/** Phases of a moon that does not wax and wane evenly. Opened with the icon in the row of the moon, saves every change immediately. */
 export class PhasesModal extends Modal {
 	constructor(
 		app: App,
 		private readonly moon: MoonDef,
-		/** Zavolá se po každé změně. */
+		/** Called after every change. */
 		private readonly onChange: () => void,
 	) {
 		super(app);
@@ -23,7 +23,7 @@ export class PhasesModal extends Modal {
 		this.contentEl.empty();
 	}
 
-	/** Překreslí okno. Volá se jen po přepnutí, ne při psaní. */
+	/** Redraws the window. Called only after the toggle changes, not while typing. */
 	private render(): void {
 		const { contentEl, moon } = this;
 		contentEl.empty();

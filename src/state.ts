@@ -4,25 +4,25 @@ import type { CalDate } from "./core/types";
 import { type CalendarEntry, type CustomCalendarsSettings, findEntry } from "./settings/data";
 
 /**
- * Společný stav všech otevřených pohledů: který den je v kterém kalendáři vybraný.
+ * Shared state of all open views: which day is selected in which calendar.
  *
- * Je schválně mimo okna. Pohledy se k němu jen přihlásí a odhlásí, takže když se některý zavře a znovu otevře,
- * vybraný den si odtud přečte a žádné okno nezůstane "odpojené".
+ * It is kept outside the views on purpose. Views only subscribe and unsubscribe, so when one is closed and opened again,
+ * it reads the selected day from here and no view is ever left "disconnected".
  */
 export class CalendarState extends Events {
 	private readonly selected = new Map<string, CalDate>();
 
-	/** Kalendář, ve kterém se naposledy vybíralo. Podle něj se řídí denní pohled. */
+	/** The calendar in which a day was selected last. The day view follows it. */
 	private activeId: string | null = null;
 
 	getActiveCalendar(settings: CustomCalendarsSettings): CalendarEntry | undefined {
 		return findEntry(settings, this.activeId) ?? findEntry(settings, settings.defaultCalendarId);
 	}
 
-	/** Vybraný den, nebo aktuální datum, když ještě nikdo nic nevybral. */
+	/** The selected day, or the current date when nobody has selected anything yet. */
 	getSelected(entry: CalendarEntry): CalDate {
 		const date = this.selected.get(entry.id);
-		// Po úpravě kalendáře v nastavení nemusí vybraný den existovat.
+		// After the calendar is edited in the settings, the selected day may no longer exist.
 		return date !== undefined && isValidDate(entry.calendar, date) ? date : entry.calendar.current;
 	}
 
@@ -32,12 +32,12 @@ export class CalendarState extends Events {
 		this.trigger("select", entry.id);
 	}
 
-	/** Zavolá se po výběru dne; dostane id kalendáře, ve kterém se vybíralo. */
+	/** Called after a day is selected; receives the id of the calendar in which it was selected. */
 	onSelect(callback: (calendarId: string) => void): EventRef {
 		return this.on("select", (id) => callback(String(id)));
 	}
 
-	/** Plugin se vypíná. Pohledy v Bases po něm zůstanou otevřené, viz src/views/stale-views.ts. */
+	/** The plugin is being turned off. Views in Bases stay open after it, see src/views/stale-views.ts. */
 	shutDown(): void {
 		this.trigger("shutdown");
 	}
@@ -46,7 +46,7 @@ export class CalendarState extends Events {
 		return this.on("shutdown", callback);
 	}
 
-	/** Oznámí, že se změnily kalendáře v nastavení (včetně aktuálního data). */
+	/** Announces that calendars changed in the settings (including the current date). */
 	calendarsChanged(): void {
 		this.trigger("calendars");
 	}

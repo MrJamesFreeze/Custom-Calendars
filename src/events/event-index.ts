@@ -3,16 +3,16 @@ import type { CalendarEntry, CustomCalendarsSettings } from "../settings/data";
 import { type CalendarEvent, collectEvents } from "./collect-events";
 
 /**
- * Události ze všech poznámek ve vaultu, pro denní pohled. (Měsíční pohled bere poznámky z base.)
+ * Events from all notes in the vault, for the day view. (The month view takes its notes from the base.)
  *
- * Poznámky se procházejí až ve chvíli, kdy se někdo zeptá, a výsledek se pamatuje, dokud se něco nezmění.
- * Přepínání dnů je tak okamžité i ve velkém vaultu.
+ * The notes are read only when someone asks, and the result is remembered until something changes.
+ * Switching between days is therefore instant even in a large vault.
  */
 export class EventIndex extends Component {
 	private readonly events = new Events();
 	private readonly cache = new Map<string, CalendarEvent[]>();
 
-	/** Při hromadných změnách (synchronizace, start aplikace) se pohledy překreslí jednou, ne po každé poznámce. */
+	/** During bulk changes (sync, app start) the views are redrawn once, not after every note. */
 	private readonly announce = debounce(() => this.events.trigger("change"), 200, true);
 
 	constructor(
@@ -37,7 +37,7 @@ export class EventIndex extends Component {
 		this.announce.cancel();
 	}
 
-	/** Zapomene výsledky bez oznámení. Volá se po změně kalendářů, na kterou pohledy reagují samy. */
+	/** Forgets the results without notifying anyone. Called after a change of calendars, which the views react to on their own. */
 	reset(): void {
 		this.cache.clear();
 	}

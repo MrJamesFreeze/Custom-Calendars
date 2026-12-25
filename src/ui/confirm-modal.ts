@@ -1,6 +1,6 @@
 import { type App, Modal, Setting } from "obsidian";
 
-/** Potvrzení akce: dvě tlačítka, "Cancel" nic nezmění. U nevratné akce (`destructive`) je potvrzení červené. */
+/** Confirmation of an action: two buttons, "Cancel" changes nothing. For an irreversible action (`destructive`) the confirm button is red. */
 export class ConfirmModal extends Modal {
 	constructor(
 		app: App,

@@ -17,15 +17,15 @@ import { GoToDateModal } from "./go-to-date-modal";
 import { isUsable, linkToNote } from "./shared";
 
 /**
- * Denní pohled v postranním panelu: datum, roční období, fáze měsíců a události dne.
+ * The day view in the sidebar: date, season, moon phases and events of the day.
  *
- * Sám si nepamatuje nic. Který den ukázat, se pokaždé zeptá společného stavu (src/state.ts),
- * takže se nemůže rozejít s kalendářem ani po zavření a znovuotevření.
+ * It remembers nothing itself. It always asks the shared state (src/state.ts) which day to show,
+ * so it cannot get out of step with the calendar, not even after it is closed and opened again.
  */
 export class DayView extends ItemView implements HoverParent {
 	hoverPopover: HoverPopover | null = null;
 	override icon = "calendar-1";
-	override navigation = false; // postranní panel, nepatří do historie Zpět/Vpřed
+	override navigation = false; // a sidebar panel does not belong to the Back/Forward history
 
 	private rendered = new Component();
 
@@ -63,7 +63,7 @@ export class DayView extends ItemView implements HoverParent {
 
 	private render(): void {
 		const { contentEl } = this;
-		// Po překreslení vrátí kurzor na stejné tlačítko, aby šlo listovat opakovaným stiskem Enteru.
+		// After a redraw, returns the focus to the same button, so that pressing Enter repeatedly keeps changing days.
 		const focused = contentEl.ownerDocument.activeElement;
 		const focusedLabel = contentEl.contains(focused) ? focused?.getAttribute("aria-label") : undefined;
 
@@ -94,7 +94,7 @@ export class DayView extends ItemView implements HoverParent {
 		if (entry !== undefined) state.select(entry, addDays(entry.calendar, state.getSelected(entry), delta));
 	}
 
-	/** Název kalendáře nahoře. Je tu jen když je kalendářů víc; klik nabídne ostatní. */
+	/** Name of the calendar at the top. Shown only when there are several calendars; a click offers the others. */
 	private renderCalendarSwitch(entry: CalendarEntry): void {
 		const { settings, state } = this.plugin;
 		const el = this.contentEl.createEl("button", {
@@ -127,7 +127,7 @@ export class DayView extends ItemView implements HoverParent {
 			cls: "custom-calendars-title clickable-icon",
 			attr: { "aria-label": "Go to date" },
 		});
-		// Rok je až v řádku pod nadpisem, aby se do úzkého panelu vešlo hlavně číslo dne.
+		// The year is in the line below the heading, so that the narrow panel has room mainly for the number of the day.
 		const text = title.createSpan({ text: `${monthName(cal, date.month)} ${date.day}` });
 		title.addEventListener("click", () =>
 			new GoToDateModal(this.app, cal, date, (chosen) => state.select(entry, chosen)).open(),

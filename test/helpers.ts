@@ -1,6 +1,6 @@
 import type { CalendarDef } from "../src/core/types";
 
-/** Malý testovací kalendář: 5denní týden a měsíce o 31, 28 a 31 dnech (nedělitelné pěti, což odhalí chyby v týdnech). */
+/** A small test calendar: a 5-day week and months of 31, 28 and 31 days (not divisible by five, which reveals errors in weeks). */
 export function makeCalendar(overrides: Partial<CalendarDef> = {}): CalendarDef {
   return {
     name: "Test",

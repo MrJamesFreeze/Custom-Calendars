@@ -4,12 +4,12 @@ import { parseEntry, rawEvents } from "../core/event-parsing";
 import type { EventEntry } from "../core/types";
 import type { CustomCalendarsSettings } from "../settings/data";
 
-// Zápis událostí do poznámek. Všechno jde přes processFrontMatter: Obsidian poznámku načte, předá frontmatter
-// k úpravě a zapíše, aniž by se mezitím mohla změnit pod rukama.
+// Writes events to notes. Everything goes through processFrontMatter: Obsidian reads the note, hands over the frontmatter
+// to be changed and writes it, so the note cannot change in the meantime.
 
 type Frontmatter = Record<string, unknown>;
 
-/** Property může být v poznámce napsaná jinou velikostí písmen ("Event"). Použije se klíč, který tam už je. */
+/** The property may be written with different letter case in the note ("Event"). The key that is already there is used. */
 function propertyKey(frontmatter: Frontmatter, property: string): string {
 	return Object.keys(frontmatter).find((key) => key.toLowerCase() === property.toLowerCase()) ?? property;
 }
@@ -25,8 +25,8 @@ async function editEvents(app: App, file: TFile, property: string, edit: (events
 }
 
 /**
- * Ověří, že na daném místě je pořád ten záznam, který uživatel viděl. Mezi otevřením formuláře a uložením
- * se poznámka mohla změnit (synchronizace, ruční úprava) a přepsala by se jiná událost.
+ * Checks that the entry at the given position is still the one the user saw. The note may have changed between opening
+ * the form and saving it (sync, manual edit), and a different event would be overwritten.
  */
 function assertUnchanged(events: unknown[], index: number, expected: EventEntry): void {
 	const current = parseEntry(events[index]);
@@ -60,7 +60,7 @@ export async function removeEvent(app: App, file: TFile, property: string, index
 	});
 }
 
-/** Přepíše víc záznamů v jedné poznámce najednou (po přejmenování kalendáře). */
+/** Rewrites several entries of one note at once (after a calendar is renamed). */
 export async function replaceEvents(
 	app: App,
 	file: TFile,
@@ -77,12 +77,12 @@ export function readEventProperty(app: App, file: TFile, property: string): unkn
 	return frontmatter === undefined ? undefined : parseFrontMatterEntry(frontmatter, property);
 }
 
-// ---------- Nové poznámky ----------
+// ---------- New notes ----------
 
-/** Znaky, které v názvu poznámky nejdou použít nebo rozbíjejí odkazy. */
+/** Characters that cannot be used in the name of a note or that break links. */
 const FORBIDDEN = /[\\/:*?"<>|#^[\]]/;
 
-/** Vrátí problém s názvem nové poznámky, nebo undefined. */
+/** Returns a problem with the name of a new note, or undefined. */
 export function noteNameProblem(name: string): string | undefined {
 	if (name.trim() === "") return "Enter a note name.";
 	if (FORBIDDEN.test(name)) return 'A note name cannot contain \\ / : * ? " < > | # ^ [ ]';
@@ -90,7 +90,7 @@ export function noteNameProblem(name: string): string | undefined {
 	return undefined;
 }
 
-/** Založí poznámku ve složce z nastavení pluginu; když už tam poznámka toho jména je, vrátí ji. */
+/** Creates a note in the folder from the plugin settings; when a note of that name already exists there, returns it. */
 export async function createEventNote(app: App, settings: CustomCalendarsSettings, name: string): Promise<TFile> {
 	let folder = settings.eventFolder.trim() === "" ? app.fileManager.getNewFileParent("").path : settings.eventFolder;
 	folder = normalizePath(folder);

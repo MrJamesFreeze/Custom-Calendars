@@ -1,14 +1,14 @@
 import type { CalendarDef, EraDef } from "./types";
 
-// Převody mezi "astronomickým" rokem (jak ho drží jádro) a rokem tak, jak se píše: "44 BC", "CY 996", "2026 AD".
+// Conversions between the "astronomical" year (as the core keeps it) and the year as people write it: "44 BC", "CY 996", "2026 AD".
 
 export interface DisplayYear {
   era: EraDef;
-  /** Číslo roku v rámci éry. */
+  /** Number of the year within the era. */
   number: number;
 }
 
-/** Index éry, do které rok patří. */
+/** Index of the era that the year belongs to. */
 export function eraIndexAt(cal: CalendarDef, year: number): number {
   let index = 0;
   cal.eras.forEach((era, i) => {
@@ -28,7 +28,7 @@ export function displayYear(cal: CalendarDef, year: number): DisplayYear {
   return { era, number: year };
 }
 
-/** Opačný převod: rok 44 v éře Before Christ -> -43. Éra se zadává indexem. Vrátí undefined, když éra neexistuje nebo rok do ní nepatří. */
+/** The opposite conversion: year 44 in the era Before Christ -> -43. The era is given by its index. Returns undefined when the era does not exist or the year does not belong to it. */
 export function yearFromDisplay(cal: CalendarDef, eraIndex: number, number: number): number | undefined {
   const era = cal.eras[eraIndex];
   if (era === undefined || !Number.isInteger(number)) return undefined;
@@ -43,6 +43,6 @@ export function yearFromDisplay(cal: CalendarDef, eraIndex: number, number: numb
 
 export function formatYear(cal: CalendarDef, year: number): string {
   const { era, number } = displayYear(cal, year);
-  // Prázdný formát znamená jen číslo roku.
+  // An empty format means just the number of the year.
   return era.format.trim() === "" ? String(number) : era.format.replace("{{year}}", String(number));
 }

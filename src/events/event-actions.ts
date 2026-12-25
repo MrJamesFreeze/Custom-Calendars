@@ -7,14 +7,14 @@ import type { CalendarEvent } from "./collect-events";
 import { EventModal } from "./event-modal";
 import { addEvent, createEventNote, removeEvent, updateEvent } from "./note-events";
 
-// Co se dá s událostí dělat: přidat, upravit, smazat. Volají to oba pohledy, příkazy i property v poznámce.
+// What can be done with an event: add, edit, delete. Used by both views, the commands and the property in a note.
 
 export interface AddEventOptions {
 	calendar?: CalendarEntry | undefined;
 	date?: CalDate;
-	/** Poznámka daná předem (příkaz pro otevřenou poznámku). */
+	/** A note given in advance (the command for the open note). */
 	file?: TFile;
-	/** Vlastní způsob založení poznámky. Kalendář v Bases tím zajistí, že poznámka projde filtrem base. */
+	/** Custom way to create the note. The calendar in Bases uses it to make sure that the note passes the filter of the base. */
 	createNote?: (name: string, entry: EventEntry) => Promise<void>;
 }
 
@@ -75,7 +75,7 @@ function confirmDelete(plugin: CustomCalendarsPlugin, event: CalendarEvent): voi
 	).open();
 }
 
-/** Položky nabídky pro jednu událost. */
+/** Menu items for one event. */
 export function addEventMenuItems(menu: Menu, plugin: CustomCalendarsPlugin, calendar: CalendarEntry, event: CalendarEvent): void {
 	menu.addItem((item) =>
 		item

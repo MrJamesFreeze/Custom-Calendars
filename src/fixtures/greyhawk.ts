@@ -1,5 +1,5 @@
-// Testovací data: předvolba Greyhawk tak, jak vypadá v rozehrané kampani, s kategoriemi a jiným
-// aktuálním datem.
+// Test data: the Greyhawk preset as it looks in a running campaign, with categories and a different
+// current date.
 import type { CalendarDef } from "../core/types";
 import { greyhawk as preset } from "../presets/greyhawk";
 

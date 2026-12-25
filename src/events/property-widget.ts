@@ -7,23 +7,23 @@ import { calendarOfEvent, calendarProblems, sameName } from "../settings/data";
 import { displayName } from "../ui/fields";
 import { EventModal } from "./event-modal";
 
-// Vzhled property `event` v poznámce: štítek pro každou událost, křížek a tlačítko plus.
+// Look of the `event` property in a note: a label for every event, a cross and a plus button.
 //
-// Obsidian zatím nemá pro vlastní vzhled property veřejné API. Používá se proto stejný vnitřní seznam typů,
-// jaký používají i jiné pluginy (například leaflet-bases). Kdyby se v budoucnu změnil, registrace se jen přeskočí:
-// property se ukáže jako neznámý typ a zbytek pluginu funguje dál.
+// Obsidian has no public API for custom property widgets yet. This uses the same internal list of types
+// as other plugins do (for example leaflet-bases). If it changes in the future, the registration is simply skipped:
+// the property is shown as an unknown type and the rest of the plugin keeps working.
 
 export const EVENT_PROPERTY_TYPE = "custom-calendars-event";
 
 interface PropertyContext {
-	/** Zapíše novou hodnotu do poznámky. */
+	/** Writes a new value to the note. */
 	onChange: (value: unknown) => void;
 	sourcePath: string;
 }
 
 /**
- * Co Obsidian od vykreslené property očekává. Všechny metody volá bez ověření, že existují,
- * a chybějící by zablokovala třeba přechod na jinou poznámku.
+ * What Obsidian expects from a rendered property. It calls all the methods without checking that they exist,
+ * and a missing one would block, for example, switching to another note.
  */
 interface PropertyComponent {
 	type: string;
@@ -31,7 +31,7 @@ interface PropertyComponent {
 	focus: () => void;
 	onFocus: () => void;
 	setValue: (value: unknown) => void;
-	/** Obsidian volá, když se poznámka zavírá a property by mohla mít otevřené okénko s rozepsanou hodnotou. */
+	/** Obsidian calls this when the note is closing and the property might have a popover open with an unfinished value. */
 	finishPopoverEdit: () => void;
 }
 
@@ -50,7 +50,7 @@ function widgetRegistry(app: App): Record<string, PropertyWidget> | undefined {
 	return metadataTypeManager?.registeredTypeWidgets;
 }
 
-/** Vrátí false, když se vzhled nepodařilo zaregistrovat. */
+/** Returns false when the widget could not be registered. */
 export function registerEventWidget(plugin: CustomCalendarsPlugin): boolean {
 	const registry = widgetRegistry(plugin.app);
 	if (registry === undefined) return false;
@@ -85,12 +85,12 @@ function renderWidget(
 			list.empty();
 			renderChips(plugin, list, rawEvents(changed), context);
 		},
-		finishPopoverEdit: () => undefined, // formulář je samostatné okno, tady není co dokončovat
+		finishPopoverEdit: () => undefined, // the form is a separate window, there is nothing to finish here
 	};
 }
 
 function renderChips(plugin: CustomCalendarsPlugin, list: HTMLElement, events: unknown[], context: PropertyContext): void {
-	// Obsidian po zápisu property překreslí jen někdy (ne když je v ní kurzor), proto se štítky obnoví rovnou tady.
+	// Obsidian redraws a property after a write only sometimes (not when the cursor is in it), so the labels are refreshed right here.
 	const save = (changed: unknown[]): void => {
 		context.onChange(changed);
 		list.empty();
@@ -120,7 +120,7 @@ function renderChips(plugin: CustomCalendarsPlugin, list: HTMLElement, events: u
 	add.addEventListener("click", () => openForm(plugin, context, undefined, (added) => save([...events, added])));
 }
 
-/** Text a barva štítku. Událost s chybou se ukáže s vysvětlením, místo aby zmizela. */
+/** Text and color of a label. An event with an error is shown with an explanation instead of disappearing. */
 function describe(
 	plugin: CustomCalendarsPlugin,
 	raw: unknown,
@@ -164,7 +164,7 @@ function openForm(
 		date: state.getSelected(calendar),
 		dateIn: (other) => state.getSelected(other),
 		noteName: app.vault.getFileByPath(context.sourcePath)?.basename ?? "",
-		// Datum z neexistujícího kalendáře se nedá převést, formulář začne od vybraného dne.
+		// A date from a calendar that does not exist cannot be converted, so the form starts from the selected day.
 		...(entry === undefined || owner === undefined ? {} : { entry }),
 		onSubmit: (changed) => save(eventToYaml(changed, raw)),
 	}).open();

@@ -1,11 +1,11 @@
 import type { CalDate, EventEntry, Repeat, RepeatUnit } from "./types";
 
-// Převod property `event` z poznámky na záznamy událostí.
-// Obsah poznámky může být ručně psaný, takže se nic nepředpokládá: co nejde přečíst, skončí v seznamu problémů
-// a ostatní záznamy ve stejné poznámce fungují dál.
+// Converts the `event` property of a note to event entries.
+// The note may be written by hand, so nothing is taken for granted: what cannot be read ends up in the list of problems
+// and the other entries in the same note keep working.
 
 export interface ParsedEvent {
-  /** Kolikátý je záznam v poznámce (od 0). Podle toho se pozná, který upravit. */
+  /** Position of the entry in the note (from 0). Tells which entry to edit. */
   index: number;
   entry: EventEntry;
 }
@@ -19,7 +19,7 @@ const UNITS: readonly RepeatUnit[] = ["day", "week", "month", "year"];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** Celé číslo; bere i text "996", protože uvozovky se v YAML snadno přidají omylem. */
+/** A whole number; accepts the text "996" too, because quotes are easy to add in YAML by mistake. */
 function toInteger(v: unknown): number | undefined {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   return typeof n === "number" && Number.isInteger(n) ? n : undefined;
@@ -38,12 +38,12 @@ function parseDate(v: unknown): CalDate | undefined {
   return year === undefined || month === undefined || day === undefined ? undefined : { year, month, day };
 }
 
-/** Vrátí opakování, nebo text problému. */
+/** Returns the repetition, or the text of a problem. */
 function parseRepeat(v: unknown): Repeat | string {
   if (!isRecord(v)) return "The repeat setting needs an interval and a unit.";
   const every = v.every === undefined ? 1 : toInteger(v.every);
   if (every === undefined || every < 1) return "The repeat interval must be a whole number of at least 1.";
-  // "days" i "day" znamenají totéž.
+  // "days" and "day" mean the same.
   const unit = UNITS.find((u) => u === toText(v.unit)?.toLowerCase().replace(/s$/, ""));
   if (unit === undefined) return "The repeat unit must be day, week, month or year.";
   if (v.until === undefined || v.until === null) return { every, unit };
@@ -51,7 +51,7 @@ function parseRepeat(v: unknown): Repeat | string {
   return until === undefined ? "The repeat end date needs a year, month and day." : { every, unit, until };
 }
 
-/** Vrátí záznam, nebo text problému. */
+/** Returns the entry, or the text of a problem. */
 export function parseEntry(v: unknown): EventEntry | string {
   if (!isRecord(v)) return "An event must be an object with a date.";
   const date = parseDate(v.date);
@@ -75,7 +75,7 @@ export function parseEntry(v: unknown): EventEntry | string {
   return entry;
 }
 
-/** Přečte property `event`. Obvykle je to seznam, ale jeden samostatný objekt funguje také. */
+/** Reads the `event` property. It is usually a list, but a single object works too. */
 export function parseEvents(raw: unknown): ParsedEvents {
   const result: ParsedEvents = { entries: [], problems: [] };
   rawEvents(raw).forEach((item, index) => {
@@ -86,7 +86,7 @@ export function parseEvents(raw: unknown): ParsedEvents {
   return result;
 }
 
-/** Obsah property jako seznam, ať je v poznámce napsaný jakkoli. */
+/** The content of the property as a list, however it is written in the note. */
 export function rawEvents(raw: unknown): unknown[] {
   if (raw === undefined || raw === null || raw === "") return [];
   return Array.isArray(raw) ? raw : [raw];

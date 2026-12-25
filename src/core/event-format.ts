@@ -2,13 +2,13 @@ import { compareDates, formatDate, monthName } from "./calendar";
 import { formatYear } from "./years";
 import type { CalDate, CalendarDef, EventEntry, Repeat } from "./types";
 
-// Opačný směr než event-parsing.ts: ze záznamu události udělat hodnotu pro YAML a text pro člověka.
+// The opposite direction of event-parsing.ts: turns an event entry into a value for YAML and into text for people.
 
 const KNOWN_KEYS = ["date", "end", "name", "category", "calendar", "repeat"];
 
 /**
- * Hodnota do property `event`. Klíče mají stálé pořadí a nevyplněné se nezapisují.
- * Když se upravuje existující záznam (`original`), zůstanou v něm klíče, které plugin nezná.
+ * Value for the `event` property. The keys have a fixed order and empty ones are not written.
+ * When an existing entry (`original`) is edited, the keys that the plugin does not know stay in it.
  */
 export function eventToYaml(entry: EventEntry, original?: unknown): Record<string, unknown> {
   const date = (d: CalDate): CalDate => ({ year: d.year, month: d.month, day: d.day });
@@ -27,7 +27,7 @@ export function eventToYaml(entry: EventEntry, original?: unknown): Record<strin
   return result;
 }
 
-/** Datum nebo rozsah bez zbytečného opakování: "Fireseek 13 – 17, CY 996". */
+/** A date or a range without needless repetition: "Fireseek 13 – 17, CY 996". */
 export function formatRange(cal: CalendarDef, start: CalDate, end?: CalDate): string {
   if (end === undefined || compareDates(start, end) === 0) return formatDate(cal, start);
   const month = (d: CalDate): string => monthName(cal, d.month);
@@ -42,7 +42,7 @@ export function formatRepeat(cal: CalendarDef, repeat: Repeat): string {
   return `every ${interval}${repeat.until === undefined ? "" : ` until ${formatDate(cal, repeat.until)}`}`;
 }
 
-/** Celá událost na jeden řádek. */
+/** The whole event on one line. */
 export function formatEvent(cal: CalendarDef, entry: EventEntry): string {
   const range = formatRange(cal, entry.date, entry.end);
   return entry.repeat === undefined ? range : `${range}, ${formatRepeat(cal, entry.repeat)}`;

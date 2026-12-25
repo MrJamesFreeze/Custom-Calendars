@@ -2,14 +2,14 @@ import { type App, type HoverParent, Keymap, type TFile } from "obsidian";
 import { type CalendarEntry, type CustomCalendarsSettings, calendarProblems } from "../settings/data";
 import { displayName } from "../ui/fields";
 
-// Drobnosti společné měsíčnímu a dennímu pohledu.
+// Small things shared by the month view and the day view.
 
-/** Pod tímto názvem je plugin v nastavení náhledů stránek (Page preview). */
+/** The name of the plugin in the settings of the core plugin Page preview. */
 export const HOVER_SOURCE = "custom-calendars";
 
 /**
- * Dá se kalendář zobrazit? Když ne (žádný není, nebo je v něm chyba), vypíše do `el` proč
- * a volající už nic dalšího nekreslí.
+ * Can the calendar be displayed? If not (there is none, or it has an error), writes the reason to `el`
+ * and the caller draws nothing else.
  */
 export function isUsable(
 	el: HTMLElement,
@@ -32,12 +32,12 @@ export function renderMessage(parent: HTMLElement, title: string, lines: string[
 	for (const line of lines) el.createDiv({ text: line });
 }
 
-/** Klik otevře poznámku (s Ctrl nebo prostředním tlačítkem v nové záložce), najetí myší ukáže náhled. */
+/** A click opens the note (with Ctrl or the middle button in a new tab), hovering shows a preview. */
 export function linkToNote(app: App, hoverParent: HoverParent, el: HTMLElement, file: TFile): void {
 	const open = (evt: MouseEvent): void => {
 		if (evt.button !== 0 && evt.button !== 1) return;
 		evt.preventDefault();
-		evt.stopPropagation(); // v mřížce by klik zároveň vybral den
+		evt.stopPropagation(); // in the grid, the click would also select the day
 		void app.workspace.openLinkText(file.path, "", Keymap.isModEvent(evt));
 	};
 	el.addEventListener("click", open);

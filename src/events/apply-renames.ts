@@ -4,7 +4,7 @@ import { type NameSnapshot, findRenames, hasRenames, renamedEntries } from "../s
 import { ConfirmModal } from "../ui/confirm-modal";
 import { readEventProperty, replaceEvents } from "./note-events";
 
-/** Po zavření nastavení: když se přejmenoval kalendář nebo kategorie, nabídne přepsání poznámek. */
+/** After the settings close: when a calendar or a category was renamed, offers to update the notes. */
 export function offerRenames(app: App, settings: CustomCalendarsSettings, before: NameSnapshot): void {
 	const renames = findRenames(before, settings);
 	if (!hasRenames(renames)) return;
@@ -36,7 +36,7 @@ async function updateNotes(app: App, files: TFile[], update: (file: TFile) => Pr
 		try {
 			await update(file);
 		} catch {
-			failed.push(file.path); // typicky poznámka s rozbitým YAML
+			failed.push(file.path); // typically a note with broken YAML
 		}
 	}
 	const done = files.length - failed.length;

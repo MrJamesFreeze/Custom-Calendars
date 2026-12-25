@@ -56,12 +56,12 @@ describe("months", () => {
   it("removeMonth keeps a season of the removed month, moved to the month that took its place", () => {
     const cal = makeCalendar({ seasons: [season(2, 20)] });
     const result = removeMonth(cal, 1);
-    expect(result.seasons).toEqual([{ ...season(2, 20), month: 2, day: 20 }]); // původní C má 31 dní
+    expect(result.seasons).toEqual([{ ...season(2, 20), month: 2, day: 20 }]); // the original C has 31 days
   });
 
   it("removeMonth clamps the day when the new month is shorter", () => {
     const cal = makeCalendar({ seasons: [season(3, 30)], current: { year: 1, month: 3, day: 31 } });
-    const result = removeMonth(cal, 2); // měsíc C zmizí, na jeho místo nastoupí B (28 dní)
+    const result = removeMonth(cal, 2); // month C disappears and B (28 days) takes its place
     expect(result.seasons[0]).toMatchObject({ month: 2, day: 28 });
     expect(result.current).toMatchObject({ month: 2, day: 28 });
   });

@@ -1,11 +1,11 @@
 import type { MoonDef, PhaseDays } from "./types";
 
-/** Dny hlavních fází u měsíce, který má všechny čtvrtiny cyklu stejně dlouhé. */
+/** Days of the main phases of a moon whose quarters are all equally long. */
 export function evenPhaseDays(cycle: number): PhaseDays {
   return { firstQuarter: cycle / 4, full: cycle / 2, lastQuarter: (cycle * 3) / 4 };
 }
 
-/** Jdou fáze po sobě a vejdou se do cyklu? */
+/** Do the phases follow one another and fit into the cycle? */
 export function phaseDaysFit({ phaseDays, cycle }: MoonDef): boolean {
   if (phaseDays === undefined) return true;
   const { firstQuarter, full, lastQuarter } = phaseDays;

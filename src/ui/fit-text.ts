@@ -3,8 +3,8 @@ import type { Component } from "obsidian";
 const SMALLEST = 0.6;
 
 /**
- * Drží text na jednom řádku: když se nevejde, zmenší písmo (nejvýš na 60 %) a teprve potom ho ořízne třemi tečkami.
- * Velikost se přepočítá i při změně šířky okna. Vrací funkci, kterou je potřeba zavolat po změně textu.
+ * Keeps text on one line: when it does not fit, makes the font smaller (down to 60 %) and only then cuts it off with an ellipsis.
+ * The size is computed again when the width of the window changes. Returns a function to call after the text changes.
  */
 export function fitText(owner: Component, el: HTMLElement): () => void {
 	el.addClass("custom-calendars-fit");

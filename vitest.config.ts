@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: { include: ["test/**/*.test.ts"] },
   resolve: {
-    // Modul "obsidian" existuje jen jako typy, takže v testech ho nahrazuje malá napodobenina.
+    // The "obsidian" module exists only as types, so tests replace it with a small mock.
     alias: { obsidian: fileURLToPath(new URL("./test/mocks/obsidian.ts", import.meta.url)) },
   },
 });

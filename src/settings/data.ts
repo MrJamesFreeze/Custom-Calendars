@@ -13,15 +13,15 @@ import type {
   Weekday,
 } from "../core/types";
 
-// Data, která plugin ukládá do data.json, a jejich bezpečné načtení.
-// Soubor může být starší verze, ručně upravený nebo poškozený, proto se při načtení
-// každé pole zkontroluje a chybějící hodnoty se doplní. Samotná kontrola smysluplnosti kalendáře
-// (existující data, délky měsíců...) je v validateCalendar a v nastavení se ukazuje jako seznam problémů.
+// The data that the plugin saves to data.json, and loading it safely.
+// The file may be from an older version, edited by hand or damaged, so every field is checked
+// when it is loaded and missing values are filled in. Whether the calendar itself makes sense
+// (existing dates, lengths of months...) is checked by validateCalendar and shown in the settings as a list of problems.
 
 export const SETTINGS_VERSION = 1;
 
 export interface CalendarEntry {
-  /** Stabilní identifikátor pro výběr v nastavení. Název kalendáře se může měnit, id ne. */
+  /** A stable identifier for the selection in the settings. The name of a calendar may change, its id does not. */
   id: string;
   calendar: CalendarDef;
 }
@@ -29,11 +29,11 @@ export interface CalendarEntry {
 export interface CustomCalendarsSettings {
   version: number;
   calendars: CalendarEntry[];
-  /** Kalendář, který se použije u událostí bez uvedeného kalendáře. */
+  /** The calendar used for events that do not name one. */
   defaultCalendarId: string | null;
-  /** Property v poznámce, ze které se čtou události. */
+  /** The property of a note that events are read from. */
   eventProperty: string;
-  /** Složka pro nové poznámky s událostí. Prázdná = tam, kam Obsidian ukládá nové poznámky. */
+  /** Folder for new notes with an event. Empty = where Obsidian puts new notes. */
   eventFolder: string;
 }
 
@@ -47,7 +47,7 @@ export function newCalendarId(): string {
   return crypto.randomUUID();
 }
 
-// ---------- Načtení ----------
+// ---------- Loading ----------
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);
@@ -156,7 +156,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
   return settings;
 }
 
-// ---------- Práce s kalendáři ----------
+// ---------- Working with calendars ----------
 
 export function findEntry(settings: CustomCalendarsSettings, id: string | null): CalendarEntry | undefined {
   return settings.calendars.find((c) => c.id === id);
@@ -166,16 +166,16 @@ export function getDefaultCalendar(settings: CustomCalendarsSettings): CalendarD
   return findEntry(settings, settings.defaultCalendarId)?.calendar;
 }
 
-/** Názvy kalendářů a kategorií se porovnávají bez ohledu na velikost písmen a mezery na krajích. */
+/** Names of calendars and categories are compared regardless of letter case and of spaces around them. */
 export const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** Kalendář, do kterého patří událost: podle názvu, a když v ní název není, tak výchozí. */
+/** The calendar that an event belongs to: by its name, or the default one when the event has none. */
 export function calendarOfEvent(settings: CustomCalendarsSettings, name: string | undefined): CalendarEntry | undefined {
   if (name === undefined) return findEntry(settings, settings.defaultCalendarId);
   return settings.calendars.find((c) => sameName(c.calendar.name, name));
 }
 
-/** Název, který ještě žádný kalendář nepoužívá ("New calendar", "New calendar 2"...). */
+/** A name that no calendar uses yet ("New calendar", "New calendar 2"...). */
 export function uniqueCalendarName(settings: CustomCalendarsSettings, base: string): string {
   const taken = new Set(settings.calendars.map((c) => c.calendar.name.trim().toLowerCase()));
   if (!taken.has(base.trim().toLowerCase())) return base;
@@ -185,12 +185,12 @@ export function uniqueCalendarName(settings: CustomCalendarsSettings, base: stri
   }
 }
 
-/** Používá název už jiný kalendář? */
+/** Does another calendar already use the name? */
 export function isNameTaken(settings: CustomCalendarsSettings, name: string, exceptId: string): boolean {
   return settings.calendars.some((c) => c.id !== exceptId && sameName(c.calendar.name, name));
 }
 
-/** Problémy kalendáře včetně toho, že jeho název musí být mezi kalendáři jedinečný (události na něj odkazují jménem). */
+/** Problems of a calendar, including that its name must be unique among calendars (events refer to it by name). */
 export function calendarProblems(settings: CustomCalendarsSettings, entry: CalendarEntry): string[] {
   const problems = validateCalendar(entry.calendar);
   if (entry.calendar.name.trim() !== "" && isNameTaken(settings, entry.calendar.name, entry.id)) {

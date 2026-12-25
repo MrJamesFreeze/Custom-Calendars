@@ -14,31 +14,31 @@ import { HOVER_SOURCE } from "./views/shared";
 import { reopenStaleViews } from "./views/stale-views";
 
 /**
- * Vstupní bod pluginu. Obsidian vytvoří jednu instanci při zapnutí pluginu a zavolá onload.
- * Tady zůstává jen životní cyklus: načtení a ukládání nastavení a registrace záložky nastavení, pohledů a příkazu.
+ * Entry point of the plugin. Obsidian creates one instance when the plugin is turned on and calls onload.
+ * Only the life cycle is here: loading and saving the settings, and registering the settings tab, the views and the commands.
  */
 export default class CustomCalendarsPlugin extends Plugin {
 	override settings: CustomCalendarsSettings = defaultSettings();
 
-	/** Vybraný den a oznámení o změnách pro všechny otevřené pohledy. */
+	/** The selected day and change notifications for all open views. */
 	readonly state = new CalendarState();
 
-	/** Události ze všech poznámek, pro denní pohled. */
+	/** Events from all notes, for the day view. */
 	readonly eventIndex = new EventIndex(this.app, () => this.settings);
 
-	/** Názvy kalendářů a kategorií, na které se teď odkazují poznámky (viz src/settings/renames.ts). */
+	/** Names of calendars and categories that the notes refer to right now (see src/settings/renames.ts). */
 	private names: NameSnapshot = new Map();
 
-	/** Umí Obsidian ukázat property event jako štítky? */
+	/** Can Obsidian show the event property as labels? */
 	private hasWidget = false;
 	private typedProperty: string | undefined;
 
 	private settingTab: CustomCalendarsSettingTab | undefined;
 
-	/** Jsou v nastavení změny, které ještě nejsou na disku? */
+	/** Are there changes in the settings that are not on the disk yet? */
 	private unsaved = false;
 
-	// Zápis na disk se odkládá o půl vteřiny po poslední změně, aby se při psaní nezapisovalo po každém písmenu.
+	// Writing to the disk waits half a second after the last change, so that typing does not write after every letter.
 	private readonly debouncedSave = debounce(() => void this.saveNow(), 500, true);
 
 	override async onload(): Promise<void> {
@@ -78,7 +78,7 @@ export default class CustomCalendarsPlugin extends Plugin {
 		});
 	}
 
-	/** Soubor s nastavením změnil někdo jiný, typicky synchronizace z druhého zařízení. */
+	/** The settings file was changed by someone else, typically by sync from another device. */
 	override async onExternalSettingsChange(): Promise<void> {
 		this.settings = normalizeSettings(await this.loadData());
 		this.names = takeNames(this.settings);
@@ -88,16 +88,16 @@ export default class CustomCalendarsPlugin extends Plugin {
 		this.state.calendarsChanged();
 	}
 
-	/** Zavřela se záložka nastavení. Až teď je jasné, jak přejmenování dopadla; při psaní by se řešilo každé písmeno. */
+	/** The settings tab was closed. Only now is it clear how a renaming turned out; while typing, every letter would count as one. */
 	settingsClosed(): void {
 		this.assignPropertyType();
 		const before = this.names;
 		this.names = takeNames(this.settings);
-		// Okno nastavení se právě zavírá, dotaz se proto otevře o chvilku později v hlavním okně.
+		// The settings window is just closing, so the question opens a moment later in the main window.
 		window.setTimeout(() => offerRenames(this.app, this.settings, before), 100);
 	}
 
-	/** Řekne Obsidianu, že property s událostmi má vlastní typ, aby se to nemuselo nastavovat ručně. */
+	/** Tells Obsidian that the property with events has its own type, so that it does not have to be set by hand. */
 	private assignPropertyType(): void {
 		const { eventProperty } = this.settings;
 		if (!this.hasWidget || this.typedProperty === eventProperty) return;
@@ -106,12 +106,12 @@ export default class CustomCalendarsPlugin extends Plugin {
 	}
 
 	override onunload(): void {
-		// Změny, které ještě čekají na zápis, se uloží hned.
+		// Changes still waiting to be written are saved right away.
 		void this.saveNow();
 		this.state.shutDown();
 	}
 
-	/** Uloží nastavení za chvíli (po dopsání) a překreslí pohledy. Volá se po každé změně kalendářů. */
+	/** Saves the settings in a moment (once typing stops) and redraws the views. Called after every change of calendars. */
 	requestSave(): void {
 		this.unsaved = true;
 		this.debouncedSave();
@@ -119,7 +119,7 @@ export default class CustomCalendarsPlugin extends Plugin {
 		this.state.calendarsChanged();
 	}
 
-	/** Uloží nastavení okamžitě. Beze změn nezapisuje, aby nepřepsal soubor, který mezitím změnila třeba synchronizace. */
+	/** Saves the settings immediately. Does not write when nothing changed, so that it does not overwrite a file that sync, for example, has changed in the meantime. */
 	async saveNow(): Promise<void> {
 		this.debouncedSave.cancel();
 		if (!this.unsaved) return;

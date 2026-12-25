@@ -16,8 +16,8 @@ import {
   openedModals,
 } from "./mocks/obsidian";
 
-// Kontrola, že popis nastavení je úplný a že úpravy opravdu mění data. Běží nad napodobeninou Obsidianu
-// (test/mocks/obsidian.ts), takže ověřuje logiku, ne vzhled.
+// Checks that the description of the settings is complete and that edits really change the data. Runs on a mock of Obsidian
+// (test/mocks/obsidian.ts), so it verifies the logic, not the look.
 
 function twoCalendars(): CustomCalendarsSettings {
   return {
@@ -44,14 +44,14 @@ function open(settings: CustomCalendarsSettings = twoCalendars()) {
 
   const root = (): Definition[] => (tab as unknown as { settingItems: Definition[] }).settingItems;
   const calendars = (): Definition => must(root().find((d) => d.heading === "Calendars"));
-  /** Stránka kalendáře, případně její podstránka. */
+  /** The page of a calendar, or one of its subpages. */
   const pages = (): Definition[] => (calendars().items ?? []).filter((d) => d.type === "page");
   const page = (index: number, name?: string): Definition => {
     const calendar = must(pages()[index], "calendar page");
     return name === undefined ? calendar : must(calendar.items?.find((d) => d.name === name), name);
   };
   const list = (index: number, name: string): Definition => must(page(index, name).items?.find((d) => d.type === "list"), "list");
-  /** Vykreslí jeden řádek seznamu a vrátí jeho políčka podle popisku. */
+  /** Draws one row of a list and returns its fields by label. */
   const row = (index: number, name: string, item: number) => render(must(list(index, name).items?.[item], "row"));
   const cal = (index: number) => must(settings.calendars[index]).calendar;
   return { tab, plugin, settings, root, calendars, pages, page, list, row, cal };
@@ -64,7 +64,7 @@ function render(definition: Definition) {
   return { setting, field };
 }
 
-/** Vykreslí řádky kalendářů tak, jak to dělá Obsidian, nechá plugin doplnit tlačítka a na jedno klikne. */
+/** Draws the rows of calendars the way Obsidian does, lets the plugin add the buttons and clicks one of them. */
 async function clickCalendarButton(t: ReturnType<typeof open>, index: number, tooltip: string): Promise<void> {
   const listEl = document.createElement("div");
   for (const _ of t.pages()) {
@@ -78,14 +78,14 @@ async function clickCalendarButton(t: ReturnType<typeof open>, index: number, to
   must(listEl.children[index]?.querySelector<HTMLElement>(`[aria-label="${tooltip}"]`), tooltip).click();
 }
 
-/** Políčka s daným popiskem. */
+/** Fields with the given label. */
 function fieldsIn(el: HTMLElement, label: string): (HTMLInputElement | HTMLSelectElement)[] {
   return [...el.querySelectorAll<HTMLLabelElement>("label")]
     .filter((l) => l.querySelector("span")?.textContent === label)
     .flatMap((l) => [...l.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")]);
 }
 
-/** Napodobí uživatele: napíše hodnotu do políčka. Komponenty v napodobenině si pamatují svůj element. */
+/** Imitates the user: types a value into a field. Components in the mock remember their element. */
 const typeInto = (el: HTMLInputElement | HTMLSelectElement, value: string): void => {
   el.value = value;
   el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input"));
@@ -140,7 +140,7 @@ describe("list of calendars", () => {
   it("asks before deleting and picks a new default", async () => {
     const t = open();
     await clickCalendarButton(t, 1, "Delete");
-    expect(t.settings.calendars).toHaveLength(2); // zatím se nic nesmazalo
+    expect(t.settings.calendars).toHaveLength(2); // nothing has been deleted yet
     expect(modalButtons().map((b) => b.text)).toEqual(["Cancel", "Delete"]);
     must(modalButtons()[1]).click();
     expect(t.settings.calendars.map((c) => c.id)).toEqual(["a"]);
@@ -250,11 +250,11 @@ describe("lists", () => {
     expect(t.cal(0).months).toHaveLength(17);
     expect(t.list(0, "Months").items).toHaveLength(17);
 
-    t.list(0, "Months").onReorder?.(1, 0); // Fireseek před Needfest
+    t.list(0, "Months").onReorder?.(1, 0); // Fireseek before Needfest
     expect(t.cal(0).months.slice(0, 2).map((m) => m.name)).toEqual(["Fireseek", "Needfest"]);
     expect(t.cal(0).current.month).toBe(1);
 
-    t.list(0, "Months").onDelete?.(1); // Needfest pryč
+    t.list(0, "Months").onDelete?.(1); // Needfest is gone
     expect(t.cal(0).months[1]?.name).toBe("Readying");
     expect(t.cal(0).seasons.find((s) => s.name === "Spring")?.month).toBe(2);
   });
@@ -290,7 +290,7 @@ describe("lists", () => {
 
   it("edits uneven phases in their own window", () => {
     const t = open();
-    const { setting } = t.row(1, "Moons", 0); // skutečný Měsíc, fáze má rovnoměrné
+    const { setting } = t.row(1, "Moons", 0); // the real Moon has even phases
     must(setting.components.find((c): c is ExtraButtonComponent => c instanceof ExtraButtonComponent)).click();
     const modal = must(openedModals.at(-1));
     expect(modal.title).toBe("Phases of Moon");
