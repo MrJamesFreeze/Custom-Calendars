@@ -58,6 +58,17 @@ After building, turn the plugin off and on in Obsidian to load the new version.
 
 `npm install` prints several `ERESOLVE overriding peer dependency` warnings. Some of the packages with Obsidian rules do not declare support for ESLint 10 yet, although they work with it. The warnings can be ignored.
 
+## Branches and versions
+
+- **`dev`** is for everyday work. Changes are committed and pushed here, without raising the version every time.
+- **`main`** has only finished versions. It is the default branch on GitHub, and the Obsidian directory reads `manifest.json` from it.
+
+To finish a version:
+
+1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests and build.
+2. Merge `dev` into `main` right away. `main` has no commits of its own, so the merge only moves it forward (`git merge --ff-only dev`).
+3. Tag that commit with exactly the number of the version (`0.10.0`, without `v`) and push `dev`, `main` and the tag together.
+
 ## Structure
 
 ```
@@ -147,7 +158,7 @@ Only a proposal so far, none of it is in the code.
 
 ## Backlog
 
-- **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces steps 3 and 4 below.
+- **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces step 3 below.
 - **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
 - **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
 - **Non-months**, see below.
@@ -183,7 +194,7 @@ Festivals in Greyhawk and Faerûn stand between months and are not months themse
 
 ## Release in the Obsidian directory
 
-Every version has a git tag that is exactly its number. Obsidian downloads the files from the GitHub release whose tag matches the version in `manifest.json`, so once the plugin is in the directory, do not raise the version in `main` without a release.
+Obsidian downloads the files from the GitHub release whose tag matches the version in `manifest.json`, so once the plugin is in the directory, every version merged into `main` needs a release.
 
 According to the [submission process](https://docs.obsidian.md/plugins/releasing/submit-plugin), the [requirements for plugins](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins) and the [developer policies](https://docs.obsidian.md/Community+directory/Developer+policies).
 
@@ -194,10 +205,9 @@ The name Custom Calendars and the `id` `custom-calendars` were free in the list 
 Before the release:
 
 1. Make sure that the [repository](https://github.com/MrJamesFreeze/Custom-Calendars) is public and up to date. `node_modules` and `build` do not belong there, `.gitignore` takes care of that. `package-lock.json` does.
-2. Raise the version in `manifest.json`, `package.json` and `versions.json`. 1.0.0 is a good choice for the first release.
-3. Run `npm install`, `npm run lint`, `npm test` and `npm run build`.
-4. Create a release on GitHub. The tag must be exactly the number of the version (`1.0.0`, without `v`). Attach the three files from the `build` folder: `main.js`, `manifest.json` and `styles.css`.
-5. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
+2. Finish a version as described in Branches and versions. 1.0.0 is a good choice for the first release.
+3. Create a release on GitHub from the tag of the version. Attach the three files from the `build` folder: `main.js`, `manifest.json` and `styles.css`.
+4. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
 
 ## Out of scope
 

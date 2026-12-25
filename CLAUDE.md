@@ -7,3 +7,4 @@
 - **Odsazení jsou 2 mezery**, ne tabulátor, ve všech souborech. Hlídá to i `.editorconfig`.
 - **Ověřovat ve skutečném Obsidianu**, ne jen testy. Napodobenina v `test/mocks` řadu chyb neodhalí.
 - Popis struktury, konvence, plán a postup vydání jsou v `DEVELOPMENT.md`.
+- **Pracuje se na větvi `dev`**, commity i pushe jdou tam. Do `main` patří jen hotové verze: jakmile verze dostane tag, hned se `dev` sloučí do `main` a obojí se pushne. Postup je v `DEVELOPMENT.md`, část Branches and versions.
