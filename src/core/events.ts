@@ -88,6 +88,13 @@ export function occurrenceOn(cal: CalendarDef, entry: EventEntry, date: CalDate)
   return { start, end: start + span };
 }
 
+/** Which day of an event lasting several days it is, e.g. day 2 of 5. Undefined for an event of a single day. */
+export function dayOfEvent(cal: CalendarDef, entry: EventEntry, date: CalDate): { day: number; days: number } | undefined {
+  const occurrence = occurrenceOn(cal, entry, date);
+  if (occurrence === undefined || occurrence.start === occurrence.end) return undefined;
+  return { day: toOrdinal(cal, date) - occurrence.start + 1, days: occurrence.end - occurrence.start + 1 };
+}
+
 /** Ordinal of the start of the last occurrence that began no later than on `day`. */
 function latestOccurrenceStart(
   cal: CalendarDef,

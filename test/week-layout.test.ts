@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dayOfEvent } from "../src/core/events";
 import { buildMonth, buildWeek } from "../src/core/month";
 import type { CalendarDef, EventEntry } from "../src/core/types";
 import { layoutWeek, limitLines } from "../src/core/week-layout";
@@ -136,5 +137,18 @@ describe("limitLines", () => {
         });
       }
     }
+  });
+});
+
+describe("dayOfEvent", () => {
+  it("counts days across months and in every repetition, but not for a single day", () => {
+    const siege: EventEntry = { date: d(996, 2, 27), end: d(996, 3, 2) };
+    expect(dayOfEvent(greyhawk, siege, d(996, 2, 27))).toEqual({ day: 1, days: 4 });
+    expect(dayOfEvent(greyhawk, siege, d(996, 3, 2))).toEqual({ day: 4, days: 4 });
+    expect(dayOfEvent(greyhawk, siege, d(996, 3, 3))).toBeUndefined();
+
+    const market: EventEntry = { date: d(996, 2, 1), end: d(996, 2, 3), repeat: { every: 1, unit: "week" } };
+    expect(dayOfEvent(greyhawk, market, d(996, 2, 16))).toEqual({ day: 2, days: 3 });
+    expect(dayOfEvent(greyhawk, { date: d(996, 2, 1), repeat: { every: 1, unit: "day" } }, d(996, 2, 5))).toBeUndefined();
   });
 });
