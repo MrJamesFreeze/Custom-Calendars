@@ -62,12 +62,52 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 
 ## Weather
 
-Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view and in weeks.
+Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view and in weeks. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in the plugin settings under **Weather**.
 
-- Every season has its lowest and highest temperature and says how often it rains, is overcast or has strong wind. Until you change them, the numbers are guessed from the name of the season. Seasons blend into each other.
-- All of it is computed from one number, the seed. The same day always has the same weather, and nothing is saved for it.
-- Select the pencil in the day view to set the weather of a day by hand, including fog and gales, which are never generated. **Reach** says how many days around it change too, less and less with distance. Days before the current date keep their weather unless you ask for the opposite.
-- Temperatures can be in Celsius or Fahrenheit.
+All of it is computed from one number, the seed. The same day always has the same weather, and nothing is saved for it. A different seed gives different weather, also for days that have already been played.
+
+### Seasons
+
+Every season has its lowest and highest temperature and says how often it rains, is overcast or has strong wind. The first numbers are guessed from an English name such as Winter or Spring, and you can change them.
+
+**Snow depends on the temperature, not on the season.** At 0 °C and below it snows, above it rains. A season is snowy when its temperatures are below freezing, whatever it is called.
+
+Seasons blend into each other. A season is exactly as you set it in its middle, and the first days of spring are still almost as cold as the last days of winter.
+
+### How the weather changes
+
+The sky moves up and down on one scale, a little every day:
+
+> clear → partly cloudy → overcast → light rain → heavy rain or thunderstorm
+
+About four days in five stay where they were or move by one step, so a storm usually comes and goes through rain and clouds. The temperature and the wind then decide what exactly falls:
+
+| On the scale | Above freezing | At freezing and below |
+| --- | --- | --- |
+| Light | light rain | light snow |
+| Heavy | thunderstorm from 12 °C, otherwise heavy rain | blizzard in strong wind, otherwise heavy snow |
+
+### Days set by hand
+
+Select the pencil in the day view to set the weather of a day. The pencil is filled on such a day. You can choose anything, including fog and gales, which are never generated.
+
+**Reach** says how many days on each side change too. They are pulled towards the day you set, less and less with distance: with a reach of 3 days by 85 %, 50 % and 15 %. The temperature, the sky and the wind all move this way, so the days in between get the steps of the scale above. For example, a blizzard at −14 °C set on day 21, with day 19 as the current date:
+
+| Day | Generated | With the blizzard |
+| --- | --- | --- |
+| 18 | 0 °C, clear | 0 °C, clear (already played) |
+| 19 | −2 °C, clear | −8 °C, light snow |
+| 20 | 0 °C, light snow | −12 °C, blizzard |
+| **21** | 6 °C, light rain | **−14 °C, blizzard** |
+| 22 | 3 °C, light rain | −12 °C, blizzard |
+| 23 | 8 °C, heavy rain | −3 °C, heavy snow |
+| 24 | 1 °C, light rain | −1 °C, light snow |
+| 25 | −1 °C, overcast | −1 °C, overcast |
+
+- Days before the current date keep their weather, unless you turn on **Change days already played**.
+- When the reach of two such days overlaps, the days between them are a mix of both. The days you set stay exactly as you set them.
+- Fog counts as overcast for the days around it, and a gale as strong wind.
+- **Back to generated** in the form removes the change, and the days around return to what they were.
 
 ## Events
 
