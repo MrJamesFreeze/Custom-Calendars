@@ -1,0 +1,52 @@
+# After a tag of a version is pushed, checks and builds the plugin and publishes a release with its files.
+# Obsidian downloads the plugin from there. When anything fails, no release is made.
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to create the release
+      id-token: write # both for the attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # the packages below have no business with them
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Comes first, because a wrong version is the most likely mistake and this takes a second.
+      - name: Check the version and prepare the notes
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      # Proves that the files were built here from this commit. Recommended for the Obsidian directory.
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            build/main.js
+            build/manifest.json
+            build/styles.css
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --verify-tag
+          --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          build/main.js build/manifest.json build/styles.css

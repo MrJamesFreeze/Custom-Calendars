@@ -17,13 +17,13 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 
 ## Installation
 
-The plugin is not in the Obsidian community directory yet. Until then, you can build it yourself with [Node.js](https://nodejs.org):
+The plugin is not in the Obsidian community directory yet. Until then:
 
-1. Download this repository and run `npm install` and `npm run build` in its folder.
-2. Copy the contents of the `build` folder to `.obsidian/plugins/custom-calendars` in your vault.
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/MrJamesFreeze/Custom-Calendars/releases/latest).
+2. Put them in the folder `.obsidian/plugins/custom-calendars` in your vault.
 3. In Obsidian, open **Settings → Community plugins** and turn on **Custom Calendars**.
 
-When you update it, replace these files but keep `data.json`, which holds your calendars.
+When you update it, replace these files but keep `data.json`, which holds your calendars. The plugin [BRAT](https://github.com/TfTHacker/obsidian42-brat) can install and update it for you: add `MrJamesFreeze/Custom-Calendars` in it as a beta plugin.
 
 ## Getting started
 

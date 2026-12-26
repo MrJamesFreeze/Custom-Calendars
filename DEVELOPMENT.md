@@ -85,6 +85,7 @@ To finish a version:
 1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests and build. For a major or minor version, also run the performance check (`npm run perf`). Add the version to the top of the Changelog in `README.md`: a few points about what users will notice, not a list of commits.
 2. Merge `dev` into `main` right away. `main` has no commits of its own, so the merge only moves it forward (`git merge --ff-only dev`).
 3. Tag that commit with exactly the number of the version (`0.10.0`, without `v`) and push `dev`, `main` and the tag together.
+4. GitHub does the rest (`.github/workflows/release.yml`): it checks that the tag matches the version in all files, runs lint, tests and build, and publishes a release with `main.js`, `manifest.json` and `styles.css`. Its description is the part of the Changelog about the version. When something fails, no release is made and the reason is in the Actions tab of the repository. Fix it in a new patch version; a tag that is already published does not move.
 
 ## Structure
 
@@ -154,6 +155,7 @@ src/core/                pure calendar logic, without Obsidian
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Exandria, Tamriel); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian
+scripts/release-notes.mjs   checks the version of a release and takes its description from the changelog
 test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian,
                          test/greyhawk-campaign.ts is the Greyhawk preset in a running campaign
 ```
@@ -197,7 +199,6 @@ The labels in the `event` property use a list of types that is not in the public
 
 ## Backlog
 
-- **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces step 3 below.
 - **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
 - **Movable holidays**, see below.
 - **A week of its own for a month.** A month could have a different number of weekdays with their own names, as in Fantasy Calendar. Weeks would have to restart in such a month. To decide: what repeating by weeks means when the event started in a month with another week. Low priority, nobody needs it yet.
@@ -271,7 +272,7 @@ Before the release:
 
 1. Make sure that the [repository](https://github.com/MrJamesFreeze/Custom-Calendars) is public and up to date. `node_modules` and `build` do not belong there, `.gitignore` takes care of that. `package-lock.json` does.
 2. Finish a version as described in Branches and versions. 1.0.0 is a good choice for the first release.
-3. Create a release on GitHub from the tag of the version. Attach the three files from the `build` folder: `main.js`, `manifest.json` and `styles.css`.
+3. Check that GitHub has published the release of the version with `main.js`, `manifest.json` and `styles.css`.
 4. Change the Installation section in `README.md`: the plugin will be in the directory.
 5. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
 
