@@ -181,13 +181,14 @@ export class DayView extends ItemView implements HoverParent {
       if (moon === undefined) return;
       const el = list.createDiv({ cls: "custom-calendars-moon" });
       moonIcon(el, moon, phase);
+      const phaseName = moon.alwaysFull === true ? "Always full" : capitalize(phase.name);
       if (inTooltip) {
-        el.setAttrs({ role: "img", "aria-label": `${moonName(cal, i)}\n${capitalize(phase.name)}` });
+        el.setAttrs({ role: "img", "aria-label": `${moonName(cal, i)}\n${phaseName}` });
         return;
       }
       const text = el.createDiv();
       text.createDiv({ text: moonName(cal, i) });
-      text.createDiv({ cls: "custom-calendars-moon-phase", text: capitalize(phase.name) });
+      text.createDiv({ cls: "custom-calendars-moon-phase", text: phaseName });
     });
   }
 

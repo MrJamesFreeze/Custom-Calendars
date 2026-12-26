@@ -42,7 +42,7 @@ function facts(cal: CalendarDef): string {
   return [
     `${shortest === longest ? shortest : `${shortest} or ${longest}`} days a year`,
     `${cal.weekdays.length}-day week`,
-    `${moons} ${moons === 1 ? "moon" : "moons"}`,
+    ...(moons === 0 ? [] : [`${moons} ${moons === 1 ? "moon" : "moons"}`]),
     formatYear(cal, cal.current.year),
   ]
     .map((fact) => fact.replaceAll(" ", "\u00a0").replaceAll("-", "\u2011")) // a line breaks only between facts

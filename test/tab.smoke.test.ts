@@ -148,7 +148,7 @@ describe("list of calendars", () => {
     const button = new ExtraButtonComponent(document.createElement("div"));
     must(t.calendars().extraButtons?.[0])(button);
     button.click();
-    expect(presetRows().map((s) => s.nameText)).toEqual(["Gregorian", "Greyhawk", "Faerûn", "Eberron", "Krynn", "Tamriel"]);
+    expect(presetRows().map((s) => s.nameText)).toEqual(["Gregorian", "Greyhawk", "Faerûn", "Eberron", "Krynn", "Exandria", "Tamriel"]);
     const facts = presetRows().map((s) => s.descEl.querySelector(".custom-calendars-preset-facts")?.textContent?.replaceAll("\u00a0", " ").replaceAll("\u2011", "-"));
     expect(facts[1]).toBe("364 days a year · 7-day week · 2 moons · CY 576");
     expect(facts[2]).toBe("365 or 366 days a year · 10-day week · 1 moon · 1492 DR");
@@ -539,13 +539,7 @@ describe("lists", () => {
     const modal = must(openedModals.at(-1));
     expect(modal.title).toBe("Phases of Moon");
     expect(fieldsIn(modal.contentEl, "Full moon")).toHaveLength(0);
-    const toggle = (): ToggleComponent =>
-      must(
-        created
-          .filter((s) => modal.contentEl.contains(s.settingEl))
-          .flatMap((s) => s.components)
-          .find((c): c is ToggleComponent => c instanceof ToggleComponent),
-      );
+    const toggle = (): ToggleComponent => must(toggles(modal.contentEl)[1]);
     toggle().flip(true);
     expect(t.cal(1).moons[0]?.phaseDays).toEqual({ firstQuarter: 7, full: 15, lastQuarter: 22 });
 
@@ -558,6 +552,12 @@ describe("lists", () => {
 
     toggle().flip(false);
     expect(t.cal(1).moons[0]).not.toHaveProperty("phaseDays");
+
+    must(toggles(modal.contentEl)[0]).flip(true);
+    expect(t.cal(1).moons[0]?.alwaysFull).toBe(true);
+    expect(toggles(modal.contentEl)).toHaveLength(1); // uneven phases make no sense then
+    must(toggles(modal.contentEl)[0]).flip(false);
+    expect(t.cal(1).moons[0]).not.toHaveProperty("alwaysFull");
   });
 
   it("adds an era that keeps the calendar valid, and lets the first year stay empty", () => {

@@ -142,7 +142,7 @@ src/core/                pure calendar logic, without Obsidian
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2")
   editing.ts             adding, moving and deleting items, including rewriting the references to them
-src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Tamriel); the list of presets is in index.ts
+src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Exandria, Tamriel); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian
 test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian,
                          test/greyhawk-campaign.ts is the Greyhawk preset in a running campaign
@@ -169,7 +169,7 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 - A leap day belongs to a month and has a list of conditions; the last one that matches the year decides.
 - A month may exist only in some years (`appears`, Shieldmeet in Faerûn). `monthLength` is then 0 in the other years, and everything that goes through months has to skip it. Leap days of such a month count only the years in which it exists: every 2 means every other time. Version 0.16.0 saved it as a month with 0 days and leap days, which is converted when the settings are loaded.
 - A month may be outside the week (`outsideWeek`, festivals in Faerûn). Its days have no weekday, and weeks go on after them. `weekOrdinal` counts only the days that belong to weeks; repeating by weeks and weekdays use it instead of the ordinal. A week view ends before such days and they are a row of their own.
-- Phase of a moon: `(ordinal of the day - offset) mod cycle`, 0 = new moon. Both the cycle and the offset may be decimal numbers. The new moon, the quarters and the full moon last one day, and proportionally longer for longer cycles (91 days: 3 days). A moon may have its own days of phases (`phaseDays`), and its look changes smoothly between them. Celene in the Greyhawk preset needs this; `test/moons.test.ts` compares it with the whole table of phases.
+- Phase of a moon: `(ordinal of the day - offset) mod cycle`, 0 = new moon. Both the cycle and the offset may be decimal numbers. The new moon, the quarters and the full moon last one day, and proportionally longer for longer cycles (91 days: 3 days). A moon may have its own days of phases (`phaseDays`), and its look changes smoothly between them. Or it may have none at all (`alwaysFull`, Ruidus in the Exandria preset). Celene in the Greyhawk preset needs this; `test/moons.test.ts` compares it with the whole table of phases.
 - Repetition of events: day, week, month, year. By months, a day that does not exist in a month becomes its last day. By years, the event is left out, unless it has `missing: lastDay`. When the whole month does not exist, it is always left out.
 
 ## Dependency on an internal API

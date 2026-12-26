@@ -56,6 +56,11 @@ describe("loading settings", () => {
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
+  it("keeps a moon that is always full", () => {
+    const moon = { name: "Ruidus", cycle: 164, offset: 0, faceColor: "#a63d33", shadowColor: "#000000", alwaysFull: true };
+    expect(normalizeCalendar({ ...structuredClone(greyhawk), moons: [moon] })?.moons).toEqual([moon]);
+  });
+
   it("keeps an era without year 0", () => {
     expect(normalizeCalendar(greyhawk)?.eras).toEqual(greyhawk.eras);
     expect(greyhawk.eras[0]?.yearZero).toBe(false);

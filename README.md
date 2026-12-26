@@ -7,7 +7,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 ## Features
 
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, months that exist only in some years, festivals outside the week, several eras including years that count down, such as 44 BC.
-- **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread.
+- **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread. A moon can also be always full.
 - **Weather.** Generated for every day from its season, with rain and cold that last several days. Set any day by hand, and the days around it follow.
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
 - **A day in detail.** Date, season, weather, moon phases and events of the selected day.
@@ -43,6 +43,7 @@ You can change anything in them after you add them.
 | **Faerûn** | the Calendar of Harptos, with Shieldmeet and the phases of Selûne as in the official table |
 | **Eberron** | the calendar of Galifar in 998 YK, with all twelve moons. Their cycles come from the calendar tool that Wizards of the Coast made in 2004. |
 | **Krynn** | Dragonlance: the Solamnic calendar of *Shadow of the Dragon Queen*. The Night of the Eye comes every year and a half, counted from the one in *Brothers Majere*. |
+| **Exandria** | Critical Role: the calendar of Tal'Dorei and Wildemount in 836 PD. No book says which weekday a date falls on or when Catha is full, so these follow fan calendars. |
 | **Tamriel** | The Elder Scrolls: the beginning of *Skyrim*, with all six eras |
 
 ## Views
@@ -308,6 +309,6 @@ Made by [Jakub Frýz](https://github.com/MrJamesFreeze).
 
 Inspired by [Calendarium](https://github.com/javalent/calendarium) and by the property labels of [Leaflet bases](https://github.com/requiae/obsidian-leaflet-bases-plugin). No code was taken from either.
 
-Greyhawk, the Forgotten Realms (Faerûn), Eberron and Dragonlance (Krynn) are settings of Dungeons & Dragons by Wizards of the Coast. Tamriel is a setting of The Elder Scrolls by Bethesda. This plugin is an unofficial fan work and is not affiliated with or endorsed by any of them.
+Greyhawk, the Forgotten Realms (Faerûn), Eberron and Dragonlance (Krynn) are settings of Dungeons & Dragons by Wizards of the Coast. Exandria is the world of Critical Role, and Tamriel is a setting of The Elder Scrolls by Bethesda. This plugin is an unofficial fan work and is not affiliated with or endorsed by any of them.
 
 Released under the [MIT license](LICENSE).

@@ -34,6 +34,7 @@ export interface MoonPhase {
  */
 export function moonPhase(cal: CalendarDef, moon: MoonDef, date: CalDate): MoonPhase {
   const cycleDay = mod(toOrdinal(cal, date) - moon.offset, moon.cycle);
+  if (moon.alwaysFull === true) return { moon: moon.name, cycleDay, fraction: 0.5, illumination: 1, waxing: false, name: "full" };
   const { fraction, name } = phaseAt(moon, cycleDay);
   const illumination = (1 - Math.cos(2 * Math.PI * fraction)) / 2;
   return { moon: moon.name, cycleDay, fraction, illumination, waxing: fraction > 0 && fraction < 0.5, name };

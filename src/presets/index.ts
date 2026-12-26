@@ -1,5 +1,6 @@
 import type { CalendarDef } from "../core/types";
 import { eberron } from "./eberron";
+import { exandria } from "./exandria";
 import { faerun } from "./faerun";
 import { gregorian } from "./gregorian";
 import { greyhawk } from "./greyhawk";
@@ -39,6 +40,11 @@ export const presets: readonly Preset[] = [
     title: "Krynn",
     desc: "Dungeons & Dragons, Dragonlance. The Solamnic calendar and three moons, all full on the Night of the Eye.",
     create: () => structuredClone(krynn),
+  },
+  {
+    title: "Exandria",
+    desc: "Dungeons & Dragons, Critical Role. Eleven months from 27 to 32 days long, bright Catha, and Ruidus, which is always full.",
+    create: () => structuredClone(exandria),
   },
   {
     title: "Tamriel",

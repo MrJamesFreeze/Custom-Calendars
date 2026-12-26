@@ -3,7 +3,7 @@ import { evenPhaseDays, phaseDaysFit } from "../core/phase-days";
 import type { MoonDef, PhaseDays } from "../core/types";
 import { numberField } from "../ui/fields";
 
-/** Phases of a moon that does not wax and wane evenly. Opened with the icon in the row of the moon, saves every change immediately. */
+/** Phases of a moon that does not wax and wane evenly, or not at all. Opened with the icon in the row of the moon, saves every change immediately. */
 export class PhasesModal extends Modal {
   constructor(
     app: App,
@@ -24,10 +24,27 @@ export class PhasesModal extends Modal {
     this.contentEl.empty();
   }
 
-  /** Redraws the window. Called only after the toggle changes, not while typing. */
+  /** Redraws the window. Called only after a toggle changes, not while typing. */
   private render(): void {
     const { contentEl, moon } = this;
     contentEl.empty();
+
+    new Setting(contentEl)
+      .setName("Always full")
+      .setDesc("Turn on for a moon that does not wax and wane. Its cycle and offset are then not used.")
+      .addToggle((toggle) =>
+        toggle.setValue(moon.alwaysFull === true).onChange((value) => {
+          if (value) {
+            moon.alwaysFull = true;
+            delete moon.phaseDays;
+          } else {
+            delete moon.alwaysFull;
+          }
+          this.onChange();
+          this.render();
+        }),
+      );
+    if (moon.alwaysFull === true) return;
 
     new Setting(contentEl)
       .setName("Uneven phases")

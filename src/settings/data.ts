@@ -144,6 +144,7 @@ function parseMoon(v: Record<string, unknown>): MoonDef {
       lastQuarter: num(v.phaseDays.lastQuarter, even.lastQuarter),
     };
   }
+  if (v.alwaysFull === true) moon.alwaysFull = true;
   return moon;
 }
 
