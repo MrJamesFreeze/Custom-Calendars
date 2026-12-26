@@ -358,3 +358,10 @@ export class Events {
 
 /** A test can change it to look like a phone. */
 export const Platform = { isMobileApp: false };
+
+// Headings, simplified: the real functions also know blocks, footnotes and headings below other headings.
+export const stripHeadingForLink = (heading: string): string => heading.replace(/[:#|^\\]|%%|\[\[|\]\]/g, " ").replace(/\s+/g, " ").trim();
+export const stripHeading = (heading: string): string => heading.replace(/[!"#$%&()*+,.:;<=>?@^`{|}~/[\]\\]/g, " ").replace(/\s+/g, " ").trim();
+export const resolveSubpath = ({ headings = [] }: { headings?: { heading: string }[] }, subpath: string): object | null =>
+  headings.find(({ heading }) => stripHeading(heading).toLowerCase() === stripHeading(subpath).toLowerCase()) ?? null;
+export const Keymap = { isModEvent: (event: MouseEvent): boolean => event.ctrlKey };

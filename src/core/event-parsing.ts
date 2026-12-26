@@ -59,6 +59,9 @@ function parseRepeat(v: unknown): Repeat | string {
   return repeat;
 }
 
+/** Someone may copy a heading from the note with the marks before it. */
+export const parseHeading = (v: unknown): string | undefined => toText(toText(v)?.replace(/^#+/, ""));
+
 /** Returns the entry, or the text of a problem. */
 export function parseEntry(v: unknown): EventEntry | string {
   if (!isRecord(v)) return "An event must be an object with a date.";
@@ -80,6 +83,8 @@ export function parseEntry(v: unknown): EventEntry | string {
     const text = toText(v[key]);
     if (text !== undefined) entry[key] = text;
   }
+  const heading = parseHeading(v.heading);
+  if (heading !== undefined) entry.heading = heading;
   return entry;
 }
 

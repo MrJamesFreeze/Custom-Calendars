@@ -225,7 +225,7 @@ export class DayView extends ItemView implements HoverParent {
         label.createSpan({ text: category });
       }
     }
-    linkToNote(this.app, this, open, event.file);
+    linkToNote(this.app, this, open, event.file, event.entry.heading);
 
     const edit = el.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Edit event" } });
     setIcon(edit, "pencil");

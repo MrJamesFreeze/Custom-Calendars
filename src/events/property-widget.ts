@@ -5,6 +5,7 @@ import { eventProblems } from "../core/events";
 import type CustomCalendarsPlugin from "../main";
 import { calendarOfEvent, calendarProblems, findCategory, hasUnknownCategory } from "../settings/data";
 import { displayName } from "../ui/fields";
+import { MISSING_HEADING, hasHeading } from "./event-link";
 import { EventModal } from "./event-modal";
 import { UNKNOWN_CATEGORY } from "./unknown-category";
 
@@ -54,6 +55,11 @@ function widgetRegistry(app: App): Record<string, PropertyWidget> | undefined {
 /** Labels in one note. */
 interface Chips {
   list: HTMLElement;
+  path: string;
+  /** Headings that the events name and the note does not have, as they are now. */
+  missingHeadings: () => string;
+  /** The same at the time of the last drawing. */
+  drawnMissing: string;
   /** Draws the same events again, with the current names, colors and warnings. */
   refresh: () => void;
 }
@@ -69,6 +75,14 @@ export function registerEventWidget(plugin: CustomCalendarsPlugin): boolean {
         // Obsidian does not tell when a note is closed, but its labels are no longer in the window.
         if (chips.list.isConnected) chips.refresh();
         else drawn.delete(chips);
+      }
+    }),
+  );
+  // A heading may be renamed in the text below the labels. Other changes of the note do not matter here.
+  plugin.registerEvent(
+    plugin.app.metadataCache.on("changed", ({ path }) => {
+      for (const chips of drawn) {
+        if (chips.path === path && chips.list.isConnected && chips.missingHeadings() !== chips.drawnMissing) chips.refresh();
       }
     }),
   );
@@ -94,10 +108,13 @@ function renderWidget(
 ): PropertyComponent {
   const list = el.createDiv({ cls: "custom-calendars-chips" });
   let events = rawEvents(value);
+  const missingHeadings = (): string => JSON.stringify(events.map((raw) => missingHeading(plugin, raw, context.sourcePath) ?? null));
   const draw = (): void => {
     list.empty();
     renderChips(plugin, list, events, context, save);
+    chips.drawnMissing = missingHeadings();
   };
+  const chips: Chips = { list, path: context.sourcePath, missingHeadings, drawnMissing: "", refresh: draw };
   // Obsidian redraws a property after a write only sometimes (not when the cursor is in it), so the labels are redrawn right here.
   const save = (changed: unknown[]): void => {
     events = changed;
@@ -105,7 +122,7 @@ function renderWidget(
     draw();
   };
   draw();
-  drawn.add({ list, refresh: draw });
+  drawn.add(chips);
   const focus = (): void => list.querySelector<HTMLElement>(".custom-calendars-chip-add")?.focus();
   return {
     type: EVENT_PROPERTY_TYPE,
@@ -128,7 +145,7 @@ function renderChips(
   save: (changed: unknown[]) => void,
 ): void {
   events.forEach((raw, index) => {
-    const { text, tooltip, color, invalid, warning } = describe(plugin, raw);
+    const { text, tooltip, color, invalid, warning } = describe(plugin, raw, context.sourcePath);
     const chip = list.createDiv({ cls: "custom-calendars-chip" });
     chip.toggleClass("is-invalid", invalid);
     if (color !== undefined) chip.setCssProps({ "--custom-calendars-event": color });
@@ -150,10 +167,19 @@ function renderChips(
   add.addEventListener("click", () => openForm(plugin, context, undefined, (added) => save([...events, added])));
 }
 
+/** The heading that the event names, when the note does not have it. */
+function missingHeading({ app }: CustomCalendarsPlugin, raw: unknown, path: string): string | undefined {
+  const entry = parseEntry(raw);
+  const file = app.vault.getFileByPath(path);
+  if (typeof entry === "string" || entry.heading === undefined || file === null) return undefined;
+  return hasHeading(app, file, entry.heading) ? undefined : entry.heading;
+}
+
 /** Text and color of a label. An event with an error is shown with an explanation instead of disappearing. */
 function describe(
   plugin: CustomCalendarsPlugin,
   raw: unknown,
+  path: string,
 ): { text: string; tooltip: string; color: string | undefined; invalid: boolean; warning: boolean } {
   const broken = (text: string, tooltip: string) => ({ text, tooltip, color: undefined, invalid: true, warning: false });
   const entry = parseEntry(raw);
@@ -170,14 +196,21 @@ function describe(
   if (problems.length > 0) return broken(entry.name ?? cal.name, problems.join(" "));
 
   const date = formatEvent(cal, entry);
-  const warning = hasUnknownCategory(cal, entry.category);
-  const details = [entry.name, date, warning ? UNKNOWN_CATEGORY(entry.category ?? "") : entry.category, displayName(cal.name)];
+  const unknownCategory = hasUnknownCategory(cal, entry.category);
+  const missing = missingHeading(plugin, raw, path);
+  const details = [
+    entry.name,
+    date,
+    unknownCategory ? UNKNOWN_CATEGORY(entry.category ?? "") : entry.category,
+    displayName(cal.name),
+    missing === undefined ? undefined : MISSING_HEADING(missing),
+  ];
   return {
     text: `${entry.name ?? displayName(cal.name)}: ${date}`,
     tooltip: details.filter((line) => line !== undefined).join("\n"),
     color: findCategory(cal, entry.category)?.color,
     invalid: false,
-    warning,
+    warning: unknownCategory || missing !== undefined,
   };
 }
 

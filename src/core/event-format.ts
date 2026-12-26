@@ -4,7 +4,7 @@ import type { CalDate, CalendarDef, EventEntry, Repeat } from "./types";
 
 // The opposite direction of event-parsing.ts: turns an event entry into a value for YAML and into text for people.
 
-const KNOWN_KEYS = ["date", "end", "name", "category", "calendar", "repeat"];
+const KNOWN_KEYS = ["date", "end", "name", "heading", "category", "calendar", "repeat"];
 
 /**
  * Value for the `event` property. The keys have a fixed order and empty ones are not written.
@@ -14,7 +14,7 @@ export function eventToYaml(entry: EventEntry, original?: unknown): Record<strin
   const date = (d: CalDate): CalDate => ({ year: d.year, month: d.month, day: d.day });
   const result: Record<string, unknown> = { date: date(entry.date) };
   if (entry.end !== undefined) result.end = date(entry.end);
-  for (const key of ["name", "category", "calendar"] as const) {
+  for (const key of ["name", "heading", "category", "calendar"] as const) {
     if (entry[key] !== undefined) result[key] = entry[key];
   }
   if (entry.repeat !== undefined) {

@@ -1,10 +1,11 @@
-import { type Menu, Notice, Keymap, type TFile } from "obsidian";
+import { type Menu, Notice, type TFile } from "obsidian";
 import type { CalDate, EventEntry } from "../core/types";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
 import { ConfirmModal } from "../ui/confirm-modal";
 import { usableCalendar } from "../usable-calendar";
 import type { CalendarEvent } from "./collect-events";
+import { openNote } from "./event-link";
 import { EventModal } from "./event-modal";
 import { addEvent, createEventNote, removeEvent, updateEvent } from "./note-events";
 
@@ -79,7 +80,7 @@ export function addEventMenuItems(menu: Menu, plugin: CustomCalendarsPlugin, cal
     item
       .setTitle("Open note")
       .setIcon("file-text")
-      .onClick((evt) => void plugin.app.workspace.openLinkText(event.file.path, "", Keymap.isModEvent(evt))),
+      .onClick((evt) => openNote(plugin.app, evt, event.file, event.entry.heading)),
   );
   menu.addItem((item) =>
     item

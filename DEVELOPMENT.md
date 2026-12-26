@@ -99,6 +99,7 @@ src/events/
   event-modal.ts         event form
   event-actions.ts       add, edit, delete; menu of an event
   note-events.ts         writing to the frontmatter, creating a note
+  event-link.ts          opening the note of an event at its heading
   property-widget.ts     labels in the event property (internal Obsidian API)
   apply-renames.ts       updating notes after a renaming
 src/state.ts             the selected day shared by the calendar view and the day view, change notifications
@@ -125,6 +126,7 @@ src/ui/                  shared elements
   fit-days.ts            shorter weekdays and weather when days are narrow
   fit-text.ts            makes the font smaller so that the text does not wrap
   note-suggest.ts        note suggestions
+  text-suggest.ts        suggestions of texts, such as aliases or headings of a note
   files.ts               saving a file for the user, and choosing one
   confirm-modal.ts       confirmation
 src/settings/
@@ -205,7 +207,6 @@ The labels in the `event` property use a list of types that is not in the public
 
 Found in its changelog on December 26, 2026, so the list may not be complete.
 
-- **Events in the text of a note.** Calendarium reads them from `<span>` elements. Now an event can only be in the property.
 - **Locations with their own weather.** For example a desert and a mountain in the same world, each with its own numbers for the seasons, and a choice of the current one.
   - *Moving.* Days already played keep the weather of the place where the party was. So the calendar has to remember from which day the party is where, not only the current place.
   - *One seed for all places.* A storm then comes everywhere on the same day, only as snow in the mountains, and places near each other make sense together.
@@ -275,4 +276,4 @@ Before the release:
 
 ## Out of scope
 
-Nested events, import from other plugins, the transition from the Julian to the Gregorian calendar.
+Nested events, events in the text of a note (Calendarium reads them from `<span>` elements; here an event can open its note at a heading instead, without reading the text of every note), import from other plugins, the transition from the Julian to the Gregorian calendar.

@@ -1,4 +1,5 @@
-import { type App, type HoverParent, Keymap, Menu, type TFile, setIcon } from "obsidian";
+import { type App, type HoverParent, Menu, type TFile, setIcon } from "obsidian";
+import { noteLink, openNote } from "../events/event-link";
 import type CustomCalendarsPlugin from "../main";
 import { type CalendarEntry, type CustomCalendarsSettings, calendarProblems } from "../settings/data";
 import { displayName } from "../ui/fields";
@@ -33,13 +34,13 @@ export function renderMessage(parent: HTMLElement, title: string, lines: string[
   for (const line of lines) el.createDiv({ text: line });
 }
 
-/** A click opens the note (with Ctrl or the middle button in a new tab), hovering shows a preview. */
-export function linkToNote(app: App, hoverParent: HoverParent, el: HTMLElement, file: TFile): void {
+/** A click opens the note (with Ctrl or the middle button in a new tab), hovering shows a preview. Both at the heading, if there is one. */
+export function linkToNote(app: App, hoverParent: HoverParent, el: HTMLElement, file: TFile, heading?: string): void {
   const open = (evt: MouseEvent): void => {
     if (evt.button !== 0 && evt.button !== 1) return;
     evt.preventDefault();
     evt.stopPropagation(); // in the grid, the click would also select the day
-    void app.workspace.openLinkText(file.path, "", Keymap.isModEvent(evt));
+    openNote(app, evt, file, heading);
   };
   el.addEventListener("click", open);
   el.addEventListener("auxclick", open);
@@ -49,7 +50,7 @@ export function linkToNote(app: App, hoverParent: HoverParent, el: HTMLElement, 
       source: HOVER_SOURCE,
       hoverParent,
       targetEl: el,
-      linktext: file.path,
+      linktext: noteLink(app, file, heading),
     });
   });
 }

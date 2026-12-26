@@ -152,6 +152,8 @@ Add an event from the calendar, from the day view, or with the commands **Add ev
 
 In the note, events appear as labels in the `event` property. Select a label to edit the event, or the plus button to add another one. The same labels work in the table view of Bases.
 
+One note can have several events, for example a record of a whole session. With **Heading** in the form, the note opens at that heading when you select the event in a calendar. The form suggests the headings of the note, and you can type one that you will write later. When the note does not have the heading, for example after you rename it, the label of the event has a warning and the note opens at the beginning.
+
 If you prefer to write events by hand, this is the format. Only `date` and `calendar` are required:
 
 ```yaml
@@ -159,6 +161,7 @@ event:
   - date: { year: 996, month: 3, day: 11 }
     end: { year: 996, month: 3, day: 13 }
     name: Great Moons Glory
+    heading: The first night
     category: Religious Holidays
     calendar: Greyhawk
     repeat: { every: 1, unit: year }
@@ -170,7 +173,7 @@ event:
 - A yearly event on a leap day, such as February 29, is left out in the other years. With `missing: lastDay` in `repeat`, it moves to the last day of the month instead. The form offers the same choice.
 - In notes, the year before year 1 is always 0, even in an era without a year 0. So 44 BC is `-43` and CY -1 is `0`. The form converts this for you.
 - Without `calendar`, the event is not shown in any calendar and its label in the note has a warning. Select the label to choose a calendar.
-- `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
+- `heading` is a heading in the same note where the note opens. Without it, the note opens at the beginning. of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
 
 When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
 

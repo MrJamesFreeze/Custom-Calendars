@@ -206,5 +206,7 @@ export interface EventEntry {
   calendar?: string;
   /** Displayed name. When missing, the name of the file is used. */
   name?: string;
+  /** A heading in the same note where the note opens. When missing, it opens at the beginning. */
+  heading?: string;
   category?: string;
 }

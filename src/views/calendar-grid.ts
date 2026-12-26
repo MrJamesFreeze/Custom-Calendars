@@ -1,4 +1,4 @@
-import { type HoverParent, Keymap, Menu } from "obsidian";
+import { type HoverParent, Menu } from "obsidian";
 import { compareDates, isOutsideWeek } from "../core/calendar";
 import { shortName } from "../core/editing";
 import { dayOfEvent, occurrenceOn } from "../core/events";
@@ -10,6 +10,7 @@ import { WIND_NAMES, formatDegrees, formatWeather } from "../core/weather-format
 import { type DayLines, layoutWeek, limitLines } from "../core/week-layout";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems } from "../events/event-actions";
+import { openNote } from "../events/event-link";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
 import { weatherIcon } from "../ui/weather-icon";
@@ -219,7 +220,7 @@ export class CalendarGrid {
     }
     this.hoverTogether(el, `${event.file.path}/${event.index}/${occurrenceOn(calendar, event.entry, date)?.start ?? ""}`);
     if (event.color !== undefined) el.setCssProps({ "--custom-calendars-event": event.color });
-    linkToNote(this.plugin.app, this.hoverParent, el, event.file);
+    linkToNote(this.plugin.app, this.hoverParent, el, event.file, event.entry.heading);
     el.addEventListener("contextmenu", (evt) => {
       evt.preventDefault();
       evt.stopPropagation(); // otherwise the menu of the day would open as well
@@ -262,7 +263,7 @@ export class CalendarGrid {
         item
           .setTitle(`Open ${event.name}`)
           .setIcon("file-text")
-          .onClick((e) => void plugin.app.workspace.openLinkText(event.file.path, "", Keymap.isModEvent(e))),
+          .onClick((e) => openNote(plugin.app, e, event.file, event.entry.heading)),
       );
     }
     menu.showAtMouseEvent(evt);

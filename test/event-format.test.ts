@@ -12,6 +12,7 @@ const full: EventEntry = {
   date: d(996, 1, 4),
   end: d(996, 1, 5),
   name: "Mass",
+  heading: "The Mass",
   category: "Miscellaneous Events",
   calendar: "Greyhawk",
   repeat: { every: 2, unit: "week", until: d(996, 16, 28) },
@@ -25,13 +26,33 @@ describe("eventToYaml", () => {
   });
 
   it("leaves out empty fields and keeps a stable order", () => {
-    expect(Object.keys(eventToYaml(full))).toEqual(["date", "end", "name", "category", "calendar", "repeat"]);
+    expect(Object.keys(eventToYaml(full))).toEqual(["date", "end", "name", "heading", "category", "calendar", "repeat"]);
     expect(eventToYaml({ date: d(1, 1, 1) })).toEqual({ date: d(1, 1, 1) });
   });
 
   it("keeps unknown keys of the edited event but drops cleared ones", () => {
     const original = { ...eventToYaml(full), location: "Niole Dra" };
     expect(eventToYaml({ date: d(996, 1, 6) }, original)).toEqual({ date: d(996, 1, 6), location: "Niole Dra" });
+  });
+});
+
+describe("heading of an event", () => {
+  it("can be copied from the note with the marks before it", () => {
+    const heading = (value: unknown): unknown => {
+      const entry = parseEntry({ date: d(996, 1, 1), heading: value });
+      return typeof entry === "string" ? entry : entry.heading;
+    };
+    expect(["Bridge", " ## Bridge ", "#Bridge", 12, "##", "", null, undefined, [1]].map(heading)).toEqual([
+      "Bridge",
+      "Bridge",
+      "Bridge",
+      "12",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 });
 

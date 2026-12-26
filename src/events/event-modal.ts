@@ -1,5 +1,6 @@
-import { type App, Modal, Setting, type TFile } from "obsidian";
+import { type App, Modal, Setting, type TFile, parseFrontMatterAliases } from "obsidian";
 import { addDays, compareDates, isLeapDay, isValidDate } from "../core/calendar";
+import { parseHeading } from "../core/event-parsing";
 import { type EventProblem, findEventProblems } from "../core/events";
 import type { CalDate, EventEntry, Repeat, RepeatUnit } from "../core/types";
 import {
@@ -13,8 +14,9 @@ import {
 } from "../settings/data";
 import { dateFields } from "../ui/date-fields";
 import { FORM_CLASS, invalidField, numberField, selectField, setFieldError, textField } from "../ui/fields";
-import { AliasSuggest } from "../ui/alias-suggest";
+import { TextSuggest } from "../ui/text-suggest";
 import { NoteSuggest } from "../ui/note-suggest";
+import { MISSING_HEADING, hasHeading, headingsOf } from "./event-link";
 import { noteNameProblem } from "./note-events";
 import { UNKNOWN_CATEGORY } from "./unknown-category";
 
@@ -49,6 +51,7 @@ export class EventModal extends Modal {
   private date: CalDate;
   private end: CalDate | undefined;
   private name: string;
+  private heading: string;
   private category: string | undefined;
   private unit: RepeatUnit | undefined;
   private every: number;
@@ -57,6 +60,8 @@ export class EventModal extends Modal {
 
   private noteName = "";
   private noteFile: TFile | undefined;
+  /** Tells below the heading whether the note has it. */
+  private describeHeading: () => void = () => undefined;
   /** Visible only for a yearly event on a leap day. */
   private missingRow: Setting | undefined;
   /** Fields that show a problem of the event as a whole, such as an end before the start. */
@@ -77,6 +82,7 @@ export class EventModal extends Modal {
     this.date = entry?.date ?? options.date;
     this.end = entry?.end;
     this.name = entry?.name ?? "";
+    this.heading = entry?.heading ?? "";
     this.category = entry?.category;
     this.unit = entry?.repeat?.unit;
     this.every = entry?.repeat?.every ?? 1;
@@ -116,9 +122,12 @@ export class EventModal extends Modal {
         this.clearError(); // it can be the name of the note too
       },
     );
-    new AliasSuggest(this.app, name, () => options.note ?? this.noteFile, (alias) => {
+    const aliases = (): string[] =>
+      (this.file === undefined ? null : parseFrontMatterAliases(this.app.metadataCache.getFileCache(this.file)?.frontmatter)) ?? [];
+    new TextSuggest(this.app, name, aliases, (alias) => {
       this.name = alias;
     });
+    this.renderHeading();
 
     // Calendars with an error in their definition are not offered, a date could not be entered in them.
     const calendars = options.settings.calendars.filter(
@@ -198,15 +207,41 @@ export class EventModal extends Modal {
       this.noteFile = undefined; // once the text is changed, this is no longer the selected note
       this.clearError();
       describe();
+      this.describeHeading();
     });
     this.fields.note = input;
     new NoteSuggest(this.app, input, (file) => {
       this.noteName = file.basename;
       this.noteFile = file;
       describe();
+      this.describeHeading();
     });
   }
 
+  /** The note that the event is in, or will be in. Undefined for a note that does not exist yet. */
+  private get file(): TFile | undefined {
+    return this.options.note ?? this.noteFile;
+  }
+
+  private renderHeading(): void {
+    const setting = new Setting(this.contentEl).setName("Heading");
+    this.describeHeading = (): void => {
+      const { file } = this;
+      const heading = parseHeading(this.heading);
+      const isMissing = file !== undefined && heading !== undefined && !hasHeading(this.app, file, heading);
+      // Not an error: the heading may be written later.
+      setting.setDesc(isMissing ? `${MISSING_HEADING(heading)}, so it opens at the beginning.` : "Optional. Where in the note the event opens.");
+    };
+    this.describeHeading();
+    const input = textField(setting, { label: "Heading" }, this.heading, (value) => {
+      this.heading = value;
+    });
+    input.addEventListener("change", () => this.describeHeading()); // only after leaving the field, not after every letter
+    new TextSuggest(this.app, input, () => (this.file === undefined ? [] : headingsOf(this.app, this.file)), (heading) => {
+      this.heading = heading;
+      this.describeHeading();
+    });
+  }
   /** A toggle and a date below it, which is visible only when the toggle is on. */
   private renderOptionalDate(
     toggleName: string,
@@ -348,6 +383,8 @@ export class EventModal extends Modal {
     const entry: EventEntry = { date: this.date, calendar: this.calendar.calendar.name };
     if (this.end !== undefined && compareDates(this.end, this.date) !== 0) entry.end = this.end;
     if (this.name.trim() !== "") entry.name = this.name.trim();
+    const heading = parseHeading(this.heading);
+    if (heading !== undefined) entry.heading = heading;
     if (this.category !== undefined) entry.category = this.category;
     if (this.unit !== undefined) {
       entry.repeat = { every: this.every, unit: this.unit };
