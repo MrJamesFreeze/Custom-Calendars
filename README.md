@@ -200,6 +200,10 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.21.0
+
+- A calendar can be exported to a file and imported from it, for a backup, another vault or a friend. **Export** is next to every calendar in the settings, **Import from file** is above the list. Events are not in the file, they stay in your notes.
+
 ### 0.20.1
 
 - Commands that change the current date or the default calendar are faster, because open calendars are redrawn only once. You notice it mainly in a year of full months.
