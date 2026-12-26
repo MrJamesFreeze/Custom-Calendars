@@ -7,7 +7,7 @@ import { EVENT_PROPERTY_TYPE, registerEventWidget } from "./events/property-widg
 import { type CustomCalendarsSettings, defaultSettings, normalizeSettings } from "./settings/data";
 import { type NameSnapshot, takeNames } from "./settings/renames";
 import { CustomCalendarsSettingTab } from "./settings/tab";
-import { CalendarState } from "./state";
+import { CalendarState, type Selection } from "./state";
 import { BASES_VIEW_TYPE, CalendarBasesView, basesViewOptions } from "./views/bases-view";
 import { CalendarView } from "./views/calendar-view";
 import { DayView } from "./views/day-view";
@@ -121,12 +121,15 @@ export default class CustomCalendarsPlugin extends Plugin {
     this.state.shutDown();
   }
 
-  /** Saves the settings in a moment (once typing stops) and redraws the views. Called after every change of calendars. */
-  requestSave(): void {
+  /**
+   * Saves the settings in a moment (once typing stops) and redraws the views. Called after every change of calendars.
+   * The views can turn to a selected day at the same time.
+   */
+  requestSave(selection?: Selection): void {
     this.unsaved = true;
     this.debouncedSave();
     this.eventIndex.reset();
-    this.state.calendarsChanged();
+    this.state.calendarsChanged(selection);
   }
 
   /** Saves the settings immediately. Does not write when nothing changed, so that it does not overwrite a file that sync, for example, has changed in the meantime. */

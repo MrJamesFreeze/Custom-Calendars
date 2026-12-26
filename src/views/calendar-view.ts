@@ -47,7 +47,12 @@ export class CalendarView extends ItemView implements HoverParent {
         this.render();
       }),
     );
-    this.registerEvent(state.onCalendarsChanged(() => this.render()));
+    this.registerEvent(
+      state.onCalendarsChanged((isNewSelection) => {
+        if (isNewSelection) this.calendar.followSelected();
+        this.render();
+      }),
+    );
     this.registerEvent(eventIndex.onChange(() => this.render()));
     this.render();
   }

@@ -25,8 +25,7 @@ export function addCurrentDateCommands(plugin: CustomCalendarsPlugin): void {
   const setCurrent = (entry: CalendarEntry, date: CalDate): void => {
     const cal = entry.calendar;
     cal.current = date;
-    state.select(entry, date); // open views show the new day
-    plugin.requestSave();
+    plugin.requestSave({ entry, date }); // open views show the new day
     announce(`${displayName(cal.name)}: ${formatDate(cal, date)}`); // no view has to be open
   };
   const move = (entry: CalendarEntry, days: number): void =>
@@ -93,8 +92,7 @@ export function addCurrentDateCommands(plugin: CustomCalendarsPlugin): void {
         const { settings } = plugin;
         new CalendarModal(app, settings, "Change default calendar to…", (entry) => {
           settings.defaultCalendarId = entry.id;
-          state.select(entry, state.getSelected(entry)); // open views turn to it
-          plugin.requestSave();
+          plugin.requestSave({ entry, date: state.getSelected(entry) }); // open views turn to it
           announce(`Default calendar: ${displayName(entry.calendar.name)}`);
         }).open();
       }

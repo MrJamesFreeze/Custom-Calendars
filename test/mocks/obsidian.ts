@@ -343,3 +343,15 @@ export abstract class FuzzySuggestModal<T> extends Modal {
   abstract getItemText(item: T): string;
   abstract onChooseItem(item: T): void;
 }
+
+export class Events {
+  private readonly callbacks: { name: string; callback: (...data: unknown[]) => unknown }[] = [];
+  on(name: string, callback: (...data: unknown[]) => unknown): object {
+    const ref = { name, callback };
+    this.callbacks.push(ref);
+    return ref;
+  }
+  trigger(name: string, ...data: unknown[]): void {
+    for (const ref of this.callbacks) if (ref.name === name) ref.callback(...data);
+  }
+}

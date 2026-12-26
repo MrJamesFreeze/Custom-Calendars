@@ -24,7 +24,7 @@ function setUp(...calendars: CalendarEntry[]) {
   const commands = new Map<string, Command>();
   const plugin = {
     settings: { ...defaultSettings(), calendars, defaultCalendarId: calendars[0]?.id ?? null },
-    state: { getSelected: (entry: CalendarEntry) => entry.calendar.current, select: vi.fn() },
+    state: { getSelected: (entry: CalendarEntry) => entry.calendar.current },
     requestSave: vi.fn(),
     addCommand: (command: Command) => commands.set(command.id, command),
   };
@@ -62,8 +62,7 @@ describe("commands for the current date", () => {
     expect(openedModals).toHaveLength(0);
     expect(entry.calendar.current).toEqual({ year: 996, month: 2, day: 20 });
     expect(other.calendar.current).toEqual({ year: 2026, month: 1, day: 1 });
-    expect(plugin.state.select).toHaveBeenCalledWith(entry, entry.calendar.current);
-    expect(plugin.requestSave).toHaveBeenCalledOnce();
+    expect(plugin.requestSave).toHaveBeenCalledExactlyOnceWith({ entry, date: entry.calendar.current });
     run("previous-day-default-calendar");
     expect(entry.calendar.current).toEqual({ year: 996, month: 2, day: 19 });
   });
@@ -132,7 +131,7 @@ describe("commands for the current date", () => {
     run("change-default-calendar");
     picker().onChooseItem(other);
     expect(plugin.settings.defaultCalendarId).toBe("gregorian");
-    expect(plugin.state.select).toHaveBeenCalledWith(other, other.calendar.current);
+    expect(plugin.requestSave).toHaveBeenCalledExactlyOnceWith({ entry: other, date: other.calendar.current });
     expect(notices()).toEqual(["Default calendar: Gregorian"]);
     run("next-day-default-calendar");
     expect(other.calendar.current.day).toBe(2);

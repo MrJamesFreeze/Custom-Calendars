@@ -3,6 +3,12 @@ import { isValidDate } from "./core/calendar";
 import type { CalDate } from "./core/types";
 import { type CalendarEntry, type CustomCalendarsSettings, findEntry } from "./settings/data";
 
+/** A day in one of the calendars. */
+export interface Selection {
+  entry: CalendarEntry;
+  date: CalDate;
+}
+
 /**
  * Shared state of the calendar view and the day view: which day is selected in which calendar.
  * A calendar in Bases has a selected day of its own (src/views/bases-view.ts).
@@ -28,9 +34,13 @@ export class CalendarState extends Events {
   }
 
   select(entry: CalendarEntry, date: CalDate): void {
+    this.remember({ entry, date });
+    this.trigger("select", entry.id);
+  }
+
+  private remember({ entry, date }: Selection): void {
     this.selected.set(entry.id, date);
     this.activeId = entry.id;
-    this.trigger("select", entry.id);
   }
 
   /** Called after a day is selected; receives the id of the calendar in which it was selected. */
@@ -47,12 +57,16 @@ export class CalendarState extends Events {
     return this.on("shutdown", callback);
   }
 
-  /** Announces that calendars changed in the settings (including the current date). */
-  calendarsChanged(): void {
-    this.trigger("calendars");
+  /**
+   * Announces that calendars changed (including the current date). When a day should be selected at the same time,
+   * it comes with it, so that the views are redrawn once and not twice.
+   */
+  calendarsChanged(selection?: Selection): void {
+    if (selection !== undefined) this.remember(selection);
+    this.trigger("calendars", selection !== undefined);
   }
 
-  onCalendarsChanged(callback: () => void): EventRef {
-    return this.on("calendars", callback);
+  onCalendarsChanged(callback: (isNewSelection: boolean) => void): EventRef {
+    return this.on("calendars", (isNewSelection) => callback(isNewSelection === true));
   }
 }
