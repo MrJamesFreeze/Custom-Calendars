@@ -203,6 +203,10 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.22.1
+
+- The plugin can be downloaded ready to use from its releases on GitHub, or installed with BRAT. You no longer have to build it yourself. Nothing changes in the plugin itself.
+
 ### 0.22.0
 
 - An event can have a **Heading**, and its note then opens there. This helps when one note has several events, such as a record of a whole session. The form suggests the headings of the note with their levels.
