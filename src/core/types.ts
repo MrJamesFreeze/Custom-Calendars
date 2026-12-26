@@ -141,7 +141,7 @@ export interface MoonDef {
   offset: number;
   /** Only for a moon that does not wax and wane evenly. Without it, the phases are always a quarter of the cycle apart. */
   phaseDays?: PhaseDays;
-  /** For a moon that does not wax and wane at all (Ruidus in Exandria). The cycle and the offset are then not used. */
+  /** For a moon that does not wax and wane at all. The cycle and the offset are then not used. */
   alwaysFull?: boolean;
   faceColor: string;
   shadowColor: string;

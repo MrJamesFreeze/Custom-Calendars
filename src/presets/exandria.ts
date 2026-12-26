@@ -40,11 +40,12 @@ export const exandria: CalendarDef = {
     { name: "Autumn", color: SEASON_COLORS.autumn, month: 8, day: 3 },
     { name: "Winter", color: SEASON_COLORS.winter, month: 11, day: 2 },
   ],
-  // Catha takes from 30 to 40 days, and no book gives the date of a full moon. Both numbers follow Fantasy Calendar.
-  // Ruidus has no phases: whenever it is in the sky, it is full. Its orbit takes half a year.
+  // Tal'Dorei Campaign Setting Reborn gives Catha a cycle of about a month and Ruidus an orbit of half a year, so it is rarely
+  // full. It gives no dates. Catha follows Fantasy Calendar. Ruidus is full in the middle of the time when it was seen in
+  // 836 PD, from Misuthar 22 to Unndilar 26. Its sudden flares cannot be computed.
   moons: [
-    { name: "Catha", cycle: 33, offset: 7, faceColor: "#eaf1fa", shadowColor: "#000000" },
-    { name: "Ruidus", cycle: 164, offset: 0, alwaysFull: true, faceColor: "#a63d33", shadowColor: "#000000" },
+    { name: "Catha", cycle: 33, offset: 7, faceColor: "#eef1f5", shadowColor: "#000000" },
+    { name: "Ruidus", cycle: 164, offset: 16, faceColor: "#a63d33", shadowColor: "#000000" },
   ],
   categories: [],
   current: { year: 836, month: 1, day: 1 },

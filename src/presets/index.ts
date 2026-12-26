@@ -43,7 +43,7 @@ export const presets: readonly Preset[] = [
   },
   {
     title: "Exandria",
-    desc: "Dungeons & Dragons, Critical Role. Eleven months from 27 to 32 days long, bright Catha, and Ruidus, which is always full.",
+    desc: "Dungeons & Dragons, Critical Role. Eleven months from 27 to 32 days long, and two moons: silver Catha and the rarely full Ruidus.",
     create: () => structuredClone(exandria),
   },
   {

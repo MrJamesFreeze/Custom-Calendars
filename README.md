@@ -43,7 +43,7 @@ You can change anything in them after you add them.
 | **Faerûn** | the Calendar of Harptos, with Shieldmeet and the phases of Selûne as in the official table |
 | **Eberron** | the calendar of Galifar in 998 YK, with all twelve moons. Their cycles come from the calendar tool that Wizards of the Coast made in 2004. |
 | **Krynn** | Dragonlance: the Solamnic calendar of *Shadow of the Dragon Queen*. The Night of the Eye comes every year and a half, counted from the one in *Brothers Majere*. |
-| **Exandria** | Critical Role: the calendar of Tal'Dorei and Wildemount in 836 PD. No book says which weekday a date falls on or when Catha is full, so these follow fan calendars. |
+| **Exandria** | Critical Role: the calendar of Tal'Dorei and Wildemount in 836 PD. No book says which weekday a date falls on or when the moons are full, so the weekdays and Catha follow fan calendars, and Ruidus the time when it was seen that year. |
 | **Tamriel** | The Elder Scrolls: the beginning of *Skyrim*, with all six eras |
 
 ## Views
