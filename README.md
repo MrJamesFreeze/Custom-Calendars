@@ -175,6 +175,11 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.17.1
+
+- A ready-made calendar of Exandria, the world of Critical Role.
+- A moon can be always full, for those that do not wax and wane, such as Ruidus. The switch is in the window with the phases of a moon.
+
 ### 0.17.0
 
 - Three more ready-made calendars: Eberron with its twelve moons, Krynn from Dragonlance, and Tamriel from The Elder Scrolls. They are offered in a window that says what each of them is.
