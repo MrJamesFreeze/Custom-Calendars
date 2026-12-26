@@ -176,6 +176,10 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.19.1
+
+- Nothing changes in the plugin itself. Only the measurement of its speed for developers is more reliable, it no longer slows down when its window is behind the others.
+
 ### 0.19.0
 
 - A year can be shown as full months below each other, with events and weather. Choose **Full months** next to the date, **Overview** is the look from before. Every calendar view and every base remembers its own.
