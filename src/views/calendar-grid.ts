@@ -75,7 +75,7 @@ export class CalendarGrid {
       else {
         const day = this.drawDay(row, cell, shortWeekday(this.entry.calendar, i));
         if (isOnlyWeek) this.drawWeather(day, cell.date);
-        this.drawEvents(day, cell, days[i]);
+        this.drawEvents(day, cell, days[i], isOnlyWeek);
       }
     });
     const firstDay = row.querySelector<HTMLElement>(".custom-calendars-day:not(.mod-empty)");
@@ -149,7 +149,12 @@ export class CalendarGrid {
    * Events of one day. An event lasting several days is one bar, stretched from its first day over the others
    * (styles.css). Those have the event too, but invisible: it keeps the line free and a narrow week shows it.
    */
-  private drawEvents(day: HTMLElement, cell: DayCell<CalendarEvent>, content: DayLines<CalendarEvent> | undefined): void {
+  private drawEvents(
+    day: HTMLElement,
+    cell: DayCell<CalendarEvent>,
+    content: DayLines<CalendarEvent> | undefined,
+    isOnlyWeek: boolean,
+  ): void {
     const { lines, hidden } = content ?? { lines: [], hidden: [] };
     const list = day.createDiv({ cls: "custom-calendars-day-events" });
     // A narrow month does not show the names of events, a tooltip has to do. It is set on pointerover, because Obsidian
@@ -171,7 +176,8 @@ export class CalendarGrid {
     }
     if (hidden.length === 0) return;
     // A narrow week has its days below each other and room for everything, so it shows these instead of their number.
-    for (const event of hidden) this.drawEvent(list, event, cell.date, 0).addClass("mod-over-limit");
+    // A month never does. There may be hundreds of them, so it does not even create them.
+    if (isOnlyWeek) for (const event of hidden) this.drawEvent(list, event, cell.date, 0).addClass("mod-over-limit");
     this.drawMore(list, cell, hidden);
   }
 
