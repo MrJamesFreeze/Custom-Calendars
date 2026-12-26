@@ -6,7 +6,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 
 ## Features
 
-- **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, several eras including years that count down, such as 44 BC.
+- **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, months that exist only in some years, festivals outside the week, several eras including years that count down, such as 44 BC.
 - **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread.
 - **Weather.** Generated for every day from its season, with rain and cold that last several days. Set any day by hand, and the days around it follow.
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
@@ -27,7 +27,7 @@ When you update it, replace these files but keep `data.json`, which holds your c
 
 ## Getting started
 
-1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one: Gregorian or Greyhawk (the version with seven-day festivals and 364 days in a year).
+1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one: Gregorian, Greyhawk (the version with seven-day festivals and 364 days in a year), or Faerûn (the Calendar of Harptos with Shieldmeet and Selûne).
 2. Select the calendar icon in the ribbon, or run the command **Open calendar view**.
 3. Select the plus button in the calendar, or right-click a day and choose **Add event**.
 4. Double-click a day to open the day view.
@@ -133,6 +133,8 @@ event:
 
 - Months are numbered from 1 in the order they have in the settings, including festivals. If you change their order later, events stay on the number, not on the name.
 - `repeat` accepts `day`, `week`, `month` and `year`, and an optional `until` date.
+- An event repeated by weeks keeps its weekday. Days outside the week, such as Midwinter in Faerûn, are not counted, and such an event cannot start on them.
+- A yearly event on a leap day, such as February 29, is left out in the other years. With `missing: lastDay` in `repeat`, it moves to the last day of the month instead. The form offers the same choice.
 - The year before year 1 is 0, so 44 BC is `-43`. The form converts this for you.
 - Without `calendar`, the event belongs to the default calendar.
 - `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
@@ -158,6 +160,15 @@ The plugin works entirely offline. It does not collect any data and does not tou
 The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
+
+### 0.16.0
+
+- A ready-made calendar of Faerûn, with Shieldmeet and the phases of Selûne.
+- A month can exist only in some years: give it 0 days and some leap days.
+- A month can be outside the week. Its days have no weekday, and events repeated by weeks skip them.
+- **Changed:** a yearly event on a leap day, such as February 29, is left out in the other years. It used to move to the last day of the month, which you can now choose in the form.
+- The weather is shown in months too, when they are wide enough.
+- When days are narrow, weekdays get their short names and the weather keeps only its icon, so nothing overlaps.
 
 ### 0.15.1
 
@@ -276,6 +287,6 @@ Made by [Jakub Frýz](https://github.com/MrJamesFreeze).
 
 Inspired by [Calendarium](https://github.com/javalent/calendarium) and by the property labels of [Leaflet bases](https://github.com/requiae/obsidian-leaflet-bases-plugin). No code was taken from either.
 
-Greyhawk is a setting of Dungeons & Dragons by Wizards of the Coast. This plugin is an unofficial fan work and is not affiliated with or endorsed by them.
+Greyhawk and the Forgotten Realms, which Faerûn belongs to, are settings of Dungeons & Dragons by Wizards of the Coast. This plugin is an unofficial fan work and is not affiliated with or endorsed by them.
 
 Released under the [MIT license](LICENSE).
