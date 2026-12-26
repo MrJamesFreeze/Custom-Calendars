@@ -176,6 +176,12 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.19.0
+
+- A year can be shown as full months below each other, with events and weather. Choose **Full months** next to the date, **Overview** is the look from before. Every calendar view and every base remembers its own.
+- The date, the buttons and the names of weekdays stay at the top while you scroll. In the day view, the date stays above a long list of events.
+- No more tooltips on the choice of a week, month or year and on the choice of a calendar, where they only got in the way.
+
 ### 0.18.0
 
 - A moon can have a list of its own phases, in any order and each with its number of days. The switch **Custom phases** is in the window with the phases of a moon.
