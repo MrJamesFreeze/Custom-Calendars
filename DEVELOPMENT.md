@@ -61,9 +61,17 @@ After building, turn the plugin off and on in Obsidian to load the new version.
 
 ## Performance
 
-`npm run perf` starts a separate Obsidian with a temporary vault of 1500 notes and 800 events and measures how long the views take to draw, whether writing in a note freezes anything, and what stays in the memory. It takes about a minute, needs a fresh `npm run build`, and does not touch your vaults. When something is over its limit, it ends with an error; the limits are at the top of `scripts/perf.mjs`.
+`npm run perf` starts a separate Obsidian with a temporary vault of 1500 notes and 1200 events and measures how long the views take to draw, whether writing in a note freezes anything, and what stays in the memory. It takes about a minute, needs a fresh `npm run build`, and does not touch your vaults. When something is over its limit, it ends with an error; the limits are at the top of `scripts/perf.mjs`.
 
 Run it before every major or minor version, not before a patch. A limit should be raised only on purpose, with a reason in the commit.
+
+Look for optimizations at the same time, because a check that passes only says that nothing it measures is slow:
+
+- Which numbers are the closest to their limits, or worse than in the previous version?
+- What does the check not measure? Repeating events in a calendar with leap years were eight times slower than in Greyhawk, and nobody knew until they were measured. Add such a case to the check.
+- Is there code that nothing uses, that only tests use, or that is written twice? Is a file too long to find one's way in it?
+
+The result is a list of proposals with measured numbers. They are done only after the author agrees.
 
 Views redraw only when something they show has changed. Obsidian announces every change of every note, so `event-index.ts` and `bases-view.ts` first compare the events with the last ones.
 
@@ -115,8 +123,8 @@ src/ui/                  shared elements
   confirm-modal.ts       confirmation
 src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
-  calendar-page.ts       page of a calendar and its subpages (weekdays, months, eras, seasons, moons, categories)
-  weather-page.ts        subpage with the weather
+  calendar-page.ts       page of a calendar with its name, current date and links to subpages
+  *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather, categories
   page-parts.ts          what the pages have in common
   leap-modal.ts          window with the leap days of one month
   phases-modal.ts        window with the uneven phases of one moon
@@ -133,9 +141,9 @@ src/core/                pure calendar logic, without Obsidian
   names.ts               what items without a name are called ("Season 2")
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
-src/fixtures/greyhawk.ts test data: the Greyhawk preset in a running campaign
 scripts/perf.mjs         performance check in a real Obsidian
-test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian
+test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian,
+                         test/greyhawk-campaign.ts is the Greyhawk preset in a running campaign
 ```
 
 ## How the settings work
@@ -182,6 +190,18 @@ The labels in the `event` property use a list of types that is not in the public
 - **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
 - **Non-months**, see below. Low priority.
 - **Moving events after months are reordered.** Low priority. An event stores the position of its month, so after months are moved, inserted or deleted, events in notes point to a different month. After the settings close, the plugin should offer to update the notes, the same way as after a renaming. Until then there is only a warning on the Months page.
+
+### Features that Calendarium has
+
+Found in its changelog on December 26, 2026, so the list may not be complete. Export and import of calendars are already above.
+
+- **Commands for the current date.** Move it by a day forward or back, and insert it into a note at the cursor. Small and useful while playing, so a good one to start with.
+- **Events in the text of a note.** Calendarium reads them from `<span>` elements. Now an event can only be in the property.
+- **Locations with their own weather.** For example a desert and a mountain in the same world, each with its own numbers for the seasons, and a choice of the current one.
+- **API for other plugins.** Reading calendars, the current date and events, and converting dates to text.
+- **Undo and redo in the settings of a calendar.** Now every change is saved right away and only the deletion of a calendar asks first.
+
+A calendar inside a note, which Calendarium does with a code block, is covered by embedding a base.
 
 ### Non-months
 
@@ -231,4 +251,4 @@ Before the release:
 
 ## Out of scope
 
-Locations, nested events, import from other plugins, the transition from the Julian to the Gregorian calendar.
+Nested events, import from other plugins, the transition from the Julian to the Gregorian calendar.
