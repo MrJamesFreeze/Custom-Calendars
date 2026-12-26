@@ -107,7 +107,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
               .onClick(() => new PresetModal(this.app, (calendar) => this.addCalendar(calendar)).open()),
           (button) =>
             button
-              .setIcon("upload")
+              .setIcon("download") // into the vault
               .setTooltip("Import from file")
               .onClick(() => chooseFile(button.extraSettingsEl, (text) => this.importCalendar(text))),
         ],
@@ -331,7 +331,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
         this.addAndRename({ ...structuredClone(calendar), name: `${calendar.name} copy` });
       });
     new ExtraButtonComponent(el)
-      .setIcon("download")
+      .setIcon("upload") // out of the vault
       .setTooltip("Export")
       .onClick(() => void saveFile(this.app, row, calendarFileName(entry.calendar.name), calendarToText(entry.calendar)));
     new ExtraButtonComponent(el)

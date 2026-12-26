@@ -15,19 +15,19 @@ export function calendarToText(calendar: CalendarDef): string {
 
 /** The calendar from the text of a file, or a sentence for the user why it cannot be read. */
 export function calendarFromText(text: string): CalendarDef | string {
-  const notOurs = "This file is not a calendar exported from this plugin.";
+  const invalid = "This file is not valid.";
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return notOurs;
+    return invalid;
   }
-  if (typeof data !== "object" || data === null) return notOurs;
+  if (typeof data !== "object" || data === null) return invalid;
   const { format, version, calendar } = data as Record<string, unknown>;
-  if (format !== FORMAT || typeof version !== "number") return notOurs;
+  if (format !== FORMAT || typeof version !== "number") return invalid;
   if (version > VERSION) return "This file is from a newer version of the plugin. Update the plugin first.";
   // The file may have been edited by hand, so it gets the same checks as the saved settings.
-  return normalizeCalendar(calendar) ?? notOurs;
+  return normalizeCalendar(calendar) ?? invalid;
 }
 
 /** Name of the file without characters that some system does not allow. */

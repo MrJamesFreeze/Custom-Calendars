@@ -236,7 +236,7 @@ describe("list of calendars", () => {
       expect(document.contains(input)).toBe(false);
     };
     await choose("not a calendar");
-    expect(notices().at(-1)).toMatch(/not a calendar/);
+    expect(notices().at(-1)).toBe("This file is not valid.");
     expect(t.settings.calendars).toHaveLength(2);
 
     await choose(calendarToText(t.cal(0)));

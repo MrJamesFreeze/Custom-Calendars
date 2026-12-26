@@ -176,9 +176,9 @@ When you rename a calendar or a category, the plugin offers to update the notes 
 
 ## Export and import
 
-The download button next to a calendar in the settings saves the whole calendar to a file: months, eras, moons, weather, categories and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
+**Export**, the button with an arrow up next to a calendar in the settings, saves the whole calendar to a file: months, eras, moons, weather, categories and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
 
-To add a calendar from such a file, select the upload button above the list of calendars. When you already have a calendar of the same name, the new one gets a number, and nothing you have is overwritten.
+To add a calendar from such a file, select **Import from file**, the button with an arrow down above the list of calendars. When you already have a calendar of the same name, the new one gets a number, and nothing you have is overwritten.
 
 Events are not in the file, because they belong to your notes.
 

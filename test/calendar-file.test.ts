@@ -11,9 +11,9 @@ describe("a calendar in a file", () => {
   });
 
   it("refuses a file that is something else, with a reason", () => {
-    const notOurs = "This file is not a calendar exported from this plugin.";
+    const invalid = "This file is not valid.";
     const texts = ["", "{", "5", "null", "[]", "{}", '{"calendar":{}}', '{"format":"other","version":1,"calendar":{}}', '{"format":"custom-calendars","version":1,"calendar":[]}'];
-    for (const text of texts) expect(calendarFromText(text)).toBe(notOurs);
+    for (const text of texts) expect(calendarFromText(text)).toBe(invalid);
     expect(calendarFromText('{"format":"custom-calendars","version":2,"calendar":{}}')).toMatch(/newer version/);
   });
 
