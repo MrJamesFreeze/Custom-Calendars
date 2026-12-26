@@ -64,22 +64,27 @@ export function iconButton(parent: HTMLElement, icon: string, label: string, onC
 /** Name of the calendar at the top of a view. Shown only when there are several calendars; a click offers the others. */
 export function calendarSwitch(parent: HTMLElement, { settings, state }: CustomCalendarsPlugin, entry: CalendarEntry): void {
   if (settings.calendars.length <= 1) return;
-  const el = parent.createEl("button", {
-    cls: "custom-calendars-switch clickable-icon",
-    attr: { "aria-label": "Change calendar" },
-  });
-  el.createSpan({ text: displayName(entry.calendar.name) });
+  menuButton(
+    parent,
+    settings.calendars.map((other) => ({
+      title: displayName(other.calendar.name),
+      isChosen: other.id === entry.id,
+      choose: () => state.select(other, state.getSelected(other)),
+    })),
+  );
+}
+
+/**
+ * A choice from several things without the background of a dropdown: the chosen one and arrows, a click opens a menu.
+ * It has no aria-label, because Obsidian would make a tooltip of it and the text says enough.
+ */
+export function menuButton(parent: HTMLElement, options: { title: string; isChosen: boolean; choose: () => void }[]): void {
+  const el = parent.createEl("button", { cls: "custom-calendars-switch clickable-icon", attr: { "aria-haspopup": "menu" } });
+  el.createSpan({ text: options.find(({ isChosen }) => isChosen)?.title ?? "" });
   setIcon(el.createSpan(), "chevrons-up-down");
   el.addEventListener("click", (evt) => {
     const menu = new Menu();
-    for (const other of settings.calendars) {
-      menu.addItem((item) =>
-        item
-          .setTitle(displayName(other.calendar.name))
-          .setChecked(other.id === entry.id)
-          .onClick(() => state.select(other, state.getSelected(other))),
-      );
-    }
+    for (const { title, isChosen, choose } of options) menu.addItem((item) => item.setTitle(title).setChecked(isChosen).onClick(choose));
     menu.showAtMouseEvent(evt);
   });
 }
@@ -103,7 +108,7 @@ export function redraw(el: HTMLElement, draw: () => void, fallback: () => HTMLEl
 }
 
 /** The element that scrolls the given one, or the element itself. In Bases it is a part of the window around the calendar. */
-function scrollParent(el: HTMLElement): HTMLElement | null {
+export function scrollParent(el: HTMLElement): HTMLElement | null {
   for (let parent: HTMLElement | null = el; parent !== null; parent = parent.parentElement) {
     if (parent.scrollHeight > parent.clientHeight && /auto|scroll/.test(getComputedStyle(parent).overflowY)) return parent;
   }

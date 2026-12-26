@@ -15,7 +15,7 @@ import { openAddEvent } from "../events/event-actions";
 import type CustomCalendarsPlugin from "../main";
 import { type CalendarEntry, EVENTS_PER_DAY, findEntry, toEventsPerDay } from "../settings/data";
 import { displayName } from "../ui/fields";
-import { PeriodCalendar, isPeriod } from "./period-calendar";
+import { PeriodCalendar, isPeriod, isYearLayout } from "./period-calendar";
 import { isUsable, linkToNote, redraw, renderMessage } from "./shared";
 import { STALE_CLASS } from "./stale-views";
 import { openDayView } from "./view-types";
@@ -116,7 +116,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
   private source(entry: CalendarEntry, { events, issues }: ReturnType<typeof collectEvents>): string {
     return JSON.stringify([
       entry.id,
-      ["period", "showNames", "eventsPerDay", "showSeasons"].map((key) => this.config.get(key)),
+      ["period", "yearLayout", "showNames", "eventsPerDay", "showSeasons"].map((key) => this.config.get(key)),
       events.map((event) => ({ ...event, file: event.file.path })),
       issues.map(({ file, problem }) => [file.path, problem]),
     ]);
@@ -124,6 +124,7 @@ export class CalendarBasesView extends BasesView implements HoverParent {
 
   private render(): void {
     redraw(this.rootEl, () => this.draw(), () => this.rootEl.querySelector<HTMLElement>(".custom-calendars-grid"));
+    this.periodCalendar.settle();
   }
 
   private draw(): void {
@@ -149,12 +150,15 @@ export class CalendarBasesView extends BasesView implements HoverParent {
     const { events, issues } = collected;
     this.drawnSource = this.source(entry, collected);
     const period = config.get("period");
+    const yearLayout = config.get("yearLayout");
 
     this.periodCalendar.draw(rootEl, this.rendered, {
       entry,
       events,
       period: isPeriod(period) ? period : "month",
       setPeriod: (chosen) => config.set("period", chosen), // saved in the base file, like the other options of the view
+      yearLayout: isYearLayout(yearLayout) ? yearLayout : "overview",
+      setYearLayout: (chosen) => config.set("yearLayout", chosen),
       actions: {
         selected: this.selected,
         select: (date) => this.select(date),

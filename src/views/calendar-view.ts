@@ -1,7 +1,7 @@
 import { Component, type HoverParent, type HoverPopover, ItemView, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
 import { openAddEvent } from "../events/event-actions";
 import type CustomCalendarsPlugin from "../main";
-import { type Period, PeriodCalendar, isPeriod } from "./period-calendar";
+import { type Period, PeriodCalendar, type YearLayout, isPeriod, isYearLayout } from "./period-calendar";
 import { calendarSwitch, isUsable, redraw } from "./shared";
 import { CALENDAR_VIEW_TYPE, openDayView } from "./view-types";
 
@@ -17,6 +17,7 @@ export class CalendarView extends ItemView implements HoverParent {
   override navigation = false; // a sidebar panel does not belong to the Back/Forward history
 
   private period: Period = "month";
+  private yearLayout: YearLayout = "overview";
   private readonly calendar: PeriodCalendar;
   /** Lifetime of one drawing: whatever is registered on it is cleaned up at the next redraw. */
   private rendered = new Component();
@@ -52,18 +53,20 @@ export class CalendarView extends ItemView implements HoverParent {
   }
 
   override getState(): Record<string, unknown> {
-    return { ...super.getState(), period: this.period };
+    return { ...super.getState(), period: this.period, yearLayout: this.yearLayout };
   }
 
   override async setState(state: unknown, result: ViewStateResult): Promise<void> {
-    const period = typeof state === "object" && state !== null && "period" in state ? state.period : undefined;
+    const { period, yearLayout } = (state ?? {}) as Record<string, unknown>;
     if (isPeriod(period)) this.period = period;
+    if (isYearLayout(yearLayout)) this.yearLayout = yearLayout;
     await super.setState(state, result);
     this.render();
   }
 
   private render(): void {
     redraw(this.contentEl, () => this.draw(), () => this.contentEl.querySelector<HTMLElement>(".custom-calendars-grid"));
+    this.calendar.settle();
   }
 
   private draw(): void {
@@ -83,6 +86,11 @@ export class CalendarView extends ItemView implements HoverParent {
       period: this.period,
       setPeriod: (period) => {
         this.period = period;
+        void this.app.workspace.requestSaveLayout();
+      },
+      yearLayout: this.yearLayout,
+      setYearLayout: (layout) => {
+        this.yearLayout = layout;
         void this.app.workspace.requestSaveLayout();
       },
       actions: {

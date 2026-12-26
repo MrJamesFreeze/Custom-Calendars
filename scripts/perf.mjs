@@ -20,6 +20,7 @@ const LIMITS = {
   "calendar view, week (ms)": 50,
   "calendar view, month (ms)": 50,
   "calendar view, year (ms)": 250,
+  "calendar view, year of full months (ms)": 250,
   "calendar view, leap year with repeating events (ms)": 120,
   "day view (ms)": 30,
   "calendar in Bases, month (ms)": 150,
@@ -196,6 +197,12 @@ async function measure({ send, run }) {
   });
   await time("calendar view, week (ms)", () => { perf.calendar.period = "week"; return perf.median(() => perf.calendar.render()); });
   await time("calendar view, year (ms)", () => { perf.calendar.period = "year"; return perf.median(() => perf.calendar.render()); });
+  await time("calendar view, year of full months (ms)", () => {
+    perf.calendar.yearLayout = "months";
+    const result = perf.median(() => perf.calendar.render());
+    perf.calendar.yearLayout = "overview";
+    return result;
+  });
   await time("calendar view, leap year with repeating events (ms)", () => {
     const { state, settings } = perf.plugin;
     const [greyhawk, leap] = settings.calendars;

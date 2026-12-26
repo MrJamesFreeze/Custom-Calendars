@@ -11,11 +11,16 @@ import { fitDays } from "../ui/fit-days";
 import { fitText } from "../ui/fit-text";
 import { CalendarGrid, type DayActions } from "./calendar-grid";
 import { GoToDateModal } from "./go-to-date-modal";
-import { iconButton } from "./shared";
+import { iconButton, menuButton, scrollParent } from "./shared";
 
 const PERIODS = { week: "Week", month: "Month", year: "Year" };
 export type Period = keyof typeof PERIODS;
 export const isPeriod = (value: unknown): value is Period => typeof value === "string" && value in PERIODS;
+
+/** What a year looks like: small months next to each other, or full ones below each other. */
+const YEAR_LAYOUTS = { overview: "Overview", months: "Full months" };
+export type YearLayout = keyof typeof YEAR_LAYOUTS;
+export const isYearLayout = (value: unknown): value is YearLayout => typeof value === "string" && value in YEAR_LAYOUTS;
 
 /** What to draw. The calendar in Bases and the calendar view differ only in this. */
 export interface PeriodContent {
@@ -24,6 +29,8 @@ export interface PeriodContent {
   period: Period;
   /** Remembers the period that the user has chosen. */
   setPeriod: (period: Period) => void;
+  yearLayout: YearLayout;
+  setYearLayout: (layout: YearLayout) => void;
   actions: DayActions;
   eventsPerDay: number;
   showNames: boolean;
@@ -41,6 +48,8 @@ export class PeriodCalendar {
   /** A day in the visible week, month or year. Until the user turns elsewhere, it is the selected day. */
   private turnedTo: CalDate | undefined;
   private calendarId: string | undefined;
+  /** In a year of full months, the next drawing should scroll to the selected day, unless it is already visible. */
+  private mustReveal = true;
 
   constructor(
     private readonly plugin: CustomCalendarsPlugin,
@@ -52,6 +61,20 @@ export class PeriodCalendar {
   /** Returns to the selected day. */
   followSelected(): void {
     this.turnedTo = undefined;
+    this.mustReveal = true;
+  }
+
+  /** To be called after every drawing, once the view is scrolled where it was before. */
+  settle(): void {
+    if (!this.mustReveal) return;
+    const day = this.containerEl.querySelector<HTMLElement>(".mod-year-months .custom-calendars-day.is-selected");
+    const names = this.containerEl.querySelector(".mod-year-months > .mod-head");
+    const scroller = scrollParent(this.containerEl);
+    if (day === null || names === null || scroller === null) return;
+    this.mustReveal = false;
+    const { top, bottom } = day.getBoundingClientRect();
+    // Days scrolled above the names of weekdays are hidden below them.
+    if (bottom > scroller.getBoundingClientRect().bottom || top < names.getBoundingClientRect().bottom) day.scrollIntoView({ block: "center" });
   }
 
   /** `rendered` is the lifetime of this drawing. */
@@ -63,20 +86,34 @@ export class PeriodCalendar {
     if (this.turnedTo !== undefined && !isValidDate(entry.calendar, this.turnedTo)) this.turnedTo = undefined;
     const shown = this.turnedTo ?? actions.selected;
 
-    this.drawTop(root, content);
-    this.drawHeader(root, rendered, content, shown);
+    const isFullYear = content.period === "year" && content.yearLayout === "months";
+    // What is above the days stays visible while scrolling.
+    const pinned = root.createDiv({ cls: "custom-calendars-pinned" });
+    this.drawTop(pinned, content);
+    this.drawHeader(pinned, rendered, content, shown);
     const grid = this.drawPeriod(root, content, shown);
-    if (content.period !== "year") fitDays(rendered, grid);
+    this.pin(root, rendered, pinned, isFullYear);
+    if (content.period !== "year" || isFullYear) fitDays(rendered, grid);
     grid.addEventListener("keydown", (event) => this.onKeyDown(event, content, shown));
   }
 
   // ---------- Drawing ----------
 
+  /** Tells styles.css how tall the pinned part is, because the names of weekdays stay right below it. */
+  private pin(root: HTMLElement, rendered: Component, pinned: HTMLElement, isNeededNow: boolean): void {
+    const measure = (): void => root.setCssProps({ "--custom-calendars-pinned": `${pinned.getBoundingClientRect().height}px` });
+    // The observer measures it before the window is painted. Only `settle` needs it sooner, and measuring takes time.
+    if (isNeededNow) measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(pinned);
+    rendered.register(() => observer.disconnect());
+  }
+
   /** The line above the date: what is shown, and how much of it. */
   private drawTop(root: HTMLElement, content: PeriodContent): void {
     const top = root.createDiv({ cls: "custom-calendars-top" });
     content.drawTop?.(top);
-    const periods = top.createDiv({ cls: "custom-calendars-periods", attr: { role: "group", "aria-label": "Show" } });
+    const periods = top.createDiv({ cls: "custom-calendars-periods", attr: { role: "group" } });
     for (const [period, name] of Object.entries(PERIODS)) {
       const el = periods.createEl("button", { cls: "clickable-icon", text: name });
       el.toggleClass("is-active", period === content.period);
@@ -97,6 +134,19 @@ export class PeriodCalendar {
     title.addEventListener("click", () => new GoToDateModal(this.plugin.app, cal, shown, actions.select).open());
     fitText(rendered, text)();
 
+    if (period === "year") {
+      const layouts = Object.entries(YEAR_LAYOUTS).map(([layout, name]) => ({
+        title: name,
+        isChosen: layout === content.yearLayout,
+        choose: () => {
+          if (!isYearLayout(layout)) return;
+          content.setYearLayout(layout);
+          this.mustReveal = true;
+          content.redraw();
+        },
+      }));
+      menuButton(header, layouts);
+    }
     iconButton(header, "chevron-left", `Previous ${period}`, () => this.turn(content, shown, -1));
     iconButton(header, "calendar-check", "Go to current date", () => actions.select(cal.current));
     iconButton(header, "chevron-right", `Next ${period}`, () => this.turn(content, shown, 1));
@@ -106,11 +156,17 @@ export class PeriodCalendar {
   private drawPeriod(root: HTMLElement, content: PeriodContent, shown: CalDate): HTMLElement {
     const { entry, events, period, actions, eventsPerDay, showNames, showSeasons } = content;
     const cal = entry.calendar;
+    const isFullYear = period === "year" && content.yearLayout === "months";
     const drawing = new CalendarGrid(this.plugin, this.hoverParent, entry, actions);
-    const grid = drawing.createGrid(root, `mod-${period}`);
+    // Full months look the same as a single one.
+    const grid = drawing.createGrid(root, isFullYear ? "mod-month mod-year-months" : `mod-${period}`);
     if (!showSeasons) grid.removeClass("mod-seasons");
 
     if (period === "year") {
+      if (isFullYear) {
+        grid.toggleClass("mod-names", showNames);
+        drawing.drawWeekdays(grid, true);
+      }
       cal.months.forEach((_, i) => {
         const month = i + 1;
         if (monthLength(cal, shown.year, month) === 0) return;
@@ -120,7 +176,10 @@ export class PeriodCalendar {
           this.turnedTo = { year: shown.year, month, day: 1 };
           this.show(content, "month");
         });
-        for (const week of buildMonth(cal, events, shown.year, month)) drawing.drawSmallWeek(el, week);
+        for (const week of buildMonth(cal, events, shown.year, month)) {
+          if (isFullYear) drawing.drawWeek(el, week, eventsPerDay);
+          else drawing.drawSmallWeek(el, week);
+        }
       });
       return grid;
     }
@@ -136,6 +195,7 @@ export class PeriodCalendar {
 
   private show(content: PeriodContent, period: Period): void {
     content.setPeriod(period);
+    this.mustReveal = true;
     content.redraw();
     this.revealSelected();
   }

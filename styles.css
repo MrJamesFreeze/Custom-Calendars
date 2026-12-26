@@ -341,6 +341,43 @@
   margin-bottom: var(--size-4-2);
 }
 
+/* What stays at the top while scrolling: the date with its buttons, and in a calendar the names of weekdays below it */
+
+.custom-calendars-pinned {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: -1px; /* no thin gap above it, through which events would be seen */
+  /* The space above it belongs to it, so that it does not stick to the edge. It is a pixel higher from the beginning,
+     otherwise it would move when the scrolling starts. */
+  margin-top: calc(-1 * var(--size-4-2) - 1px);
+  padding-block: calc(var(--size-4-2) + 1px) var(--size-2-1);
+  background-color: var(--background-primary);
+}
+
+.custom-calendars-pinned > .custom-calendars-header {
+  margin-bottom: 0;
+}
+
+.custom-calendars-grid > .custom-calendars-week.mod-head {
+  position: sticky;
+  z-index: 2; /* above the bars of events */
+  /* A pixel below the edge of the pinned part, again from the beginning. */
+  inset-block-start: calc(var(--custom-calendars-pinned, 0px) - 2px);
+  margin-top: -1px;
+  padding-block: var(--size-2-2);
+  background-color: var(--background-primary);
+}
+
+.mod-sidedock .custom-calendars-pinned,
+.mod-sidedock .custom-calendars-grid > .custom-calendars-week.mod-head {
+  background-color: var(--background-secondary);
+}
+
+/* A day that the arrow keys scroll to must not end below them. */
+.custom-calendars-grid .custom-calendars-day {
+  scroll-margin-block: calc(var(--custom-calendars-pinned, 0px) + 3em) var(--size-4-4);
+}
+
 .custom-calendars-title {
   flex: 1;
   min-width: 0;
@@ -585,6 +622,8 @@
 
   .mod-week {
     --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
+
+    margin-top: var(--size-2-3); /* there are no names of weekdays between the days and the date */
   }
 
   /* The columns belong to the week, so that the middle one is the same for all days. Its width comes from the invisible
@@ -705,6 +744,7 @@
 /* Year: small months next to each other, as many as fit in */
 .custom-calendars-grid.mod-year {
   display: grid;
+  margin-top: var(--size-4-2);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--custom-calendars-columns, 7) * 1.7em)), 1fr));
   gap: var(--size-4-3) var(--size-4-4);
   font-size: var(--font-ui-small);
@@ -730,6 +770,19 @@
 
 .mod-year .custom-calendars-day-number {
   font-size: var(--font-ui-smaller);
+}
+
+/* Year: full months below each other */
+.mod-year-months > .custom-calendars-year-month {
+  margin-top: var(--size-4-4);
+}
+
+.mod-year-months > .custom-calendars-year-month:nth-child(2) {
+  margin-top: 0;
+}
+
+.mod-year-months > .custom-calendars-year-month > button {
+  font-size: var(--font-ui-medium);
 }
 
 /* Calendar view */
@@ -786,8 +839,14 @@
   outline: none;
 }
 
-.custom-calendars-day-view > .custom-calendars-header {
-  margin-bottom: 0;
+/* The pinned part has the space above it instead, otherwise events would be seen there. */
+.workspace-leaf-content .view-content.custom-calendars-day-view {
+  padding-top: 0;
+}
+
+.custom-calendars-day-view > .custom-calendars-pinned {
+  margin-top: -1px;
+  padding-block: calc(var(--size-4-3) + 1px) var(--size-4-1);
 }
 
 .custom-calendars-switch {

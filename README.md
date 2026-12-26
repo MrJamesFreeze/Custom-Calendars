@@ -63,7 +63,8 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 ### Moving around
 
 - Switch between **Week**, **Month** and **Year** at the top.
-- Select the date at the top to jump to any other date. In a year, select the name of a month to open it.
+- A year can be an **Overview** of small months, or **Full months** below each other, with events and weather. Choose it next to the date.
+- Select the date at the top to jump to any other date. In a year, select the name of a month to open it. The date and its buttons stay visible while you scroll.
 - Use the arrow keys to move the selected day, and Page Up and Page Down to turn to another week, month or year.
 - Hover over an event with Ctrl or Cmd held to preview its note, select it to open the note, or right-click it to edit or delete the event.
 - When a day has more events than fit in, select **+2 more** to see all of them in the day view.

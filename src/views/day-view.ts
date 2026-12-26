@@ -81,8 +81,10 @@ export class DayView extends ItemView implements HoverParent {
     if (!isUsable(contentEl, settings, entry)) return;
 
     const date = state.getSelected(entry);
-    calendarSwitch(contentEl, this.plugin, entry);
-    this.renderHeader(entry, date);
+    // The date stays visible while the user scrolls through many events.
+    const pinned = contentEl.createDiv({ cls: "custom-calendars-pinned" });
+    calendarSwitch(pinned, this.plugin, entry);
+    this.renderHeader(pinned, entry, date);
     this.renderWeather(entry, date);
     this.renderMoons(entry, date);
     this.renderEvents(entry, date);
@@ -94,11 +96,11 @@ export class DayView extends ItemView implements HoverParent {
     if (entry !== undefined) state.select(entry, addDays(entry.calendar, state.getSelected(entry), delta));
   }
 
-  private renderHeader(entry: CalendarEntry, date: CalDate): void {
+  private renderHeader(parent: HTMLElement, entry: CalendarEntry, date: CalDate): void {
     const { state } = this.plugin;
     const cal = entry.calendar;
     const isCurrent = compareDates(date, cal.current) === 0;
-    const header = this.contentEl.createDiv({ cls: "custom-calendars-header" });
+    const header = parent.createDiv({ cls: "custom-calendars-header" });
 
     const title = header.createEl("button", {
       cls: "custom-calendars-title clickable-icon",
@@ -123,7 +125,7 @@ export class DayView extends ItemView implements HoverParent {
     flag.toggleClass("is-active", isCurrent);
     flag.setAttr("aria-disabled", String(isCurrent));
 
-    const details = this.contentEl.createDiv({ cls: "custom-calendars-details" });
+    const details = parent.createDiv({ cls: "custom-calendars-details" });
     details.createSpan({ cls: "custom-calendars-year", text: formatYear(cal, date.year) });
     const weekday = weekdayIndex(cal, date);
     if (weekday !== undefined) details.createSpan({ text: weekdayName(cal, weekday) });
