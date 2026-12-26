@@ -54,7 +54,7 @@ export class CalendarGrid {
     const { calendar } = this.entry;
     calendar.weekdays.forEach((_, i) => {
       const el = head.createDiv({ cls: "custom-calendars-weekday", attr: { role: "columnheader" } });
-      // Short or full name: styles.css chooses by the width of the window.
+      // Short or full name: styles.css chooses by the width of the window, and fitDays by the width of the names.
       el.createSpan({ cls: "mod-short", text: shortWeekday(calendar, i) });
       el.createSpan({ cls: "mod-long", text: weekdayName(calendar, i) });
     });
@@ -74,7 +74,7 @@ export class CalendarGrid {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
       else {
         const day = this.drawDay(row, cell, shortWeekday(this.entry.calendar, i));
-        if (isOnlyWeek) this.drawWeather(day, cell.date);
+        this.drawWeather(day, cell.date);
         this.drawEvents(day, cell, days[i], isOnlyWeek);
       }
     });

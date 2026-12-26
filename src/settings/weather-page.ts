@@ -15,7 +15,7 @@ export function weatherPage(editor: CalendarEditor): SettingDefinitionPage {
     ...subpage(editor, "Weather", "Generated for every day from its season.", () => 0, [
       {
         name: "Generate weather",
-        desc: "Shows weather in the day view and in weeks. The same day always has the same weather, and it changes little by little from day to day.",
+        desc: "Shows weather in the day view, in weeks, and in months wide enough for it. The same day always has the same weather, and it changes little by little from day to day.",
         render: (setting) => {
           setting.addToggle((toggle) =>
             toggle.setValue(weather?.enabled === true).onChange((enabled) => {

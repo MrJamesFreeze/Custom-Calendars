@@ -118,6 +118,7 @@ src/ui/                  shared elements
   date-fields.ts         date: day, month, year and era
   moon-icon.ts           drawing of a moon in the given phase
   weather-icon.ts        icon of the weather
+  fit-days.ts            shorter weekdays and weather when days are narrow
   fit-text.ts            makes the font smaller so that the text does not wrap
   note-suggest.ts        note suggestions
   confirm-modal.ts       confirmation
@@ -185,7 +186,6 @@ The labels in the `event` property use a list of types that is not in the public
 
 - **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces step 3 below.
 - **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
-- **Weather icon in a month.** Now it is only in weeks and in the day view.
 - **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
 - **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
 - **Non-months**, see below. Low priority.

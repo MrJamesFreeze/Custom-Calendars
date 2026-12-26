@@ -382,6 +382,17 @@
     display: inline;
   }
 
+  /* Days too narrow for everything, see src/ui/fit-days.ts */
+  .mod-short-weekdays .custom-calendars-weekday .mod-short {
+    display: inline;
+  }
+
+  .mod-short-weekdays .custom-calendars-weekday .mod-long,
+  .mod-no-degrees .custom-calendars-day-weather > :not(.custom-calendars-weather-icon),
+  .mod-no-weather .custom-calendars-day-weather {
+    display: none;
+  }
+
   /* Events are half transparent, so a day under the mouse shines through them. It should be only a hint. */
   .mod-names {
     --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
@@ -450,6 +461,11 @@
 
 /* Week: in a narrow window, days are below each other, so that names of events fit in */
 @container custom-calendars (max-width: 599.98px) {
+  /* A day of a narrow month has room only for its number. */
+  .mod-month .custom-calendars-day-weather {
+    display: none;
+  }
+
   .mod-week {
     --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
   }
@@ -552,14 +568,18 @@
     display: inline;
   }
 
-  /* On the line of the number, at its end */
+  /* The weather is on the line of the number, at its end */
+  .mod-month .custom-calendars-day,
   .mod-week .custom-calendars-day {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--size-2-2);
     align-content: start;
   }
 
+  .custom-calendars-grid.mod-month .custom-calendars-day::before,
   .custom-calendars-grid.mod-week .custom-calendars-day::before,
+  .mod-month .custom-calendars-day-events,
   .mod-week .custom-calendars-day-events {
     grid-column: 1 / -1;
   }
@@ -740,7 +760,7 @@
   font-size: var(--font-ui-smaller);
 }
 
-/* Weather in a week */
+/* Weather in a week and in a month */
 .custom-calendars-day-weather {
   --icon-size: 14px;
 

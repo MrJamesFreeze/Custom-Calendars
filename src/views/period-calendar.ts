@@ -7,6 +7,7 @@ import { formatYear } from "../core/years";
 import type { CalendarEvent } from "../events/collect-events";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
+import { fitDays } from "../ui/fit-days";
 import { fitText } from "../ui/fit-text";
 import { CalendarGrid, type DayActions } from "./calendar-grid";
 import { GoToDateModal } from "./go-to-date-modal";
@@ -65,6 +66,7 @@ export class PeriodCalendar {
     this.drawTop(root, content);
     this.drawHeader(root, rendered, content, shown);
     const grid = this.drawPeriod(root, content, shown);
+    if (content.period !== "year") fitDays(rendered, grid);
     grid.addEventListener("keydown", (event) => this.onKeyDown(event, content, shown));
   }
 

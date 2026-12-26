@@ -62,7 +62,7 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 
 ## Weather
 
-Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view and in weeks. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in the plugin settings under **Weather**.
+Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view, in weeks, and in months wide enough for it. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in the plugin settings under **Weather**.
 
 ![A week with the weather of every day](docs/week.png)
 
@@ -151,7 +151,7 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 - Commands that move the current date or insert it into a note.
 - Export and import of calendars.
-- Separate temperatures for day and night, and weather in a month.
+- Separate temperatures for day and night.
 - Festivals that stand between months without being counted as months.
 - Updating events when months are reordered.
 
