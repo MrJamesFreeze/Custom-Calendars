@@ -153,6 +153,10 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 ## Changelog
 
+### 0.15.1
+
+- Months with many events on a day are drawn faster.
+
 ### 0.15.0
 
 - Repeating events are much faster, most of all in calendars with leap years. A year with hundreds of them opens right away.
