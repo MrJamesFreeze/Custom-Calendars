@@ -278,7 +278,7 @@ export interface Definition {
   visible?: boolean | (() => boolean);
   desc?: string;
   render?: (setting: Setting, group: { listEl: HTMLElement }) => unknown;
-  control?: { type: string; key: string; validate?: (value: unknown) => string | undefined; options?: Record<string, string> };
+  control?: { type: string; key: string; validate?: (value: unknown) => string | undefined; options?: Record<string, string>; disabled?: boolean };
   addItem?: { name: string; action: (el: HTMLElement) => void };
   extraButtons?: ((button: ExtraButtonComponent) => unknown)[];
   onDelete?: (index: number) => void;

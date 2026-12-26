@@ -62,7 +62,7 @@ function details(editor: CalendarEditor, cal: CalendarDef, weather: WeatherDef):
     {
       name: "Temperatures decide about snow",
       searchable: false,
-      desc: `At ${formatTemperature(0, editor.temperatureUnit())} and below it snows, above it rains, whatever the season is called. For a snowy season, set its temperatures below freezing. You can change the unit in the plugin settings, under Weather.`,
+      desc: `At ${formatTemperature(0, editor.temperatureUnit())} and below it snows, above it rains, whatever the season is called. For a snowy season, set its temperatures below freezing. You can change the unit in the plugin settings, under More options.`,
     },
     {
       name: "What the columns mean",

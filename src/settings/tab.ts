@@ -6,18 +6,17 @@ import {
   type SettingDefinitionRender,
 } from "obsidian";
 import type { CalendarDef } from "../core/types";
-import { UNITS, isTemperatureUnit } from "../core/weather-format";
+import { isTemperatureUnit } from "../core/weather-format";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
 import { calendarPage } from "./calendar-page";
 import { offerCategoryRemoval } from "../events/remove-category";
+import { EVENTS_PER_DAY_KEY, MOON_INFO_KEY, TEMPERATURE_KEY, moreOptionsPage } from "./more-options-page";
 import { type CalendarEditor, controlKey } from "./page-parts";
 import { PresetModal } from "./preset-modal";
 import { ConfirmModal } from "../ui/confirm-modal";
 import {
   type CalendarEntry,
-  EVENTS_PER_DAY,
-  type MoonInfo,
   calendarProblems,
   isNameTaken,
   newCalendarId,
@@ -27,7 +26,8 @@ import {
 } from "./data";
 import { displayName } from "../ui/fields";
 
-// The settings tab of the plugin: the list of calendars. The page of a single calendar is in calendar-page.ts.
+// The settings tab of the plugin: the list of calendars. The page of a single calendar is in calendar-page.ts,
+// what is not needed as often is in more-options-page.ts.
 //
 // Every change is saved immediately, there is no "Save" or "Cancel".
 // There are two kinds of changes:
@@ -37,15 +37,12 @@ import { displayName } from "../ui/fields";
 const DEFAULT_CALENDAR_KEY = "defaultCalendarId";
 const EVENT_PROPERTY_KEY = "eventProperty";
 const EVENT_FOLDER_KEY = "eventFolder";
-const EVENTS_PER_DAY_KEY = "calendarView/eventsPerDay";
-const MOON_INFO_KEY = "dayView/moonInfo";
-const TEMPERATURE_KEY = "temperatureUnit";
 
 export class CustomCalendarsSettingTab extends PluginSettingTab {
   private readonly listeners = new Set<() => void>();
   /** The item that was just added and should get the cursor after the window is redrawn. */
   private newItem: object | undefined;
-  /** The calendar that was just created. Its page opens after the list is redrawn. */
+  /** The blank calendar or the copy that was just created. Its page opens after the list is redrawn. */
   private newCalendar: CalendarEntry | undefined;
 
   constructor(
@@ -64,14 +61,21 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
   /** Description of the whole tab. Obsidian calls it when the plugin registers and after every update(). */
   override getSettingDefinitions(): SettingDefinitionItem[] {
     const { calendars } = this.customCalendars.settings;
-    const options = Object.fromEntries(calendars.map((c) => [c.id, displayName(c.calendar.name)]));
+    const hasCalendars = calendars.length > 0;
+    const names = Object.fromEntries(calendars.map((c) => [c.id, displayName(c.calendar.name)]));
 
     return [
       {
         name: "Default calendar",
         desc: "Views show this calendar unless you pick another one. Some commands work with it too.",
-        visible: calendars.length > 0,
-        control: { type: "dropdown", key: DEFAULT_CALENDAR_KEY, options },
+        // Without calendars there is nothing to choose, but the row stays, so that the user knows about it.
+        control: {
+          type: "dropdown",
+          key: DEFAULT_CALENDAR_KEY,
+          options: hasCalendars ? names : { "": "No calendar yet" },
+          defaultValue: "",
+          disabled: !hasCalendars,
+        },
       },
       {
         name: "Event property",
@@ -87,6 +91,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
         desc: "Where the event form creates new notes. Leave empty for the same place as other new notes. Events added from a base ignore this and go where the filters of the base expect them.",
         control: { type: "folder", key: EVENT_FOLDER_KEY },
       },
+      moreOptionsPage(), // above the list, a long one would hide it
       {
         type: "list",
         heading: "Calendars",
@@ -102,48 +107,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
         cls: "custom-calendars-list",
         items: [
           ...calendars.map((entry) => calendarPage(this.editorFor(entry), (name) => this.validateName(entry, name))),
-          ...(calendars.length > 0 ? [this.calendarButtons()] : []),
-        ],
-      },
-      {
-        type: "group",
-        heading: "Calendar view",
-        items: [
-          {
-            name: "Events per day",
-            desc: "How many events fit in a day when a week or a month is wide enough for their names. If there are more, the day shows how many are left. A calendar in a base has its own option for this.",
-            control: { type: "slider", key: EVENTS_PER_DAY_KEY, min: EVENTS_PER_DAY.min, max: EVENTS_PER_DAY.max, step: 1 },
-          },
-        ],
-      },
-      {
-        type: "group",
-        heading: "Day view",
-        items: [
-          {
-            name: "Moon phases",
-            desc: "Where to show the names and phases of moons. With tooltips, the moons take less space; hover over one to see its phase.",
-            control: {
-              type: "dropdown",
-              key: MOON_INFO_KEY,
-              options: { beside: "Next to the moon", tooltip: "In a tooltip" } satisfies Record<MoonInfo, string>,
-            },
-          },
-        ],
-      },
-      {
-        type: "group",
-        heading: "Weather",
-        items: [
-          {
-            name: "Temperature unit",
-            desc: "How temperatures are shown and entered. You turn the weather on in every calendar separately.",
-            control: {
-              type: "dropdown",
-              key: TEMPERATURE_KEY,
-              options: Object.fromEntries(Object.entries(UNITS).map(([unit, { name, symbol }]) => [unit, `${name} (${symbol})`])),
-            },
-          },
+          ...(hasCalendars ? [this.calendarButtons()] : []),
         ],
       },
     ];
@@ -286,9 +250,13 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 
   // ---------- Adding, copying and deleting a calendar ----------
 
-  /** For calendars whose name is only a placeholder: the cursor goes to the name once the page opens. */
+  /**
+   * For calendars whose name is only a placeholder: their page opens with the cursor in the name.
+   * A ready-made calendar needs nothing filled in, so it is only added to the list.
+   */
   private addAndRename(calendar: CalendarDef): void {
-    this.newItem = this.addCalendar(calendar).calendar;
+    this.newCalendar = this.addCalendar(calendar);
+    this.newItem = this.newCalendar.calendar;
   }
 
   private addCalendar(calendar: CalendarDef): CalendarEntry {
@@ -297,7 +265,6 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     const entry: CalendarEntry = { id: newCalendarId(), calendar: { ...calendar, name } };
     settings.calendars.push(entry);
     settings.defaultCalendarId ??= entry.id;
-    this.newCalendar = entry;
     this.customCalendars.requestSave();
     this.update();
     return entry;

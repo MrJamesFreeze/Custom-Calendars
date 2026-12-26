@@ -47,6 +47,7 @@ function open(settings: CustomCalendarsSettings = twoCalendars()) {
 
   const root = (): Definition[] => (tab as unknown as { settingItems: Definition[] }).settingItems;
   const calendars = (): Definition => must(root().find((d) => d.heading === "Calendars"));
+  const moreOptions = (): Definition[] => must(root().find((d) => d.name === "More options")?.items);
   /** The page of a calendar, or one of its subpages. */
   const pages = (): Definition[] => (calendars().items ?? []).filter((d) => d.type === "page");
   const page = (index: number, name?: string): Definition => {
@@ -59,7 +60,7 @@ function open(settings: CustomCalendarsSettings = twoCalendars()) {
   /** Draws one row of a list and returns its fields by label. */
   const row = (index: number, name: string, item: number) => render(must(list(index, name).items?.[item], "row"));
   const cal = (index: number) => must(settings.calendars[index]).calendar;
-  return { tab, plugin, events, settings, root, calendars, pages, page, list, row, cal };
+  return { tab, plugin, events, settings, root, moreOptions, calendars, pages, page, list, row, cal };
 }
 
 function render(definition: Definition) {
@@ -135,6 +136,16 @@ beforeEach(() => {
 });
 
 describe("list of calendars", () => {
+  it("shows the default calendar even when there is nothing to choose from yet", () => {
+    const t = open(defaultSettings());
+    const row = (): Definition => must(t.root().find((d) => d.name === "Default calendar"));
+    expect(row().visible).toBeUndefined();
+    expect(row().control).toMatchObject({ options: { "": "No calendar yet" }, disabled: true });
+    must(t.calendars().addItem).action(document.createElement("div"));
+    expect(row().control?.disabled).toBe(false);
+    expect(Object.values(row().control?.options ?? {})).toEqual(["New calendar"]);
+  });
+
   it("adds a blank calendar straight away with the plus button", () => {
     const t = open(defaultSettings());
     must(t.calendars().addItem).action(document.createElement("div"));
@@ -162,11 +173,21 @@ describe("list of calendars", () => {
     expect(t.plugin.requestSave).toHaveBeenCalled();
   });
 
-  it("opens the page of a new calendar, but only once", async () => {
+  it("opens the page of a blank calendar, but only once", async () => {
     const t = open();
     expect((await drawCalendars(t)).openedPages).toEqual([]);
     must(t.calendars().addItem).action(document.createElement("div"));
     expect((await drawCalendars(t)).openedPages).toEqual(["New calendar"]);
+    expect((await drawCalendars(t)).openedPages).toEqual([]);
+  });
+
+  it("only adds a ready-made calendar, without opening its page", async () => {
+    const t = open();
+    const button = new ExtraButtonComponent(document.createElement("div"));
+    must(t.calendars().extraButtons?.[0])(button);
+    button.click();
+    clickPreset("Tamriel");
+    expect(t.pages().map((d) => d.name)).toEqual(["Greyhawk", "Gregorian", "Tamriel"]);
     expect((await drawCalendars(t)).openedPages).toEqual([]);
   });
 
@@ -289,9 +310,14 @@ describe("weather page", () => {
   });
 });
 
+it("keeps the page with more options above the calendars, where a long list cannot hide it", () => {
+  const names = open().root().map((d) => d.name ?? d.heading);
+  expect(names).toEqual(["Default calendar", "Event property", "Folder for new events", "More options", "Calendars"]);
+});
+
 it("sets how many events fit in a day of the calendar view", () => {
   const t = open();
-  const control = must(t.root().find((d) => d.heading === "Calendar view")?.items?.[0]?.control);
+  const control = must(t.moreOptions().find((d) => d.heading === "Calendar view")?.items?.[0]?.control);
   expect(t.tab.getControlValue(control.key)).toBe(3);
   t.tab.setControlValue(control.key, 6);
   expect(t.settings.calendarView.eventsPerDay).toBe(6);
@@ -299,7 +325,7 @@ it("sets how many events fit in a day of the calendar view", () => {
 
 it("lets the day view show moon phases in tooltips", () => {
   const t = open();
-  const control = must(t.root().find((d) => d.heading === "Day view")?.items?.find((d) => d.name === "Moon phases")?.control);
+  const control = must(t.moreOptions().find((d) => d.heading === "Day view")?.items?.find((d) => d.name === "Moon phases")?.control);
   expect(t.tab.getControlValue(control.key)).toBe("beside");
   expect(Object.keys(control.options ?? {})).toEqual(["beside", "tooltip"]);
   t.tab.setControlValue(control.key, "tooltip");

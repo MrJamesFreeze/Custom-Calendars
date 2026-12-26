@@ -34,7 +34,7 @@ When you update it, replace these files but keep `data.json`, which holds your c
 
 ## Ready-made calendars
 
-You can change anything in them after you add them.
+They are ready to use as soon as you add them. To change anything in them, such as the current date, select the pencil next to the calendar.
 
 | Calendar | What it follows |
 | --- | --- |
@@ -86,12 +86,14 @@ The first four exist twice. With *(default calendar)* at the end of the name, th
 - The commands have no hotkeys at first. To set your own, open **Settings → Hotkeys** and search for **Custom Calendars**.
 ### Settings of the views
 
-- **Calendar view → Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
-- **Day view → Moon phases** moves the names and phases of moons to tooltips, which helps when a world has many of them.
+They are in **Settings → Custom Calendars → More options**.
+
+- **Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
+- **Moon phases** moves the names and phases of moons in the day view to tooltips, which helps when a world has many of them.
 
 ## Weather
 
-Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view, in weeks, and in months wide enough for it. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in the plugin settings under **Weather**.
+Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view, in weeks, and in months wide enough for it. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in **Settings → Custom Calendars → More options**.
 
 ![A week with the weather of every day](docs/week.png)
 

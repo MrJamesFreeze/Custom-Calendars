@@ -130,6 +130,7 @@ src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
   calendar-page.ts       page of a calendar with its name, current date and links to subpages
   *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather, categories
+  more-options-page.ts   page with options for all calendars: events per day, moon phases, temperature unit
   page-parts.ts          what the pages have in common
   month-years-modal.ts   window with the years in which a month exists, and its leap days
   phases-modal.ts        window with the uneven or custom phases of one moon
