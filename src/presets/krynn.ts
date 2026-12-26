@@ -44,13 +44,13 @@ export const krynn: CalendarDef = {
     { name: "Autumn", color: SEASON_COLORS.autumn, month: 9, day: 1 },
     { name: "Winter", color: SEASON_COLORS.winter, month: 12, day: 1 },
   ],
-  // All three are full together every 504 days, a year and a half: the Night of the Eye. It is set by the one in The Soulforge,
-  // on day 7 of the seventh month of 346 AC, which brings another to Newkolt 7, 351 AC, when the adventure begins. The dates in
-  // other novels do not fit the same cycle, whatever the length of the year. The black moon is a little lighter, to be visible at all.
+  // All three are full together every 504 days, a year and a half: the Night of the Eye. It is set by the one in Brothers Majere,
+  // on Gildember 15, 348 AC. So every third year, it falls on the day of the Festival of the Eye. The dates in other novels do
+  // not fit the same cycle, whatever the length of the year. The black moon is a little lighter, to be visible at all.
   moons: [
-    { name: "Solinari", cycle: 36, offset: 12, faceColor: "#f4f4f8", shadowColor: "#000000" },
-    { name: "Lunitari", cycle: 28, offset: 20, faceColor: "#c8372d", shadowColor: "#000000" },
-    { name: "Nuitari", cycle: 8, offset: 2, faceColor: "#4b4458", shadowColor: "#000000" },
+    { name: "Solinari", cycle: 36, offset: 20, faceColor: "#f4f4f8", shadowColor: "#000000" },
+    { name: "Lunitari", cycle: 28, offset: 0, faceColor: "#c8372d", shadowColor: "#000000" },
+    { name: "Nuitari", cycle: 8, offset: 6, faceColor: "#4b4458", shadowColor: "#000000" },
   ],
   categories: [],
   current: { year: 351, month: 1, day: 1 },

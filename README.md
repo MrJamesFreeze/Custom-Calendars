@@ -42,7 +42,7 @@ You can change anything in them after you add them.
 | **Greyhawk** | the version with seven-day festivals and 364 days in a year |
 | **Faerûn** | the Calendar of Harptos, with Shieldmeet and the phases of Selûne as in the official table |
 | **Eberron** | the calendar of Galifar in 998 YK, with all twelve moons. Their cycles come from the calendar tool that Wizards of the Coast made in 2004. |
-| **Krynn** | Dragonlance: the Solamnic calendar of *Shadow of the Dragon Queen*. The Night of the Eye comes every year and a half, counted from the one in *The Soulforge*. |
+| **Krynn** | Dragonlance: the Solamnic calendar of *Shadow of the Dragon Queen*. The Night of the Eye comes every year and a half, counted from the one in *Brothers Majere*. |
 | **Tamriel** | The Elder Scrolls: the beginning of *Skyrim*, with all six eras |
 
 ## Views

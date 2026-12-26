@@ -43,12 +43,12 @@ describe("Krynn", () => {
   });
 
   it("has the Night of the Eye every year and a half", () => {
-    expect(fullMoons(krynn, { year: 346, month: 7, day: 7 })).toHaveLength(3); // The Soulforge
+    expect(fullMoons(krynn, { year: 348, month: 10, day: 15 })).toHaveLength(3); // Brothers Majere
     const nights: string[] = [];
     for (let i = 0; i < 336 * 3; i++) {
       const date = addDays(krynn, krynn.current, i);
       if (fullMoons(krynn, date).length === 3) nights.push(formatDate(krynn, date));
     }
-    expect(nights).toEqual(["Newkolt 7, 351 AC", "Fierswelt 7, 352 AC"]);
+    expect(nights).toEqual(["Gildember 15, 351 AC", "Yurthgreen 15, 353 AC"]);
   });
 });
