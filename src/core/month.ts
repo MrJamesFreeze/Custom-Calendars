@@ -1,4 +1,14 @@
-import { addDays, compareDates, formatDate, monthGrid, monthLength, weekdayIndex } from "./calendar";
+import {
+  addDays,
+  compareDates,
+  formatDate,
+  fromWeekOrdinal,
+  isOutsideWeek,
+  monthGrid,
+  monthLength,
+  weekOrdinal,
+  weekdayIndex,
+} from "./calendar";
 import { eventsByDay } from "./events";
 import { seasonAt } from "./seasons";
 import type { CalDate, CalendarDef, EventEntry, SeasonDef } from "./types";
@@ -36,28 +46,43 @@ export function buildMonth<T extends { entry: EventEntry }>(
   );
 }
 
-/** The month `delta` months away, across years too. */
+/** The month `delta` months away, across years too. When it does not exist that year, the next one in the same direction. */
 export function shiftMonth(cal: CalendarDef, year: number, month: number, delta: number): { year: number; month: number } {
   const perYear = cal.months.length;
-  const index = year * perYear + (month - 1) + delta;
-  const shiftedYear = Math.floor(index / perYear);
-  return { year: shiftedYear, month: index - shiftedYear * perYear + 1 };
+  for (let index = year * perYear + (month - 1) + delta; ; index += delta < 0 ? -1 : 1) {
+    const shiftedYear = Math.floor(index / perYear);
+    const shifted = { year: shiftedYear, month: index - shiftedYear * perYear + 1 };
+    if (monthLength(cal, shifted.year, shifted.month) > 0) return shifted;
+  }
 }
 
 // ---------- Weeks ----------
 
 /**
  * The days of the week that contains `date`, one for every weekday. When weeks restart every month, a week never
- * leaves its month, and null stands for the weekdays that the month does not have there.
+ * leaves its month, and null stands for the weekdays that the month does not have there. Days outside the week are
+ * a row of their own: the week ends before them and its other days come after them, so no day is left out.
  */
 function weekOf(cal: CalendarDef, date: CalDate): (CalDate | null)[] {
-  const position = weekdayIndex(cal, date);
-  const length = monthLength(cal, date.year, date.month);
-  return cal.weekdays.map((_, i) => {
-    if (!cal.weekRestartsEachMonth) return addDays(cal, date, i - position);
-    const day = date.day + i - position;
-    return day >= 1 && day <= length ? { ...date, day } : null;
-  });
+  const columns = cal.weekdays.length;
+  const position = weekdayIndex(cal, date) ?? (date.day - 1) % columns;
+  if (cal.weekRestartsEachMonth || isOutsideWeek(cal, date)) {
+    const length = monthLength(cal, date.year, date.month);
+    return cal.weekdays.map((_, i) => {
+      const day = date.day + i - position;
+      return day >= 1 && day <= length ? { ...date, day } : null;
+    });
+  }
+  const week: (CalDate | null)[] = Array.from({ length: columns }, () => null);
+  week[position] = date;
+  for (const step of [-1, 1]) {
+    for (let i = position + step; i >= 0 && i < columns; i += step) {
+      const day = addDays(cal, date, i - position);
+      if (isOutsideWeek(cal, day)) break;
+      week[i] = day;
+    }
+  }
+  return week;
 }
 
 /** The first and the last day of the week that contains `date`. */
@@ -70,6 +95,12 @@ export function weekRange(cal: CalendarDef, date: CalDate): { first: CalDate; la
 export function shiftWeek(cal: CalendarDef, date: CalDate, delta: 1 | -1): CalDate {
   const { first, last } = weekRange(cal, date);
   return delta === 1 ? addDays(cal, last, 1) : addDays(cal, first, -1);
+}
+
+/** The same weekday in the next or the previous week. From a day outside the week, the nearest day in that direction that is in one. */
+export function sameWeekday(cal: CalendarDef, date: CalDate, delta: 1 | -1): CalDate {
+  if (isOutsideWeek(cal, date)) return shiftWeek(cal, date, delta);
+  return fromWeekOrdinal(cal, weekOrdinal(cal, date) + delta * cal.weekdays.length);
 }
 
 /** The week that contains `date`, as one row of the month grid. It may include days of several months. */

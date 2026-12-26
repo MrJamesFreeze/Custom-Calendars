@@ -125,7 +125,8 @@ export class DayView extends ItemView implements HoverParent {
 
     const details = this.contentEl.createDiv({ cls: "custom-calendars-details" });
     details.createSpan({ cls: "custom-calendars-year", text: formatYear(cal, date.year) });
-    details.createSpan({ text: weekdayName(cal, weekdayIndex(cal, date)) });
+    const weekday = weekdayIndex(cal, date);
+    if (weekday !== undefined) details.createSpan({ text: weekdayName(cal, weekday) });
     details.createSpan({ text: `Day ${dayOfYear(cal, date)}` });
     const season = seasonAt(cal, date);
     if (season !== undefined) {

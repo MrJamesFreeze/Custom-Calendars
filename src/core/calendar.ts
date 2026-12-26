@@ -93,6 +93,9 @@ export function monthLength(cal: CalendarDef, year: number, month: number): numb
   return def.length + extra;
 }
 
+/** A day that its month has only in leap years, such as February 29. */
+export const isLeapDay = (cal: CalendarDef, d: CalDate): boolean => d.day > monthDef(cal, d.month).length;
+
 /** Average length of a year (not always a whole number because of leap days). Only used to estimate the year. */
 function averageYearLength(cal: CalendarDef): number {
   let total = 0;
@@ -116,6 +119,16 @@ function yearStartOrdinal(cal: CalendarDef, year: number): number {
   return total;
 }
 
+/**
+ * Ordinal of the first day of the month. A month with no days this year has the ordinal of the day that follows it,
+ * so this works where toOrdinal does not.
+ */
+export function monthStartOrdinal(cal: CalendarDef, year: number, month: number): number {
+  let days = yearStartOrdinal(cal, year);
+  for (let m = 1; m < month; m++) days += monthLength(cal, year, m);
+  return days;
+}
+
 export function isValidDate(cal: CalendarDef, d: CalDate): boolean {
   if (!Number.isInteger(d.year) || !Number.isInteger(d.month) || !Number.isInteger(d.day)) return false;
   if (d.month < 1 || d.month > cal.months.length) return false;
@@ -126,9 +139,7 @@ export function toOrdinal(cal: CalendarDef, d: CalDate): number {
   if (!isValidDate(cal, d)) {
     throw new RangeError(`Invalid date ${d.year}-${d.month}-${d.day} in calendar "${cal.name}"`);
   }
-  let days = yearStartOrdinal(cal, d.year);
-  for (let m = 1; m < d.month; m++) days += monthLength(cal, d.year, m);
-  return days + d.day - 1;
+  return monthStartOrdinal(cal, d.year, d.month) + d.day - 1;
 }
 
 export function fromOrdinal(cal: CalendarDef, ordinal: number): CalDate {
@@ -160,18 +171,44 @@ export function dayOfYear(cal: CalendarDef, d: CalDate): number {
   return toOrdinal(cal, d) - yearStartOrdinal(cal, d.year) + 1;
 }
 
-/** Index of the weekday (from 0) into `cal.weekdays`. */
-export function weekdayIndex(cal: CalendarDef, d: CalDate): number {
-  const n = cal.weekdays.length;
-  if (cal.weekRestartsEachMonth) return mod(d.day - 1 + cal.firstWeekday, n);
-  return mod(toOrdinal(cal, d) + cal.firstWeekday, n);
+// ---------- Weeks ----------
+
+export const isOutsideWeek = (cal: CalendarDef, d: CalDate): boolean => monthDef(cal, d.month).outsideWeek === true;
+
+export const hasDaysOutsideWeek = (cal: CalendarDef): boolean => cal.months.some((month) => month.outsideWeek === true);
+
+/**
+ * The same calendar with nothing in the months outside the week. Its ordinals count only the days that belong to weeks,
+ * so in it, the same weekday is always a whole number of weeks away.
+ */
+function weekCalendar(cal: CalendarDef): CalendarDef {
+  if (!hasDaysOutsideWeek(cal)) return cal;
+  return { ...cal, months: cal.months.map((month) => (month.outsideWeek === true ? { name: month.name, length: 0 } : month)) };
 }
 
-/** Month grid: rows = weeks, cells = day number, or null for an empty cell. */
+/** Like toOrdinal, but counts only days that belong to weeks. A day outside the week has the number of the next one that does. */
+export function weekOrdinal(cal: CalendarDef, d: CalDate): number {
+  const weeks = weekCalendar(cal);
+  return isOutsideWeek(cal, d) ? monthStartOrdinal(weeks, d.year, d.month) : toOrdinal(weeks, d);
+}
+
+/** The opposite conversion. */
+export const fromWeekOrdinal = (cal: CalendarDef, ordinal: number): CalDate => fromOrdinal(weekCalendar(cal), ordinal);
+
+/** Index of the weekday (from 0) into `cal.weekdays`. Undefined for a day outside the week. */
+export function weekdayIndex(cal: CalendarDef, d: CalDate): number | undefined {
+  if (isOutsideWeek(cal, d)) return undefined;
+  const n = cal.weekdays.length;
+  if (cal.weekRestartsEachMonth) return mod(d.day - 1 + cal.firstWeekday, n);
+  return mod(weekOrdinal(cal, d) + cal.firstWeekday, n);
+}
+
+/** Month grid: rows = weeks, cells = day number, or null for an empty cell. Empty when the month does not exist this year. */
 export function monthGrid(cal: CalendarDef, year: number, month: number): (number | null)[][] {
   const n = cal.weekdays.length;
   const len = monthLength(cal, year, month);
-  const lead = weekdayIndex(cal, { year, month, day: 1 });
+  if (len === 0) return [];
+  const lead = weekdayIndex(cal, { year, month, day: 1 }) ?? 0;
   const cells: (number | null)[] = [
     ...Array.from({ length: lead }, () => null),
     ...Array.from({ length: len }, (_, i) => i + 1),
@@ -205,6 +242,10 @@ export function validateCalendar(cal: CalendarDef): string[] {
   if (cal.name.trim() === "") problems.push("The calendar needs a name.");
   if (cal.weekdays.length === 0) problems.push("The calendar needs at least one weekday.");
   if (cal.months.length === 0) problems.push("The calendar needs at least one month.");
+  else if (cal.months.every((m) => m.length === 0)) problems.push("The calendar needs at least one month that exists every year.");
+  else if (cal.months.every((m) => m.length === 0 || m.outsideWeek === true)) {
+    problems.push("The calendar needs at least one month that exists every year and is not outside the week.");
+  }
   if (cal.weekdays.length > 0 && !(Number.isInteger(cal.firstWeekday) && cal.firstWeekday >= 0 && cal.firstWeekday < cal.weekdays.length)) {
     problems.push("The first weekday must be one of the weekdays.");
   }
@@ -212,7 +253,8 @@ export function validateCalendar(cal: CalendarDef): string[] {
   cal.months.forEach((m, i) => {
     const month = label("Month", m.name, i);
     const rule = `The leap rule of ${label("month", m.name, i)}`;
-    if (!positiveInt(m.length)) problems.push(`${month} needs a length of at least 1 day.`);
+    if (m.length === 0 && m.leap === undefined) problems.push(`${month} has 0 days, so it needs leap days. It then exists only in leap years.`);
+    else if (m.length !== 0 && !positiveInt(m.length)) problems.push(`The length of ${label("month", m.name, i)} must be a whole number of days.`);
     if (m.leap !== undefined) {
       if (!positiveInt(m.leap.extraDays)) problems.push(`${rule}: extra days must be at least 1.`);
       if (m.leap.conditions.length === 0) problems.push(`${rule} needs at least one condition.`);

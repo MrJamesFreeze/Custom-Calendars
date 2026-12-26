@@ -12,6 +12,7 @@ import {
   weekdayIndex,
 } from "../src/core/calendar";
 import { greyhawk } from "./greyhawk-campaign";
+import { faerun } from "../src/presets/faerun";
 import { makeCalendar, yearLength } from "./helpers";
 
 describe("Greyhawk calendar", () => {
@@ -115,6 +116,28 @@ describe("leap days as part of a month", () => {
   });
 });
 
+describe("a month that exists only in some years", () => {
+  it("is skipped in the other years", () => {
+    expect(validateCalendar(faerun)).toEqual([]);
+    expect([yearLength(faerun, 1492), yearLength(faerun, 1493)]).toEqual([366, 365]);
+    expect(addDays(faerun, { year: 1492, month: 10, day: 1 }, 1)).toEqual({ year: 1492, month: 11, day: 1 });
+    expect(addDays(faerun, { year: 1493, month: 10, day: 1 }, 1)).toEqual({ year: 1493, month: 12, day: 1 });
+    expect(isValidDate(faerun, { year: 1493, month: 11, day: 1 })).toBe(false);
+    expect(monthGrid(faerun, 1493, 11)).toEqual([]);
+  });
+
+  it("converts back and forth without loss, also before year 1", () => {
+    for (let o = -1000; o < 1000; o++) expect(toOrdinal(faerun, fromOrdinal(faerun, o))).toBe(o);
+  });
+
+  it("needs leap days, and another month that is always there", () => {
+    const months = [{ name: "A", length: 10 }, { name: "B", length: 0 }];
+    expect(validateCalendar(makeCalendar({ months }))).toEqual([expect.stringMatching(/"B" has 0 days, so it needs leap days/)]);
+    const leap = { extraDays: 1, conditions: [{ every: 4, offset: 0 }] };
+    expect(validateCalendar(makeCalendar({ months: [{ name: "B", length: 0, leap }] }))).toContain("The calendar needs at least one month that exists every year.");
+  });
+});
+
 describe("weekdays", () => {
   it("flow across months when the week does not restart", () => {
     const cal = makeCalendar({ weekRestartsEachMonth: false });
@@ -125,6 +148,17 @@ describe("weekdays", () => {
   it("start on the configured first weekday", () => {
     const cal = makeCalendar({ firstWeekday: 2 });
     expect(weekdayIndex(cal, { year: 1, month: 1, day: 1 })).toBe(2);
+  });
+
+  it("leave out months outside the week", () => {
+    const months = [{ name: "A", length: 31 }, { name: "Feast", length: 2, outsideWeek: true }, { name: "B", length: 28 }];
+    const cal = makeCalendar({ months });
+    const at = (year: number, month: number, day: number) => weekdayIndex(cal, { year, month, day });
+    expect([at(1, 1, 31), at(1, 2, 1), at(1, 2, 2), at(1, 3, 1), at(1, 3, 28), at(2, 1, 1)]).toEqual([0, undefined, undefined, 1, 3, 4]);
+    expect(monthGrid(cal, 1, 2)).toEqual([[1, 2, null, null, null]]);
+    expect(validateCalendar(cal)).toEqual([]);
+    const none = makeCalendar({ months: months.map((month) => ({ ...month, outsideWeek: true })) });
+    expect(validateCalendar(none)).toEqual([expect.stringMatching(/not outside the week/)]);
   });
 
   it("pad the month grid with empty cells", () => {

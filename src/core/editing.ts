@@ -1,4 +1,4 @@
-import type { CalDate, CalendarDef, WeatherOverride } from "./types";
+import type { CalDate, CalendarDef, MonthDef, WeatherOverride } from "./types";
 
 // Calendar edits that change the order or the number of items. Other parts of the calendar refer to those items
 // (a season, the current date and the weather set by hand have a month number, the first weekday is a day number),
@@ -95,12 +95,14 @@ function changeOverrides(cal: CalendarDef, change: (date: CalDate) => CalDate | 
 export function removeMonth(cal: CalendarDef, index: number): CalendarDef {
   if (cal.months.length <= 1 || !inRange(cal.months.length, index)) return cal;
   const months = cal.months.filter((_, i) => i !== index);
-  const lengthOf = (month: number): number => months[month - 1]?.length ?? 1;
+  // A month that exists only in some years is not a good place to move to.
+  const isRegular = (month: MonthDef): boolean => month.length > 0;
+  const after = months.findIndex((month, i) => i >= index && isRegular(month));
+  const target = Math.max(0, after === -1 ? months.findLastIndex(isRegular) : after);
 
   const remap = (month: number, day: number): { month: number; day: number } => {
     if (month - 1 === index) {
-      const target = Math.min(month, months.length);
-      return { month: target, day: Math.min(day, lengthOf(target)) };
+      return { month: target + 1, day: Math.min(day, months[target]?.length ?? 1) };
     }
     return { month: month - 1 > index ? month - 1 : month, day };
   };

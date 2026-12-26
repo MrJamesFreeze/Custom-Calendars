@@ -186,10 +186,10 @@ describe("Gregorian seasons, events and validation", () => {
     expect(at(1, 1)).toBe("Winter");
   });
 
-  it("puts a yearly 29 February on the last day of February in non-leap years", () => {
+  it("leaves out a yearly 29 February in non-leap years", () => {
     const entry = { date: { year: 2000, month: 2, day: 29 }, repeat: { every: 1, unit: "year" as const } };
     expect(eventOccursOn(gregorian, entry, { year: 2004, month: 2, day: 29 })).toBe(true);
-    expect(eventOccursOn(gregorian, entry, { year: 2001, month: 2, day: 28 })).toBe(true);
+    expect(eventOccursOn(gregorian, entry, { year: 2001, month: 2, day: 28 })).toBe(false);
     expect(eventOccursOn(gregorian, entry, { year: 2001, month: 3, day: 1 })).toBe(false);
   });
 

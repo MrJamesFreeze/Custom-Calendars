@@ -135,7 +135,7 @@ describe("list of calendars", () => {
     const button = new ExtraButtonComponent(document.createElement("div"));
     must(t.calendars().extraButtons?.[0])(button);
     button.click();
-    expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk"]);
+    expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk", "Faerûn"]);
     expect(openedMenus.at(-1)?.hasIcons).toBe(false);
     clickMenu("Gregorian");
     expect(t.cal(0).name).toBe("Gregorian");
@@ -345,7 +345,7 @@ describe("lists", () => {
     const t = open();
     const { field } = t.row(1, "Months", 0);
     typeInto(field("Name"), "Januarius");
-    typeInto(field("Days"), "0");
+    typeInto(field("Days"), "-1");
     expect(field("Days").classList.contains("custom-calendars-invalid")).toBe(true);
     expect(t.cal(1).months[0]).toMatchObject({ name: "Januarius", length: 31 });
     typeInto(field("Days"), "30");
@@ -381,7 +381,7 @@ describe("lists", () => {
   it("returns the saved number when a field is left with nonsense", () => {
     const t = open();
     const { field } = t.row(1, "Months", 0);
-    for (const nonsense of ["", "0", "1.5"]) {
+    for (const nonsense of ["", "-1", "1.5"]) {
       typeInto(field("Days"), nonsense);
       field("Days").dispatchEvent(new Event("blur"));
       expect(field("Days").value).toBe("31");
@@ -434,8 +434,8 @@ describe("lists", () => {
     const bubble = (): string | undefined => setting.controlEl.querySelector(".custom-calendars-bubble")?.textContent;
     typeInto(field("Days"), "");
     expect(bubble()).toBe("A number is required");
-    typeInto(field("Days"), "0");
-    expect(bubble()).toBe("Enter a whole number, at least 1");
+    typeInto(field("Days"), "-1");
+    expect(bubble()).toBe("Enter a whole number, at least 0");
     typeInto(field("Days"), "5");
     expect(bubble()).toBeUndefined();
   });

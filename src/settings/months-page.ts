@@ -12,7 +12,7 @@ export function monthsPage(editor: CalendarEditor): SettingDefinitionPage {
     {
       name: "How months work",
       searchable: false,
-      desc: "Add a festival that stands between months as a short month of its own. The calendar icon sets leap days. Settle the order before you add events: an event remembers the number of its month, not the name.",
+      desc: "Add a festival that stands between months as a short month of its own. The calendar icon sets leap days. A month with 0 days and some leap days exists only in leap years, like Shieldmeet in Faerûn. The crossed-out calendar puts a month outside the week: its days have no weekday, and the week goes on after them. Settle the order before you add events: an event remembers the number of its month, not the name.",
     },
     {
       type: "list",
@@ -38,7 +38,7 @@ function monthRow(editor: CalendarEditor, setting: Setting, month: MonthDef, ind
     editor.changed();
   });
   editor.focusIfNew(month, name);
-  numberField(setting, { label: "Days", min: 1 }, month.length, (n) => {
+  numberField(setting, { label: "Days", min: 0 }, month.length, (n) => {
     month.length = n;
     editor.changed();
   });
@@ -60,5 +60,22 @@ function monthRow(editor: CalendarEditor, setting: Setting, month: MonthDef, ind
           editor.changed();
         }).open(),
       );
+  });
+  setting.addExtraButton((button) => {
+    const { extraSettingsEl } = button;
+    const refresh = (): void => {
+      extraSettingsEl.toggleClass("is-active", month.outsideWeek === true);
+      extraSettingsEl.setAttr("aria-pressed", String(month.outsideWeek === true));
+    };
+    button
+      .setIcon("calendar-off")
+      .setTooltip("Outside the week")
+      .onClick(() => {
+        if (month.outsideWeek === true) delete month.outsideWeek;
+        else month.outsideWeek = true;
+        refresh();
+        editor.changed();
+      });
+    refresh();
   });
 }

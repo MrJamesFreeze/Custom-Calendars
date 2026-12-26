@@ -19,7 +19,7 @@ const full: EventEntry = {
 
 describe("eventToYaml", () => {
   it("round-trips through the parser", () => {
-    for (const entry of [full, { date: d(-43, 3, 15) }, { date: d(1, 1, 1), repeat: { every: 1, unit: "year" as const } }]) {
+    for (const entry of [full, { date: d(-43, 3, 15) }, { date: d(1, 1, 1), repeat: { every: 1, unit: "year" as const, missing: "lastDay" as const } }]) {
       expect(parseEntry(eventToYaml(entry))).toEqual(entry);
     }
   });
@@ -47,6 +47,8 @@ describe("formatting", () => {
   it("describes repetition", () => {
     expect(formatEvent(greyhawk, full)).toBe("Needfest 4 – 5, CY 996, every 2 weeks until Sunsebb 28, CY 996");
     expect(formatEvent(greyhawk, { date: d(1, 1, 4), repeat: { every: 1, unit: "year" } })).toBe("Needfest 4, CY 1, every year");
+    const leapDay: EventEntry = { date: d(2024, 2, 29), repeat: { every: 1, unit: "year", missing: "lastDay" } };
+    expect(formatEvent(gregorian, leapDay)).toBe("February 29, 2024 AD, every year, otherwise on the last day of the month");
   });
 });
 

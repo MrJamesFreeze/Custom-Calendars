@@ -1,4 +1,5 @@
 import type { CalendarDef } from "../core/types";
+import { faerun } from "./faerun";
 import { gregorian } from "./gregorian";
 import { greyhawk } from "./greyhawk";
 
@@ -6,6 +7,7 @@ import { greyhawk } from "./greyhawk";
 export const presets: { title: string; create: () => CalendarDef }[] = [
   { title: "Gregorian", create: () => ({ ...structuredClone(gregorian), current: today() }) },
   { title: "Greyhawk", create: () => structuredClone(greyhawk) },
+  { title: "Faerûn", create: () => structuredClone(faerun) },
 ];
 
 /** Today according to the clock of the computer. Only makes sense for the real-world calendar. */

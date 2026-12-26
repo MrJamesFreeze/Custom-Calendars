@@ -56,6 +56,11 @@ describe("loading settings", () => {
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
+  it("keeps months outside the week", () => {
+    const months = [{ name: "A", length: 30 }, { name: "Feast", length: 1, outsideWeek: true }];
+    expect(normalizeCalendar({ ...structuredClone(greyhawk), months })?.months).toEqual(months);
+  });
+
   it("keeps the weather and drops days set by hand that make no sense", () => {
     const settings = withCalendars();
     const day = { date: { year: 996, month: 2, day: 22 }, temperature: -14, sky: "blizzard", wind: "gale", reach: 3 } as const;

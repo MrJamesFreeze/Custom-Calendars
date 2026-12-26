@@ -1,4 +1,15 @@
-import { fromOrdinal, isValidDate, mod, monthLength, toOrdinal } from "./calendar";
+import {
+  fromOrdinal,
+  fromWeekOrdinal,
+  hasDaysOutsideWeek,
+  isOutsideWeek,
+  isValidDate,
+  mod,
+  monthLength,
+  monthStartOrdinal,
+  toOrdinal,
+  weekOrdinal,
+} from "./calendar";
 import type { CalDate, CalendarDef, EventEntry, Repeat } from "./types";
 
 /** List of problems with an event entry (empty = all good). The form uses it to validate its input. */
@@ -16,6 +27,9 @@ export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
     if (!Number.isInteger(repeat.every) || repeat.every < 1) problems.push("The repeat interval must be at least 1.");
     if (repeat.until !== undefined && !isValidDate(cal, repeat.until)) {
       problems.push("The repeat end date does not exist in this calendar.");
+    }
+    if (problems.length === 0 && repeat.unit === "week" && isOutsideWeek(cal, entry.date)) {
+      problems.push("A day outside the week cannot repeat by weeks.");
     }
     if (problems.length === 0 && (repeat.unit === "day" || repeat.unit === "week")) {
       const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - toOrdinal(cal, entry.date);
@@ -38,7 +52,8 @@ export function eventsByDay<T extends { entry: EventEntry }>(
 ): T[][] {
   const length = monthLength(cal, year, month);
   const days: T[][] = Array.from({ length }, () => []);
-  const first = toOrdinal(cal, { year, month, day: 1 });
+  if (length === 0) return days;
+  const first = monthStartOrdinal(cal, year, month);
   const last = first + length - 1;
 
   for (const event of events) {
@@ -79,33 +94,56 @@ function occurrencesBetween(cal: CalendarDef, entry: EventEntry, first: number, 
   const until = repeat.until === undefined ? last : Math.min(last, toOrdinal(cal, repeat.until));
   const occurrences: Occurrence[] = [];
   for (let n = firstOccurrence(cal, entry, start, first - span); ; n++) {
-    const day = occurrenceStart(cal, entry, start, n);
+    const { day, exists } = occurrenceStart(cal, entry, start, n);
     if (day > until) return occurrences;
-    if (day + span >= first) occurrences.push({ start: day, end: day + span });
+    if (exists && day + span >= first) occurrences.push({ start: day, end: day + span });
   }
 }
+
+/** Do weeks leave out some days, so that the same weekday is not always the same number of days away? */
+const skipsDays = (cal: CalendarDef, repeat: Repeat): boolean => repeat.unit === "week" && hasDaysOutsideWeek(cal);
 
 /** A week = as many days as a week has in this calendar. */
 const stepInDays = (cal: CalendarDef, repeat: Repeat): number => repeat.every * (repeat.unit === "week" ? cal.weekdays.length : 1);
 
-/** Ordinal of the start of occurrence number n (0 = the event itself). */
-function occurrenceStart(cal: CalendarDef, { date, repeat }: EventEntry, start: number, n: number): number {
-  if (repeat === undefined) return start;
-  if (repeat.unit === "day" || repeat.unit === "week") return start + n * stepInDays(cal, repeat);
+/**
+ * Ordinal of the start of occurrence number n (0 = the event itself). One that does not take place, because the year does
+ * not have its day, still says where it would be, so that the caller knows when to stop.
+ */
+function occurrenceStart(
+  cal: CalendarDef,
+  { date, repeat }: EventEntry,
+  start: number,
+  n: number,
+): { day: number; exists: boolean } {
+  if (repeat === undefined) return { day: start, exists: true };
+  if (skipsDays(cal, repeat)) {
+    const day = fromWeekOrdinal(cal, weekOrdinal(cal, date) + n * stepInDays(cal, repeat));
+    return { day: toOrdinal(cal, day), exists: true };
+  }
+  if (repeat.unit === "day" || repeat.unit === "week") return { day: start + n * stepInDays(cal, repeat), exists: true };
 
   const perYear = cal.months.length;
   const total = date.month - 1 + (repeat.unit === "month" ? n * repeat.every : 0);
   const year = date.year + (repeat.unit === "month" ? Math.floor(total / perYear) : n * repeat.every);
   const month = mod(total, perYear) + 1;
-  // A day that the month does not have (February 31) becomes its last day.
-  return toOrdinal(cal, { year, month, day: Math.min(date.day, monthLength(cal, year, month)) });
+  const length = monthLength(cal, year, month);
+  // By months, a day that the month does not have (February 31) becomes its last day. By years, only when the user wants it.
+  const mayMove = repeat.unit === "month" || repeat.missing === "lastDay";
+  return {
+    day: monthStartOrdinal(cal, year, month) + Math.min(date.day, length) - 1,
+    exists: date.day <= length || (mayMove && length > 0),
+  };
 }
 
 /** Number of the first occurrence that may start on `day` or later. It may be one too low, never too high. */
 function firstOccurrence(cal: CalendarDef, { date, repeat }: EventEntry, start: number, day: number): number {
   if (repeat === undefined || day <= start) return 0;
-  if (repeat.unit === "day" || repeat.unit === "week") return Math.ceil((day - start) / stepInDays(cal, repeat));
+  if (!skipsDays(cal, repeat) && (repeat.unit === "day" || repeat.unit === "week")) {
+    return Math.ceil((day - start) / stepInDays(cal, repeat));
+  }
   const target = fromOrdinal(cal, day);
+  if (skipsDays(cal, repeat)) return Math.ceil((weekOrdinal(cal, target) - weekOrdinal(cal, date)) / stepInDays(cal, repeat));
   const years = target.year - date.year;
   const elapsed = repeat.unit === "year" ? years : years * cal.months.length + (target.month - date.month);
   return Math.floor(elapsed / repeat.every);

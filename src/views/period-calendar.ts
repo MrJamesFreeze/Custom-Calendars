@@ -1,7 +1,7 @@
 import type { Component, HoverParent } from "obsidian";
-import { addDays, compareDates, isValidDate, monthName } from "../core/calendar";
+import { addDays, compareDates, isOutsideWeek, isValidDate, monthLength, monthName } from "../core/calendar";
 import { formatDaysOfYear } from "../core/event-format";
-import { buildMonth, buildWeek, shiftMonth, shiftWeek, weekRange } from "../core/month";
+import { buildMonth, buildWeek, sameWeekday, shiftMonth, shiftWeek, weekRange } from "../core/month";
 import type { CalDate, CalendarDef } from "../core/types";
 import { formatYear } from "../core/years";
 import type { CalendarEvent } from "../events/collect-events";
@@ -113,6 +113,7 @@ export class PeriodCalendar {
     if (period === "year") {
       cal.months.forEach((_, i) => {
         const month = i + 1;
+        if (monthLength(cal, shown.year, month) === 0) return;
         const el = grid.createDiv({ cls: "custom-calendars-year-month" });
         const title = el.createEl("button", { cls: "clickable-icon", text: monthName(cal, month) });
         title.addEventListener("click", () => {
@@ -125,7 +126,7 @@ export class PeriodCalendar {
     }
 
     grid.toggleClass("mod-names", showNames);
-    drawing.drawWeekdays(grid);
+    drawing.drawWeekdays(grid, !isOutsideWeek(cal, shown));
     const weeks = period === "week" ? [buildWeek(cal, events, shown)] : buildMonth(cal, events, shown.year, shown.month);
     for (const week of weeks) drawing.drawWeek(grid, week, eventsPerDay, { isOnlyWeek: period === "week" });
     return grid;
@@ -145,7 +146,11 @@ export class PeriodCalendar {
     let target: CalDate;
     if (period === "week") target = shiftWeek(cal, shown, delta);
     else if (period === "month") target = { ...shiftMonth(cal, shown.year, shown.month, delta), day: 1 };
-    else target = { year: shown.year + delta, month: shown.month, day: 1 };
+    else {
+      target = { year: shown.year + delta, month: shown.month, day: 1 };
+      // The month may not exist in that year.
+      if (!isValidDate(cal, target)) target.month = cal.months.findIndex(({ length }) => length > 0) + 1;
+    }
     // Back at the selected day, follow it again. Otherwise a switch from a month to a week would show the first week.
     this.turnedTo = isVisible(cal, period, target, actions.selected) ? undefined : target;
     content.redraw();
@@ -155,10 +160,15 @@ export class PeriodCalendar {
   private onKeyDown(event: KeyboardEvent, content: PeriodContent, shown: CalDate): void {
     const { entry, actions } = content;
     const cal = entry.calendar;
-    const week = cal.weekdays.length;
-    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -week, ArrowDown: week }[event.key];
-    if (days !== undefined) {
-      actions.select(addDays(cal, actions.selected, days));
+    const { selected } = actions;
+    const target = {
+      ArrowLeft: () => addDays(cal, selected, -1),
+      ArrowRight: () => addDays(cal, selected, 1),
+      ArrowUp: () => sameWeekday(cal, selected, -1),
+      ArrowDown: () => sameWeekday(cal, selected, 1),
+    }[event.key];
+    if (target !== undefined) {
+      actions.select(target());
       this.revealSelected();
     } else if (event.key === "PageUp" || event.key === "PageDown") {
       this.turn(content, shown, event.key === "PageUp" ? -1 : 1);

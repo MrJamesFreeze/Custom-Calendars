@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { compareDates, monthLength, toOrdinal } from "../src/core/calendar";
 import { parseEvents } from "../src/core/event-parsing";
 import { eventsByDay } from "../src/core/events";
-import { buildMonth, buildWeek, shiftMonth, shiftWeek, weekRange } from "../src/core/month";
+import { buildMonth, buildWeek, sameWeekday, shiftMonth, shiftWeek, weekRange } from "../src/core/month";
 import type { EventEntry } from "../src/core/types";
 import { greyhawk } from "./greyhawk-campaign";
+import { faerun } from "../src/presets/faerun";
 import { gregorian } from "../src/presets/gregorian";
 import { eventOccursOn, makeCalendar } from "./helpers";
 
@@ -111,9 +112,17 @@ describe("shiftMonth", () => {
     expect(shiftMonth(gregorian, 0, 1, -1)).toEqual({ year: -1, month: 12 });
     expect(shiftMonth(greyhawk, 996, 16, 17)).toEqual({ year: 998, month: 1 });
   });
+
+  it("skips a month that does not exist that year", () => {
+    expect(shiftMonth(faerun, 1492, 10, 1)).toEqual({ year: 1492, month: 11 });
+    expect(shiftMonth(faerun, 1493, 10, 1)).toEqual({ year: 1493, month: 12 });
+    expect(shiftMonth(faerun, 1493, 12, -1)).toEqual({ year: 1493, month: 10 });
+  });
 });
 
 describe("weeks", () => {
+  /** Weeks run on, and two days between the months do not belong to them. */
+  const interrupted = makeCalendar({ months: [{ name: "A", length: 31 }, { name: "Feast", length: 2, outsideWeek: true }, { name: "B", length: 28 }] });
   const days = (cal: typeof gregorian, date: ReturnType<typeof d>) => buildWeek(cal, [], date).map((c) => c?.date.day);
 
   it("crosses months and years when weeks run on", () => {
@@ -129,6 +138,19 @@ describe("weeks", () => {
     expect(days(cal, d(1, 2, 27))).toEqual([26, 27, 28, undefined, undefined]);
   });
 
+  it("end before days outside the week and go on after them", () => {
+    expect(days(interrupted, d(1, 1, 31))).toEqual([31, undefined, undefined, undefined, undefined]);
+    expect(days(interrupted, d(1, 2, 2))).toEqual([1, 2, undefined, undefined, undefined]);
+    expect(days(interrupted, d(1, 3, 1))).toEqual([undefined, 1, 2, 3, 4]);
+  });
+
+  it("moves to the same weekday over days outside the week", () => {
+    expect(sameWeekday(interrupted, d(1, 1, 29), 1)).toEqual(d(1, 3, 3));
+    expect(sameWeekday(interrupted, d(1, 3, 3), -1)).toEqual(d(1, 1, 29));
+    expect([sameWeekday(interrupted, d(1, 2, 1), 1), sameWeekday(interrupted, d(1, 2, 1), -1)]).toEqual([d(1, 3, 1), d(1, 1, 31)]);
+    expect(sameWeekday(greyhawk, d(996, 2, 27), 1)).toEqual(d(996, 3, 6));
+  });
+
   it("is a row of the month grid", () => {
     for (const cal of [greyhawk, makeCalendar({ weekRestartsEachMonth: true, firstWeekday: 2 })]) {
       for (const week of buildMonth(cal, [], 3, 2)) {
@@ -139,7 +161,7 @@ describe("weeks", () => {
   });
 
   it("turns through all days without a gap, there and back", () => {
-    for (const cal of [gregorian, greyhawk, makeCalendar({ weekRestartsEachMonth: true })]) {
+    for (const cal of [gregorian, greyhawk, makeCalendar({ weekRestartsEachMonth: true }), faerun, interrupted]) {
       let date = d(-1, 1, 1);
       for (let i = 0; i < 200; i++) {
         const next = shiftWeek(cal, date, 1);

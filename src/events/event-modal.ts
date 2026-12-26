@@ -1,7 +1,7 @@
 import { type App, Modal, Setting, type TFile } from "obsidian";
-import { addDays, compareDates, isValidDate } from "../core/calendar";
+import { addDays, compareDates, isLeapDay, isValidDate } from "../core/calendar";
 import { eventProblems } from "../core/events";
-import type { CalDate, EventEntry, RepeatUnit } from "../core/types";
+import type { CalDate, EventEntry, Repeat, RepeatUnit } from "../core/types";
 import {
   type CalendarEntry,
   type CustomCalendarsSettings,
@@ -53,9 +53,12 @@ export class EventModal extends Modal {
   private unit: RepeatUnit | undefined;
   private every: number;
   private until: CalDate | undefined;
+  private missing: Repeat["missing"];
 
   private noteName = "";
   private noteFile: TFile | undefined;
+  /** Visible only for a yearly event on a leap day. */
+  private missingRow: Setting | undefined;
   private errorEl!: HTMLElement;
   private saving = false;
 
@@ -73,6 +76,7 @@ export class EventModal extends Modal {
     this.unit = entry?.repeat?.unit;
     this.every = entry?.repeat?.every ?? 1;
     this.until = entry?.repeat?.until;
+    this.missing = entry?.repeat?.missing;
   }
 
   override onOpen(): void {
@@ -129,6 +133,7 @@ export class EventModal extends Modal {
 
     dateFields(new Setting(contentEl).setName("Date"), cal, this.date, (date) => {
       this.date = date;
+      this.missingRow?.settingEl.toggle(this.canBeMissing());
       this.clearError();
     });
     this.renderOptionalDate(
@@ -258,6 +263,7 @@ export class EventModal extends Modal {
     );
     const renderDetails = (): void => {
       details.empty();
+      this.missingRow = undefined;
       const { unit } = this;
       if (unit === undefined) return;
       const interval = new Setting(details).setName("Interval");
@@ -269,6 +275,19 @@ export class EventModal extends Modal {
         this.every = n;
         describe();
       });
+      if (unit === "year") {
+        this.missingRow = new Setting(details).setName("In years without this day");
+        selectField(
+          this.missingRow,
+          { label: "In years without this day" },
+          ["Leave it out", "Use the last day of the month"],
+          this.missing === undefined ? 0 : 1,
+          (index) => {
+            this.missing = index === 0 ? undefined : "lastDay";
+          },
+        );
+        this.missingRow.settingEl.toggle(this.canBeMissing());
+      }
       const rows = this.renderOptionalDate(
         "Stops repeating",
         "Repeats until",
@@ -281,6 +300,12 @@ export class EventModal extends Modal {
       for (const row of rows) details.appendChild(row.settingEl);
     };
     renderDetails();
+  }
+
+  /** Does a year without this day still have its month, so that there is something to choose from? */
+  private canBeMissing(): boolean {
+    const cal = this.calendar.calendar;
+    return isValidDate(cal, this.date) && isLeapDay(cal, this.date) && cal.months[this.date.month - 1]?.length !== 0;
   }
 
   // ---------- Saving ----------
@@ -302,6 +327,7 @@ export class EventModal extends Modal {
     if (this.unit !== undefined) {
       entry.repeat = { every: this.every, unit: this.unit };
       if (this.until !== undefined) entry.repeat.until = this.until;
+      if (this.missing !== undefined && this.unit === "year" && this.canBeMissing()) entry.repeat.missing = this.missing;
     }
     return entry;
   }

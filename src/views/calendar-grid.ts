@@ -1,5 +1,5 @@
 import { type HoverParent, Keymap, Menu } from "obsidian";
-import { compareDates } from "../core/calendar";
+import { compareDates, isOutsideWeek } from "../core/calendar";
 import { shortName } from "../core/editing";
 import { dayOfEvent, occurrenceOn } from "../core/events";
 import type { DayCell } from "../core/month";
@@ -49,8 +49,10 @@ export class CalendarGrid {
     return grid;
   }
 
-  drawWeekdays(grid: HTMLElement): void {
+  /** Above days outside the week, the names are only invisible, so that the days do not move when the user turns to them. */
+  drawWeekdays(grid: HTMLElement, isVisible: boolean): void {
     const head = grid.createDiv({ cls: "custom-calendars-week mod-head", attr: { role: "row" } });
+    head.toggleClass("mod-invisible", !isVisible);
     const { calendar } = this.entry;
     calendar.weekdays.forEach((_, i) => {
       const el = head.createDiv({ cls: "custom-calendars-weekday", attr: { role: "columnheader" } });
@@ -73,7 +75,8 @@ export class CalendarGrid {
     week.forEach((cell, i) => {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
       else {
-        const day = this.drawDay(row, cell, shortWeekday(this.entry.calendar, i));
+        const { calendar } = this.entry;
+        const day = this.drawDay(row, cell, isOutsideWeek(calendar, cell.date) ? "" : shortWeekday(calendar, i));
         this.drawWeather(day, cell.date);
         this.drawEvents(day, cell, days[i], isOnlyWeek);
       }

@@ -113,6 +113,7 @@ function parseMonth(v: Record<string, unknown>): MonthDef {
   const month: MonthDef = { name: str(v.name, ""), length: num(v.length, 30) };
   const leap = parseLeap(v.leap);
   if (leap !== undefined) month.leap = leap;
+  if (v.outsideWeek === true) month.outsideWeek = true;
   return month;
 }
 

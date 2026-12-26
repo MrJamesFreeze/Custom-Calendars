@@ -18,8 +18,13 @@ export function eventToYaml(entry: EventEntry, original?: unknown): Record<strin
     if (entry[key] !== undefined) result[key] = entry[key];
   }
   if (entry.repeat !== undefined) {
-    const { every, unit, until } = entry.repeat;
-    result.repeat = until === undefined ? { every, unit } : { every, unit, until: date(until) };
+    const { every, unit, until, missing } = entry.repeat;
+    result.repeat = {
+      every,
+      unit,
+      ...(until === undefined ? {} : { until: date(until) }),
+      ...(missing === undefined ? {} : { missing }),
+    };
   }
   if (typeof original === "object" && original !== null && !Array.isArray(original)) {
     for (const [key, value] of Object.entries(original)) if (!KNOWN_KEYS.includes(key)) result[key] = value;
@@ -44,7 +49,8 @@ export function formatDaysOfYear(cal: CalendarDef, start: CalDate, end: CalDate)
 /** "every year", "every 2 weeks until Sunsebb 28, CY 996" */
 function formatRepeat(cal: CalendarDef, repeat: Repeat): string {
   const interval = repeat.every === 1 ? repeat.unit : `${repeat.every} ${repeat.unit}s`;
-  return `every ${interval}${repeat.until === undefined ? "" : ` until ${formatDate(cal, repeat.until)}`}`;
+  const until = repeat.until === undefined ? "" : ` until ${formatDate(cal, repeat.until)}`;
+  return `every ${interval}${until}${repeat.missing === undefined ? "" : ", otherwise on the last day of the month"}`;
 }
 
 /** The whole event on one line. */

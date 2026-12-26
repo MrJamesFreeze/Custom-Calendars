@@ -276,6 +276,11 @@
   display: none;
 }
 
+/* Days outside the week have no weekdays */
+.custom-calendars-week.mod-invisible {
+  visibility: hidden;
+}
+
 .custom-calendars-day {
   min-width: 0;
   padding: var(--size-2-2) var(--size-2-1);

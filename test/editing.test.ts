@@ -8,6 +8,7 @@ import {
   moveWeekday,
   removeMonth,
   removeWeekday, shortName } from "../src/core/editing";
+import { faerun } from "../src/presets/faerun";
 import { makeCalendar } from "./helpers";
 
 const season = (month: number, day: number) => ({ name: `S${month}-${day}`, color: "#000000", month, day });
@@ -64,6 +65,13 @@ describe("months", () => {
     const result = removeMonth(cal, 2); // month C disappears and B (28 days) takes its place
     expect(result.seasons[0]).toMatchObject({ month: 2, day: 28 });
     expect(result.current).toMatchObject({ month: 2, day: 28 });
+  });
+
+  it("removeMonth never moves anything to a month that exists only in some years", () => {
+    const cal = { ...faerun, seasons: [season(10, 1)], current: { year: 1493, month: 10, day: 1 } };
+    const result = removeMonth(cal, 9); // Shieldmeet takes the place of Midsummer
+    expect(result.current).toEqual({ year: 1493, month: 11, day: 1 });
+    expect(result.seasons[0]).toMatchObject({ month: 11, day: 1 });
   });
 
   it("refuses to remove the last month", () => {

@@ -42,8 +42,11 @@ export interface LeapRule {
 
 export interface MonthDef {
   name: string;
+  /** 0 for a month that exists only in leap years. The days then come from `leap`. */
   length: number;
   leap?: LeapRule;
+  /** Its days have no weekday, and the week goes on after them as if they were not there (Midwinter in Faerûn). */
+  outsideWeek?: boolean;
 }
 
 /**
@@ -164,6 +167,8 @@ export interface Repeat {
   unit: RepeatUnit;
   /** The last date on which a repetition may still start. */
   until?: CalDate;
+  /** A yearly event on a leap day is left out in the other years. With this, it moves to the last day of the month. */
+  missing?: "lastDay";
 }
 
 /** One entry in the `event` property of a note. */

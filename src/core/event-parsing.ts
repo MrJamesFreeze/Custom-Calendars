@@ -46,9 +46,17 @@ function parseRepeat(v: unknown): Repeat | string {
   // "days" and "day" mean the same.
   const unit = UNITS.find((u) => u === toText(v.unit)?.toLowerCase().replace(/s$/, ""));
   if (unit === undefined) return "The repeat unit must be day, week, month or year.";
-  if (v.until === undefined || v.until === null) return { every, unit };
-  const until = parseDate(v.until);
-  return until === undefined ? "The repeat end date needs a year, month and day." : { every, unit, until };
+  const repeat: Repeat = { every, unit };
+  if (v.until !== undefined && v.until !== null) {
+    const until = parseDate(v.until);
+    if (until === undefined) return "The repeat end date needs a year, month and day.";
+    repeat.until = until;
+  }
+  if (v.missing !== undefined && v.missing !== null) {
+    if (toText(v.missing)?.toLowerCase() !== "lastday") return "The only choice for a missing day is lastDay.";
+    repeat.missing = "lastDay";
+  }
+  return repeat;
 }
 
 /** Returns the entry, or the text of a problem. */
