@@ -3,6 +3,7 @@ import { addCurrentDateCommands } from "./current-date";
 import { offerRenames } from "./events/apply-renames";
 import { openAddEvent } from "./events/event-actions";
 import { EventIndex } from "./events/event-index";
+import { headingAtCursor } from "./events/event-link";
 import { EVENT_PROPERTY_TYPE, registerEventWidget } from "./events/property-widget";
 import { type CustomCalendarsSettings, defaultSettings, normalizeSettings } from "./settings/data";
 import { type NameSnapshot, takeNames } from "./settings/renames";
@@ -81,7 +82,7 @@ export default class CustomCalendarsPlugin extends Plugin {
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         if (file?.extension !== "md") return false;
-        if (!checking) openAddEvent(this, { file });
+        if (!checking) openAddEvent(this, { file, heading: headingAtCursor(this.app, file) });
         return true;
       },
     });

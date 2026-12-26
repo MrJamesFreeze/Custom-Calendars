@@ -45,6 +45,8 @@ installDomHelpers();
 
 export class App {}
 
+export class MarkdownView {}
+
 /** The real one also ignores letter case. */
 export const parseFrontMatterEntry = (frontmatter: Record<string, unknown> | null, key: string): unknown => frontmatter?.[key] ?? null;
 

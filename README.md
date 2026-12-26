@@ -152,7 +152,7 @@ Add an event from the calendar, from the day view, or with the commands **Add ev
 
 In the note, events appear as labels in the `event` property. Select a label to edit the event, or the plus button to add another one. The same labels work in the table view of Bases.
 
-One note can have several events, for example a record of a whole session. With **Heading** in the form, the note opens at that heading when you select the event in a calendar. The form suggests the headings of the note, and you can type one that you will write later. When the note does not have the heading, for example after you rename it, the label of the event has a warning and the note opens at the beginning.
+One note can have several events, for example a record of a whole session. With **Heading** in the form, the note opens at that heading when you select the event in a calendar. The form suggests the headings of the note, and you can type one that you will write later. The command **Add event to the current note** fills in the heading above your cursor. When the note does not have the heading, for example after you rename it, the label of the event has a warning and the note opens at the beginning.
 
 If you prefer to write events by hand, this is the format. Only `date` and `calendar` are required:
 

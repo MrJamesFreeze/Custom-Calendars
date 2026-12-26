@@ -150,6 +150,7 @@ src/core/                pure calendar logic, without Obsidian
   week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2")
+  heading-at.ts          the heading that a line of a note belongs to
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Exandria, Tamriel); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian

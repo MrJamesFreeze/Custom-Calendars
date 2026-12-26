@@ -6,7 +6,7 @@ describe("opening the note of an event", () => {
   const file = { path: "Sessions/Session 12.md" } as never;
   const appWith = (...headings: string[]) => {
     const openLinkText = vi.fn();
-    const getFileCache = () => ({ headings: headings.map((heading) => ({ heading })) });
+    const getFileCache = () => ({ headings: headings.map((heading, i) => ({ heading, level: i + 1 })) });
     return { app: { metadataCache: { getFileCache }, workspace: { openLinkText } } as never, openLinkText };
   };
 
@@ -26,7 +26,8 @@ describe("opening the note of an event", () => {
     expect(hasHeading({ metadataCache: { getFileCache: () => null } } as never, file, "Bridge")).toBe(false);
   });
 
-  it("offers every heading once, because a link leads to the first one", () => {
-    expect(headingsOf(appWith("Bridge", "Inn", "bridge", "").app, file)).toEqual(["Bridge", "Inn"]);
+  it("offers headings in the order of the note, every one once, because a link leads to the first one", () => {
+    const headings = headingsOf(appWith("Inn", "Bridge", "inn", "", "Attic").app, file);
+    expect(headings.map(({ heading, level }) => [heading, level])).toEqual([["Inn", 1], ["Bridge", 2], ["Attic", 5]]);
   });
 });

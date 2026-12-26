@@ -14,7 +14,7 @@ import {
 } from "../settings/data";
 import { dateFields } from "../ui/date-fields";
 import { FORM_CLASS, invalidField, numberField, selectField, setFieldError, textField } from "../ui/fields";
-import { TextSuggest } from "../ui/text-suggest";
+import { TextSuggest, type TextSuggestion } from "../ui/text-suggest";
 import { NoteSuggest } from "../ui/note-suggest";
 import { MISSING_HEADING, hasHeading, headingsOf } from "./event-link";
 import { noteNameProblem } from "./note-events";
@@ -32,6 +32,8 @@ export interface EventFormOptions {
   entry?: EventEntry;
   /** When the note is given in advance, the form does not ask for it. Null when it is given, but cannot be found. */
   note?: TFile | null;
+  /** The heading that a new event starts with. */
+  heading?: string | undefined;
   /** The selected day in another calendar, in case the user switches to it in the form. */
   dateIn: (calendar: CalendarEntry) => CalDate;
   /** Saves the event. If it throws an error, the form shows it and stays open. */
@@ -82,7 +84,7 @@ export class EventModal extends Modal {
     this.date = entry?.date ?? options.date;
     this.end = entry?.end;
     this.name = entry?.name ?? "";
-    this.heading = entry?.heading ?? "";
+    this.heading = entry?.heading ?? options.heading ?? "";
     this.category = entry?.category;
     this.unit = entry?.repeat?.unit;
     this.every = entry?.repeat?.every ?? 1;
@@ -122,8 +124,10 @@ export class EventModal extends Modal {
         this.clearError(); // it can be the name of the note too
       },
     );
-    const aliases = (): string[] =>
-      (this.file === undefined ? null : parseFrontMatterAliases(this.app.metadataCache.getFileCache(this.file)?.frontmatter)) ?? [];
+    const aliases = (): TextSuggestion[] => {
+      const frontmatter = this.file === undefined ? undefined : this.app.metadataCache.getFileCache(this.file)?.frontmatter;
+      return (parseFrontMatterAliases(frontmatter) ?? []).map((text) => ({ text }));
+    };
     new TextSuggest(this.app, name, aliases, (alias) => {
       this.name = alias;
     });
@@ -228,7 +232,9 @@ export class EventModal extends Modal {
     this.describeHeading = (): void => {
       const { file } = this;
       const heading = parseHeading(this.heading);
-      const isMissing = file !== undefined && heading !== undefined && !hasHeading(this.app, file, heading);
+      // The heading above the cursor surely exists, only Obsidian may not know about it yet.
+      const isKnown = heading === undefined || heading === parseHeading(this.options.heading);
+      const isMissing = file !== undefined && !isKnown && !hasHeading(this.app, file, heading);
       // Not an error: the heading may be written later.
       setting.setDesc(isMissing ? `${MISSING_HEADING(heading)}, so it opens at the beginning.` : "Optional. Where in the note the event opens.");
     };
@@ -237,7 +243,9 @@ export class EventModal extends Modal {
       this.heading = value;
     });
     input.addEventListener("change", () => this.describeHeading()); // only after leaving the field, not after every letter
-    new TextSuggest(this.app, input, () => (this.file === undefined ? [] : headingsOf(this.app, this.file)), (heading) => {
+    const headings = (): TextSuggestion[] =>
+      (this.file === undefined ? [] : headingsOf(this.app, this.file)).map(({ heading, level }) => ({ text: heading, detail: `H${level}` }));
+    new TextSuggest(this.app, input, headings, (heading) => {
       this.heading = heading;
       this.describeHeading();
     });

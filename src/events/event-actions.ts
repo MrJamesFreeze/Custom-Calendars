@@ -16,6 +16,8 @@ export interface AddEventOptions {
   date?: CalDate;
   /** A note given in advance (the command for the open note). */
   file?: TFile;
+  /** Where the user is in that note. */
+  heading?: string | undefined;
   /** Custom way to create the note. The calendar in Bases uses it to make sure that the note passes the filter of the base. */
   createNote?: (name: string, entry: EventEntry) => Promise<void>;
 }
@@ -30,6 +32,7 @@ export function openAddEvent(plugin: CustomCalendarsPlugin, options: AddEventOpt
     date: options.date ?? state.getSelected(calendar),
     dateIn: (other) => state.getSelected(other),
     ...(options.file === undefined ? {} : { note: options.file }),
+    heading: options.heading,
     onSubmit: async (entry, target) => {
       if (options.file !== undefined) {
         await addEvent(app, options.file, settings.eventProperty, entry);
