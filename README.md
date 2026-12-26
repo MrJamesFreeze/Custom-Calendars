@@ -175,6 +175,10 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.17.2
+
+- In the calendar of Exandria, Ruidus has phases and is full twice a year, as in *Tal'Dorei Campaign Setting Reborn*. In a calendar that you have already added, turn off **Always full** for Ruidus and set its offset to 16.
+
 ### 0.17.1
 
 - A ready-made calendar of Exandria, the world of Critical Role.
