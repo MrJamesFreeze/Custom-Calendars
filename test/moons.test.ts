@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, validateCalendar } from "../src/core/calendar";
 import { moonLitPath, moonPhase, moonPhases } from "../src/core/moons";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 import { greyhawk as preset } from "../src/presets/greyhawk";
 
 const luna = greyhawk.moons[0]!;

@@ -1,4 +1,4 @@
-import type { CalDate, CalendarDef, LeapRule, MonthDef } from "./types";
+import type { CalDate, CalendarDef, LeapCondition, LeapRule, MonthDef } from "./types";
 import { nameOrPosition } from "./names";
 import { phaseDaysFit } from "./phase-days";
 import { formatYear } from "./years";
@@ -29,7 +29,7 @@ function monthDef(cal: CalendarDef, month: number): MonthDef {
 // "how many leap years have passed before year N" immediately, without looping over all the years.
 
 /** The longest period a rule may have. Protects against rules whose table would be huge. */
-export const MAX_LEAP_PERIOD = 100_000;
+const MAX_LEAP_PERIOD = 100_000;
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
@@ -52,13 +52,18 @@ interface LeapTable {
   prefix: number[];
 }
 
-const leapTables = new Map<string, LeapTable>();
+/** Tables of the rules in use. The settings change a rule in place, so every table remembers what it was made from. */
+const leapTables = new WeakMap<LeapRule, { table: LeapTable; conditions: LeapCondition[] }>();
+
+const isSameCondition = (a: LeapCondition, b: LeapCondition | undefined): boolean =>
+  a.every === b?.every && a.offset === b.offset && a.exclude === b.exclude;
 
 function leapTable(rule: LeapRule): LeapTable {
-  // The key is the content of the rule, not the object, so that the table is rebuilt when the settings change the rule.
-  const key = JSON.stringify(rule.conditions);
-  const cached = leapTables.get(key);
-  if (cached !== undefined) return cached;
+  const { conditions } = rule;
+  const cached = leapTables.get(rule);
+  if (cached?.conditions.length === conditions.length && conditions.every((c, i) => isSameCondition(c, cached.conditions[i]))) {
+    return cached.table;
+  }
 
   const period = leapPeriod(rule);
   if (!Number.isInteger(period) || period < 1 || period > MAX_LEAP_PERIOD) {
@@ -68,9 +73,8 @@ function leapTable(rule: LeapRule): LeapTable {
   for (let r = 1; r < period; r++) prefix[r] = (prefix[r - 1] ?? 0) + (isLeapYear(rule, r) ? 1 : 0);
   const perPeriod = (prefix[period - 1] ?? 0) + (isLeapYear(rule, period) ? 1 : 0);
 
-  if (leapTables.size > 100) leapTables.clear();
   const table = { period, perPeriod, prefix };
-  leapTables.set(key, table);
+  leapTables.set(rule, { table, conditions: conditions.map((c) => ({ ...c })) });
   return table;
 }
 
@@ -87,12 +91,6 @@ export function monthLength(cal: CalendarDef, year: number, month: number): numb
   const def = monthDef(cal, month);
   const extra = def.leap !== undefined && isLeapYear(def.leap, year) ? def.leap.extraDays : 0;
   return def.length + extra;
-}
-
-export function yearLength(cal: CalendarDef, year: number): number {
-  let total = 0;
-  for (let m = 1; m <= cal.months.length; m++) total += monthLength(cal, year, m);
-  return total;
 }
 
 /** Average length of a year (not always a whole number because of leap days). Only used to estimate the year. */

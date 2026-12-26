@@ -10,10 +10,9 @@ import {
   toOrdinal,
   validateCalendar,
   weekdayIndex,
-  yearLength,
 } from "../src/core/calendar";
-import { greyhawk } from "../src/fixtures/greyhawk";
-import { makeCalendar } from "./helpers";
+import { greyhawk } from "./greyhawk-campaign";
+import { makeCalendar, yearLength } from "./helpers";
 
 describe("Greyhawk calendar", () => {
   it("has 16 months and 364 days per year", () => {

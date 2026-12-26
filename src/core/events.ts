@@ -1,5 +1,5 @@
-import { monthLength, mod, toOrdinal, isValidDate } from "./calendar";
-import type { CalDate, CalendarDef, EventEntry } from "./types";
+import { fromOrdinal, isValidDate, mod, monthLength, toOrdinal } from "./calendar";
+import type { CalDate, CalendarDef, EventEntry, Repeat } from "./types";
 
 /** List of problems with an event entry (empty = all good). The form uses it to validate its input. */
 export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
@@ -27,17 +27,6 @@ export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
 }
 
 /**
- * Does the event start or take place on the given day?
- * This is computed directly from the repetition rule, no list of occurrences is created,
- * so "every 7 days" and "every year" are equally cheap.
- */
-export function eventOccursOn(cal: CalendarDef, entry: EventEntry, date: CalDate): boolean {
-  const problems = eventProblems(cal, entry);
-  if (problems.length > 0) throw new RangeError(problems.join(" "));
-  return occursOn(cal, entry, date);
-}
-
-/**
  * Sorts events into the days of one month. The result has a list for every day (index 0 = day 1)
  * with the events in the same order as in the input. All events must be valid (see eventProblems).
  */
@@ -53,39 +42,73 @@ export function eventsByDay<T extends { entry: EventEntry }>(
   const last = first + length - 1;
 
   for (const event of events) {
-    const { entry } = event;
-    const start = toOrdinal(cal, entry.date);
-    if (start > last) continue; // starts after this month
-    if (entry.repeat === undefined) {
-      // Without repetition the overlap of two ranges is enough, no need to try day by day.
-      const end = entry.end === undefined ? start : toOrdinal(cal, entry.end);
-      for (let day = Math.max(start, first); day <= Math.min(end, last); day++) days[day - first]?.push(event);
-    } else {
-      days.forEach((list, i) => {
-        if (occursOn(cal, entry, { year, month, day: i + 1 })) list.push(event);
-      });
+    let next = first; // occurrences of a long event may overlap, but a day has the event only once
+    for (const { start, end } of occurrencesBetween(cal, event.entry, first, last)) {
+      for (let day = Math.max(start, next); day <= Math.min(end, last); day++) {
+        days[day - first]?.push(event);
+        next = day + 1;
+      }
     }
   }
   return days;
 }
 
-/** Like eventOccursOn, but without checking that the entry is valid. */
-const occursOn = (cal: CalendarDef, entry: EventEntry, date: CalDate): boolean => occurrenceOn(cal, entry, date) !== undefined;
+/** One occurrence of an event: the ordinals of its first and last day. */
+export interface Occurrence {
+  start: number;
+  end: number;
+}
+
+/** The occurrence that takes place on the given day, the latest one if there are more. The entry must be valid (see eventProblems). */
+export function occurrenceOn(cal: CalendarDef, entry: EventEntry, date: CalDate): Occurrence | undefined {
+  const day = toOrdinal(cal, date);
+  return occurrencesBetween(cal, entry, day, day).at(-1);
+}
 
 /**
- * The occurrence of an event that takes place on the given day: the ordinals of its first and last day.
- * Undefined when there is none. The entry must be valid (see eventProblems).
+ * All occurrences that touch the days from `first` to `last` (ordinals), from the earliest one. They are computed directly
+ * from the rule: the number of the first one comes from a division, so it does not matter how long ago the event began.
  */
-export function occurrenceOn(cal: CalendarDef, entry: EventEntry, date: CalDate): { start: number; end: number } | undefined {
-  const first = toOrdinal(cal, entry.date);
-  const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - first;
-  const day = toOrdinal(cal, date);
-  if (day < first) return undefined;
+function occurrencesBetween(cal: CalendarDef, entry: EventEntry, first: number, last: number): Occurrence[] {
+  const start = toOrdinal(cal, entry.date);
+  if (start > last) return [];
+  const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - start;
+  const { repeat } = entry;
+  if (repeat === undefined) return start + span >= first ? [{ start, end: start + span }] : [];
 
-  const start = entry.repeat === undefined ? first : latestOccurrenceStart(cal, entry, date, day, first);
-  if (start === undefined || day > start + span) return undefined;
-  if (entry.repeat?.until !== undefined && start > toOrdinal(cal, entry.repeat.until)) return undefined;
-  return { start, end: start + span };
+  const until = repeat.until === undefined ? last : Math.min(last, toOrdinal(cal, repeat.until));
+  const occurrences: Occurrence[] = [];
+  for (let n = firstOccurrence(cal, entry, start, first - span); ; n++) {
+    const day = occurrenceStart(cal, entry, start, n);
+    if (day > until) return occurrences;
+    if (day + span >= first) occurrences.push({ start: day, end: day + span });
+  }
+}
+
+/** A week = as many days as a week has in this calendar. */
+const stepInDays = (cal: CalendarDef, repeat: Repeat): number => repeat.every * (repeat.unit === "week" ? cal.weekdays.length : 1);
+
+/** Ordinal of the start of occurrence number n (0 = the event itself). */
+function occurrenceStart(cal: CalendarDef, { date, repeat }: EventEntry, start: number, n: number): number {
+  if (repeat === undefined) return start;
+  if (repeat.unit === "day" || repeat.unit === "week") return start + n * stepInDays(cal, repeat);
+
+  const perYear = cal.months.length;
+  const total = date.month - 1 + (repeat.unit === "month" ? n * repeat.every : 0);
+  const year = date.year + (repeat.unit === "month" ? Math.floor(total / perYear) : n * repeat.every);
+  const month = mod(total, perYear) + 1;
+  // A day that the month does not have (February 31) becomes its last day.
+  return toOrdinal(cal, { year, month, day: Math.min(date.day, monthLength(cal, year, month)) });
+}
+
+/** Number of the first occurrence that may start on `day` or later. It may be one too low, never too high. */
+function firstOccurrence(cal: CalendarDef, { date, repeat }: EventEntry, start: number, day: number): number {
+  if (repeat === undefined || day <= start) return 0;
+  if (repeat.unit === "day" || repeat.unit === "week") return Math.ceil((day - start) / stepInDays(cal, repeat));
+  const target = fromOrdinal(cal, day);
+  const years = target.year - date.year;
+  const elapsed = repeat.unit === "year" ? years : years * cal.months.length + (target.month - date.month);
+  return Math.floor(elapsed / repeat.every);
 }
 
 /** Which day of an event lasting several days it is, e.g. day 2 of 5. Undefined for an event of a single day. */
@@ -93,51 +116,4 @@ export function dayOfEvent(cal: CalendarDef, entry: EventEntry, date: CalDate): 
   const occurrence = occurrenceOn(cal, entry, date);
   if (occurrence === undefined || occurrence.start === occurrence.end) return undefined;
   return { day: toOrdinal(cal, date) - occurrence.start + 1, days: occurrence.end - occurrence.start + 1 };
-}
-
-/** Ordinal of the start of the last occurrence that began no later than on `day`. */
-function latestOccurrenceStart(
-  cal: CalendarDef,
-  entry: EventEntry,
-  date: CalDate,
-  day: number,
-  start: number,
-): number | undefined {
-  const repeat = entry.repeat;
-  if (repeat === undefined) return undefined;
-
-  switch (repeat.unit) {
-    case "day":
-    case "week": {
-      // A week = as many days as a week has in this calendar.
-      const step = repeat.every * (repeat.unit === "week" ? cal.weekdays.length : 1);
-      return start + Math.floor((day - start) / step) * step;
-    }
-    case "month": {
-      const perYear = cal.months.length;
-      // Occurrence number n: n * every months after the start. A day that the month does not have (February 31) becomes its last day.
-      const at = (n: number): number => {
-        const total = entry.date.month - 1 + n * repeat.every;
-        const year = entry.date.year + Math.floor(total / perYear);
-        const month = mod(total, perYear) + 1;
-        return toOrdinal(cal, { year, month, day: Math.min(entry.date.day, monthLength(cal, year, month)) });
-      };
-      const elapsed = (date.year - entry.date.year) * perYear + (date.month - entry.date.month);
-      const k = Math.floor(elapsed / repeat.every);
-      const candidate = at(k);
-      if (candidate <= day) return candidate;
-      return k > 0 ? at(k - 1) : undefined;
-    }
-    case "year": {
-      const at = (n: number): number => {
-        const year = entry.date.year + n * repeat.every;
-        const month = entry.date.month;
-        return toOrdinal(cal, { year, month, day: Math.min(entry.date.day, monthLength(cal, year, month)) });
-      };
-      const k = Math.floor((date.year - entry.date.year) / repeat.every);
-      const candidate = at(k);
-      if (candidate <= day) return candidate;
-      return k > 0 ? at(k - 1) : undefined;
-    }
-  }
 }

@@ -50,7 +50,7 @@ export function hasRenames(renames: Renames): boolean {
 }
 
 /** The entry with the new names, or undefined when the renaming does not affect it. */
-export function renameInEntry(settings: CustomCalendarsSettings, renames: Renames, entry: EventEntry): EventEntry | undefined {
+function renameInEntry(settings: CustomCalendarsSettings, renames: Renames, entry: EventEntry): EventEntry | undefined {
   const target = (list: Rename[] | undefined, name: string | undefined): string | undefined =>
     name === undefined ? undefined : list?.find((r) => sameName(r.from, name))?.to;
 

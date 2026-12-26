@@ -26,7 +26,7 @@ import { weatherProblems } from "../core/weather";
 // when it is loaded and missing values are filled in. Whether the calendar itself makes sense
 // (existing dates, lengths of months...) is checked by validateCalendar and shown in the settings as a list of problems.
 
-export const SETTINGS_VERSION = 1;
+const SETTINGS_VERSION = 1;
 
 export interface CalendarEntry {
   /** A stable identifier for the selection in the settings. The name of a calendar may change, its id does not. */
@@ -68,7 +68,7 @@ export interface CustomCalendarsSettings {
   temperatureUnit: TemperatureUnit;
 }
 
-export const DEFAULT_EVENT_PROPERTY = "event";
+const DEFAULT_EVENT_PROPERTY = "event";
 
 export function defaultSettings(): CustomCalendarsSettings {
   return {
@@ -235,10 +235,6 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
 
 export function findEntry(settings: CustomCalendarsSettings, id: string | null): CalendarEntry | undefined {
   return settings.calendars.find((c) => c.id === id);
-}
-
-export function getDefaultCalendar(settings: CustomCalendarsSettings): CalendarDef | undefined {
-  return findEntry(settings, settings.defaultCalendarId)?.calendar;
 }
 
 /** Names of calendars and categories are compared regardless of letter case and of spaces around them. */

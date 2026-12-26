@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { eventOccursOn, eventProblems } from "../src/core/events";
-import type { EventEntry } from "../src/core/types";
-import { greyhawk } from "../src/fixtures/greyhawk";
-import { makeCalendar } from "./helpers";
+import { addDays, monthLength, toOrdinal } from "../src/core/calendar";
+import { eventProblems, eventsByDay } from "../src/core/events";
+import type { CalendarDef, EventEntry } from "../src/core/types";
+import { greyhawk } from "./greyhawk-campaign";
+import { gregorian } from "../src/presets/gregorian";
+import { eventOccursOn, makeCalendar } from "./helpers";
 
 const on = (entry: EventEntry, year: number, month: number, day: number, cal = greyhawk) =>
   eventOccursOn(cal, entry, { year, month, day });
@@ -145,5 +147,65 @@ describe("validation", () => {
 
   it("accepts a valid entry", () => {
     expect(eventProblems(greyhawk, { date: { year: 996, month: 3, day: 11 } })).toEqual([]);
+  });
+});
+
+describe("occurrences computed in another way", () => {
+  /** Walks from the start of the event one repetition after another, the way a person would with a paper calendar. */
+  function daysByHand(cal: CalendarDef, entry: EventEntry, last: number): Set<number> {
+    const { date, repeat } = entry;
+    const start = toOrdinal(cal, date);
+    const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - start;
+    const days = new Set<number>();
+    const until = repeat?.until === undefined ? last : toOrdinal(cal, repeat.until);
+    let [year, month] = [date.year, date.month];
+    for (let begin = start; begin <= Math.min(until, last); ) {
+      for (let i = 0; i <= span; i++) days.add(begin + i);
+      if (repeat === undefined) break;
+      if (repeat.unit === "day") begin += repeat.every;
+      else if (repeat.unit === "week") begin += repeat.every * cal.weekdays.length;
+      else {
+        for (let i = 0; i < repeat.every; i++) {
+          if (repeat.unit === "year") year++;
+          else if (++month > cal.months.length) [year, month] = [year + 1, 1];
+        }
+        begin = toOrdinal(cal, { year, month, day: Math.min(date.day, monthLength(cal, year, month)) });
+      }
+    }
+    return days;
+  }
+
+  it.each([greyhawk, gregorian])("$name: every kind of repetition gives the same days", (cal) => {
+    const units = ["day", "week", "month", "year"] as const;
+    const events = Array.from({ length: 120 }, (_, i) => {
+      const [year, month] = [-3 + (i % 5), 1 + ((i * 5) % cal.months.length)];
+      const length = monthLength(cal, year, month);
+      const date = { year, month, day: i % 3 === 0 ? length : 1 + ((i * 11) % length) };
+      const unit = units[i % 4]!;
+      const span = unit === "day" ? 0 : [0, 2, 5, 40][(i >> 2) % (unit === "week" ? 3 : 4)]!; // 40 days overlap the next month
+      const entry: EventEntry = { date };
+      if (span > 0) entry.end = addDays(cal, date, span);
+      if (i % 10 !== 0) entry.repeat = { every: 1 + (i % 3), unit };
+      if (entry.repeat !== undefined && i % 7 === 0) entry.repeat.until = addDays(cal, date, 500);
+      return { entry };
+    });
+    const last = toOrdinal(cal, { year: 5, month: 1, day: 1 });
+    const expected = events.map(({ entry }) => daysByHand(cal, entry, last));
+    for (let year = -4; year < 5; year++) {
+      for (let month = 1; month <= cal.months.length; month++) {
+        const first = toOrdinal(cal, { year, month, day: 1 });
+        eventsByDay(cal, events, year, month).forEach((list, i) => {
+          expect(list).toEqual(events.filter((_, k) => expected[k]!.has(first + i)));
+        });
+      }
+    }
+  });
+
+  it("notices a leap rule changed in place", () => {
+    const cal = structuredClone(gregorian);
+    expect(monthLength(cal, 2024, 2)).toBe(29);
+    const before = toOrdinal(cal, { year: 2024, month: 3, day: 1 });
+    cal.months[1]!.leap!.conditions[0]!.every = 5;
+    expect(toOrdinal(cal, { year: 2024, month: 3, day: 1 })).not.toBe(before);
   });
 });

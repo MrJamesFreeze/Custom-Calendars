@@ -9,15 +9,13 @@ import {
   toOrdinal,
   validateCalendar,
   weekdayIndex,
-  yearLength,
 } from "../src/core/calendar";
-import { eventOccursOn } from "../src/core/events";
 import { moonPhase } from "../src/core/moons";
 import { seasonAt } from "../src/core/seasons";
 import { displayYear, eraIndexAt, formatYear, yearFromDisplay } from "../src/core/years";
 import { gregorian } from "../src/presets/gregorian";
-import { greyhawk } from "../src/fixtures/greyhawk";
-import { makeCalendar } from "./helpers";
+import { greyhawk } from "./greyhawk-campaign";
+import { eventOccursOn, makeCalendar, yearLength } from "./helpers";
 
 /** Ordinal of a day according to the built-in JS Date (proleptic Gregorian calendar). Serves as an independent reference. */
 function referenceOrdinal(year: number, month: number, day: number): { ordinal: number; weekday: number } {

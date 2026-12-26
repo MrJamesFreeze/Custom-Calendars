@@ -17,13 +17,12 @@ const ATTEMPTS = 30;
  * from its nearest neighbor. Colors that cannot be read are ignored. `random` can be replaced in tests.
  */
 export function distinctColor(used: readonly string[], random: () => number = Math.random): string {
-  const neighbors = used.map(toLab).filter((lab) => lab !== undefined);
   let best = "";
   let bestDistance = -1;
   for (let i = 0; i < ATTEMPTS; i++) {
     // Any hue, but never too gray, too vivid, too dark or too light.
     const color = hslToHex(random() * 360, 0.45 + random() * 0.25, 0.5 + random() * 0.15);
-    const distance = Math.min(...neighbors.map((other) => distanceBetween(toLab(color) ?? other, other)));
+    const distance = Math.min(...used.map((other) => colorDistance(color, other) ?? Infinity));
     if (distance > bestDistance) {
       best = color;
       bestDistance = distance;
@@ -35,12 +34,11 @@ export function distinctColor(used: readonly string[], random: () => number = Ma
 /** How different two colors look (0 = the same). Undefined when one of them is not written as "#rrggbb". */
 export function colorDistance(a: string, b: string): number | undefined {
   const [labA, labB] = [toLab(a), toLab(b)];
-  return labA === undefined || labB === undefined ? undefined : distanceBetween(labA, labB);
+  if (labA === undefined || labB === undefined) return undefined;
+  return Math.hypot(labA[0] - labB[0], labA[1] - labB[1], labA[2] - labB[2]);
 }
 
 type Lab = readonly [number, number, number];
-
-const distanceBetween = (a: Lab, b: Lab): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
  * Converts a color to OKLab, where the distance of two points matches how different the colors look to the eye.

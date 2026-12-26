@@ -1,7 +1,7 @@
 // Test data: the Greyhawk preset as it looks in a running campaign, with categories and a different
 // current date.
-import type { CalendarDef } from "../core/types";
-import { greyhawk as preset } from "../presets/greyhawk";
+import type { CalendarDef } from "../src/core/types";
+import { greyhawk as preset } from "../src/presets/greyhawk";
 
 export const greyhawk: CalendarDef = {
   ...preset,

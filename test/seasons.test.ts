@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seasonAt } from "../src/core/seasons";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 import { makeCalendar } from "./helpers";
 
 const nameAt = (month: number, day: number) => seasonAt(greyhawk, { year: 996, month, day })?.name;

@@ -3,7 +3,7 @@ import { dayOfEvent } from "../src/core/events";
 import { buildMonth, buildWeek } from "../src/core/month";
 import type { CalendarDef, EventEntry } from "../src/core/types";
 import { layoutWeek, limitLines } from "../src/core/week-layout";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 import { gregorian } from "../src/presets/gregorian";
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });

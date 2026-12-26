@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 import { gregorian } from "../src/presets/gregorian";
 import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
 import { CustomCalendarsSettingTab } from "../src/settings/tab";

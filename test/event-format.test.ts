@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eventToYaml, formatEvent, formatRange } from "../src/core/event-format";
 import { parseEntry } from "../src/core/event-parsing";
 import type { EventEntry } from "../src/core/types";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 import { gregorian } from "../src/presets/gregorian";
 import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
 import { findRenames, hasRenames, renamedEntries, takeNames, withoutCategory } from "../src/settings/renames";

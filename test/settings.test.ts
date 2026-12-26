@@ -3,7 +3,7 @@ import {
   calendarProblems,
   defaultSettings,
   findCategory,
-  getDefaultCalendar,
+  findEntry,
   hasUnknownCategory,
   normalizeCalendar,
   normalizeSettings,
@@ -15,7 +15,7 @@ import { blankCalendar } from "../src/presets/blank";
 import { formatDate, validateCalendar } from "../src/core/calendar";
 import { moonName, seasonName, weekdayName } from "../src/core/names";
 import { gregorian } from "../src/presets/gregorian";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 
 const withCalendars = (): CustomCalendarsSettings => ({
   version: 1,
@@ -141,8 +141,9 @@ describe("loading settings", () => {
   });
 
   it("finds the default calendar", () => {
-    expect(getDefaultCalendar(withCalendars())?.name).toBe("Gregorian");
-    expect(getDefaultCalendar(defaultSettings())).toBeUndefined();
+    const settings = withCalendars();
+    expect(findEntry(settings, settings.defaultCalendarId)?.calendar.name).toBe("Gregorian");
+    expect(findEntry(defaultSettings(), null)).toBeUndefined();
   });
 });
 

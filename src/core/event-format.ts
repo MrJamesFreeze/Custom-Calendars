@@ -42,7 +42,7 @@ export function formatDaysOfYear(cal: CalendarDef, start: CalDate, end: CalDate)
 }
 
 /** "every year", "every 2 weeks until Sunsebb 28, CY 996" */
-export function formatRepeat(cal: CalendarDef, repeat: Repeat): string {
+function formatRepeat(cal: CalendarDef, repeat: Repeat): string {
   const interval = repeat.every === 1 ? repeat.unit : `${repeat.every} ${repeat.unit}s`;
   return `every ${interval}${repeat.until === undefined ? "" : ` until ${formatDate(cal, repeat.until)}`}`;
 }

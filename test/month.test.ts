@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { compareDates, monthLength, toOrdinal } from "../src/core/calendar";
 import { parseEvents } from "../src/core/event-parsing";
-import { eventOccursOn, eventsByDay } from "../src/core/events";
+import { eventsByDay } from "../src/core/events";
 import { buildMonth, buildWeek, shiftMonth, shiftWeek, weekRange } from "../src/core/month";
 import type { EventEntry } from "../src/core/types";
-import { greyhawk } from "../src/fixtures/greyhawk";
+import { greyhawk } from "./greyhawk-campaign";
 import { gregorian } from "../src/presets/gregorian";
-import { makeCalendar } from "./helpers";
+import { eventOccursOn, makeCalendar } from "./helpers";
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 
