@@ -288,7 +288,15 @@ async function measure({ send, run }) {
 const root = mkdtempSync(join(tmpdir(), "custom-calendars-perf-"));
 const profile = createVault(root);
 const path = process.env.OBSIDIAN_PATH ?? join(process.env.ProgramFiles ?? "", "Obsidian", "Obsidian.exe");
-const obsidian = spawn(path, [`--user-data-dir=${profile}`, `--remote-debugging-port=${PORT}`, "--remote-allow-origins=*"], { stdio: "ignore" });
+const options = [
+  `--user-data-dir=${profile}`,
+  `--remote-debugging-port=${PORT}`,
+  "--remote-allow-origins=*",
+  // A window behind the others gets the lowest priority and everything in it would look several times slower.
+  "--disable-backgrounding-occluded-windows",
+  "--disable-renderer-backgrounding",
+];
+const obsidian = spawn(path, options, { stdio: "ignore" });
 let failed = false;
 try {
   const isMain = (target) => target.type === "page" && target.url.startsWith("app://obsidian.md/index.html");
