@@ -175,6 +175,13 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.18.0
+
+- A moon can have a list of its own phases, in any order and each with its number of days. The switch **Custom phases** is in the window with the phases of a moon.
+- The same window shows what the moon looks like during one cycle.
+- **Changed:** the list replaces the switch **Always full**. Moons that had it on are converted for you.
+- In the ready-made calendar of Tamriel, every phase lasts three days, as in Skyrim. In a calendar that you have already added, turn on **Custom phases** for both moons.
+
 ### 0.17.2
 
 - In the calendar of Exandria, Ruidus has phases and is full twice a year, as in *Tal'Dorei Campaign Setting Reborn*. In a calendar that you have already added, turn off **Always full** for Ruidus and set its offset to 16.
