@@ -45,6 +45,36 @@ installDomHelpers();
 
 export class App {}
 
+/** The real one also ignores letter case. */
+export const parseFrontMatterEntry = (frontmatter: Record<string, unknown> | null, key: string): unknown => frontmatter?.[key] ?? null;
+
+/** Messages in the corner that are shown right now. */
+export const notices = (): string[] => [...document.querySelectorAll(".notice")].map((el) => el.textContent);
+
+export class Notice {
+  messageEl = document.createElement("div");
+  constructor(message: string, _duration?: number) {
+    this.messageEl.className = "notice";
+    document.body.appendChild(this.messageEl);
+    this.setMessage(message);
+  }
+  setMessage(message: string): this {
+    this.messageEl.textContent = message;
+    return this;
+  }
+  hide(): void {
+    this.messageEl.remove();
+  }
+}
+
+/** Runs once the calls stop. The real one can also run at regular times, which nothing in the tests needs. */
+export function debounce(callback: () => void, timeout: number, _resetTimer?: boolean): () => void {
+  let timer: number | undefined;
+  return () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(callback, timeout);
+  };
+}
 export class TextComponent {
   inputEl = document.createElement("input");
   private handler: ((value: string) => void) | undefined;
@@ -283,6 +313,7 @@ export class Modal {
   contentEl = document.createElement("div");
   title = "";
   closed = false;
+  scope = { register: (): void => {} };
   constructor(app: App) {
     this.app = app;
   }
@@ -300,4 +331,15 @@ export class Modal {
   }
   onOpen(): void {}
   onClose(): void {}
+}
+
+/** Only the list of what can be chosen; a test calls onChooseItem itself. */
+export abstract class FuzzySuggestModal<T> extends Modal {
+  placeholder = "";
+  setPlaceholder(placeholder: string): void {
+    this.placeholder = placeholder;
+  }
+  abstract getItems(): T[];
+  abstract getItemText(item: T): string;
+  abstract onChooseItem(item: T): void;
 }

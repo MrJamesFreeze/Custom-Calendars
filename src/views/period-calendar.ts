@@ -7,10 +7,10 @@ import { formatYear } from "../core/years";
 import type { CalendarEvent } from "../events/collect-events";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
+import { DateModal } from "../ui/date-modal";
 import { fitDays } from "../ui/fit-days";
 import { fitText } from "../ui/fit-text";
 import { CalendarGrid, type DayActions } from "./calendar-grid";
-import { GoToDateModal } from "./go-to-date-modal";
 import { iconButton, menuButton, scrollParent } from "./shared";
 
 const PERIODS = { week: "Week", month: "Month", year: "Year" };
@@ -131,7 +131,7 @@ export class PeriodCalendar {
     const title = header.createEl("button", { cls: "custom-calendars-title clickable-icon", attr: { "aria-label": "Go to date" } });
     const text = title.createSpan();
     drawTitle(text, cal, period, shown);
-    title.addEventListener("click", () => new GoToDateModal(this.plugin.app, cal, shown, actions.select).open());
+    title.addEventListener("click", () => new DateModal(this.plugin.app, cal, shown, actions.select).open());
     fitText(rendered, text)();
 
     if (period === "year") {

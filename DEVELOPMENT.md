@@ -102,6 +102,8 @@ src/events/
   property-widget.ts     labels in the event property (internal Obsidian API)
   apply-renames.ts       updating notes after a renaming
 src/state.ts             the selected day shared by the calendar view and the day view, change notifications
+src/current-date.ts      commands for the current date and for the default calendar
+src/usable-calendar.ts   checks the calendar for a command, or tells what is wrong
 src/views/
   calendar-view.ts       calendar view: a week, a month or a year with events from the whole vault
   bases-view.ts          calendar in Bases: the same with events from the notes of the base
@@ -109,13 +111,14 @@ src/views/
   calendar-grid.ts       drawing of weekdays and days, shared by both calendars
   day-view.ts            day view
   view-types.ts          opening the calendar view and the day view (only one instance)
-  go-to-date-modal.ts    jumping to a date
   weather-modal.ts       setting the weather of a day by hand
   stale-views.ts         reopens calendars after the plugin is turned off or updated
   shared.ts              buttons, choice of a calendar, link to a note and messages shared by the views
 src/ui/                  shared elements
   fields.ts              fields for rows with several values (text, number, color, selection)
   date-fields.ts         date: day, month, year and era
+  date-modal.ts          window that asks for a date
+  calendar-modal.ts      window with a list of calendars to choose from
   moon-icon.ts           drawing of a moon in the given phase
   weather-icon.ts        icon of the weather
   drag-rows.ts           moving rows in a window, with a mouse, a finger or arrows
@@ -201,7 +204,6 @@ The labels in the `event` property use a list of types that is not in the public
 
 Found in its changelog on December 26, 2026, so the list may not be complete. Export and import of calendars are already above.
 
-- **Commands for the current date.** Move it by a day forward or back, and insert it into a note at the cursor. Small and useful while playing, so a good one to start with.
 - **Events in the text of a note.** Calendarium reads them from `<span>` elements. Now an event can only be in the property.
 - **Locations with their own weather.** For example a desert and a mountain in the same world, each with its own numbers for the seasons, and a choice of the current one.
   - *Moving.* Days already played keep the weather of the place where the party was. So the calendar has to remember from which day the party is where, not only the current place.

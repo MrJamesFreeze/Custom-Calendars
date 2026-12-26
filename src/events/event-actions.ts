@@ -1,8 +1,9 @@
 import { type Menu, Notice, Keymap, type TFile } from "obsidian";
 import type { CalDate, EventEntry } from "../core/types";
 import type CustomCalendarsPlugin from "../main";
-import { type CalendarEntry, calendarProblems } from "../settings/data";
+import type { CalendarEntry } from "../settings/data";
 import { ConfirmModal } from "../ui/confirm-modal";
+import { usableCalendar } from "../usable-calendar";
 import type { CalendarEvent } from "./collect-events";
 import { EventModal } from "./event-modal";
 import { addEvent, createEventNote, removeEvent, updateEvent } from "./note-events";
@@ -20,11 +21,8 @@ export interface AddEventOptions {
 
 export function openAddEvent(plugin: CustomCalendarsPlugin, options: AddEventOptions = {}): void {
   const { app, settings, state } = plugin;
-  const calendar = options.calendar ?? state.getActiveCalendar(settings);
-  if (calendar === undefined || calendarProblems(settings, calendar).length > 0) {
-    new Notice("Create a calendar in the plugin settings first, or fix the one that needs attention.");
-    return;
-  }
+  const calendar = usableCalendar(settings, options.calendar ?? state.getActiveCalendar(settings));
+  if (calendar === undefined) return;
   new EventModal(app, {
     settings,
     calendar,

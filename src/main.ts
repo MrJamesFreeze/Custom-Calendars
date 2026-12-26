@@ -1,4 +1,5 @@
 import { Plugin, debounce } from "obsidian";
+import { addCurrentDateCommands } from "./current-date";
 import { offerRenames } from "./events/apply-renames";
 import { openAddEvent } from "./events/event-actions";
 import { EventIndex } from "./events/event-index";
@@ -84,6 +85,7 @@ export default class CustomCalendarsPlugin extends Plugin {
         return true;
       },
     });
+    addCurrentDateCommands(this);
   }
 
   /** The settings file was changed by someone else, typically by sync from another device. */

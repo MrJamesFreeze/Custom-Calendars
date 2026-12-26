@@ -70,6 +70,20 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 - When a day has more events than fit in, select **+2 more** to see all of them in the day view.
 - In the day view, select the flag to make the day the current date of your world. The flag is filled on the current date.
 
+### Commands and hotkeys
+
+| Command | What it does |
+| --- | --- |
+| **Move current date to the next day**, **Move current date to the previous day** | moves the current date by one day |
+| **Set current date** | asks for a date, useful when the party travels for weeks |
+| **Insert current date** | writes the date at the cursor, for example *Fireseek 19, CY 996* |
+| **Change default calendar** | chooses another default calendar from a list |
+
+The first four exist twice. With *(default calendar)* at the end of the name, they work with your default calendar right away. With *(choose calendar)*, they ask which calendar to use. These, and the change of the default calendar, are offered only when you have more than one.
+
+- No calendar has to be open. The ones that are turn to the new day.
+- Events in notes that do not name a calendar belong to the default one, so changing it moves them too.
+- The commands have no hotkeys at first. To set your own, open **Settings → Hotkeys** and search for **Custom Calendars**.
 ### Settings of the views
 
 - **Calendar view → Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
@@ -166,7 +180,6 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 ## Planned
 
-- Commands that move the current date or insert it into a note.
 - Export and import of calendars.
 - Separate temperatures for day and night.
 - Festivals that stand between months without being counted as months.

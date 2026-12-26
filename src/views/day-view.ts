@@ -10,6 +10,7 @@ import { WIND_NAMES, formatWeather } from "../core/weather-format";
 import { formatYear } from "../core/years";
 import type CustomCalendarsPlugin from "../main";
 import { type CalendarEntry, hasUnknownCategory } from "../settings/data";
+import { DateModal } from "../ui/date-modal";
 import { fitText } from "../ui/fit-text";
 import { moonIcon } from "../ui/moon-icon";
 import { weatherIcon } from "../ui/weather-icon";
@@ -18,7 +19,6 @@ import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-
 import { UNKNOWN_CATEGORY } from "../events/unknown-category";
 import { DAY_VIEW_TYPE } from "./view-types";
 import { WeatherModal } from "./weather-modal";
-import { GoToDateModal } from "./go-to-date-modal";
 import { calendarSwitch, iconButton, isUsable, linkToNote, redraw } from "./shared";
 
 /**
@@ -109,7 +109,7 @@ export class DayView extends ItemView implements HoverParent {
     // The year is in the line below the heading, so that the narrow panel has room mainly for the number of the day.
     const text = title.createSpan({ text: `${monthName(cal, date.month)} ${date.day}` });
     title.addEventListener("click", () =>
-      new GoToDateModal(this.app, cal, date, (chosen) => state.select(entry, chosen)).open(),
+      new DateModal(this.app, cal, date, (chosen) => state.select(entry, chosen)).open(),
     );
     fitText(this.rendered, text)();
 
