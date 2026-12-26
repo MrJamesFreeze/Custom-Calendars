@@ -11,9 +11,9 @@ import { UNITS, isTemperatureUnit } from "../core/weather-format";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
 import { presets } from "../presets";
-import { calendarPage, controlKey } from "./calendar-page";
+import { calendarPage } from "./calendar-page";
 import { offerCategoryRemoval } from "../events/remove-category";
-import type { CalendarEditor } from "./page-parts";
+import { type CalendarEditor, controlKey } from "./page-parts";
 import { ConfirmModal } from "../ui/confirm-modal";
 import {
   type CalendarEntry,

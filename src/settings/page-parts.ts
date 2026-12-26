@@ -69,3 +69,9 @@ export function row(name: string, build: (setting: Setting) => void | (() => voi
     },
   };
 }
+
+/** Keys of the values that Obsidian reads and writes itself through getControlValue and setControlValue in the tab. */
+type CalendarField = "name" | "weekRestartsEachMonth";
+export function controlKey(entry: CalendarEntry, field: CalendarField): string {
+  return `${entry.id}/${field}`;
+}
