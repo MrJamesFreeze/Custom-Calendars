@@ -191,6 +191,14 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.20.0
+
+- **Changed:** events in notes without `calendar` no longer belong to the default calendar and are not shown in any. Their label in the note has a warning; select it to choose a calendar. This affects only events written by hand, the form always fills the calendar in.
+- Commands that move the current date by a day, set it, or insert it into a note. Each works with the default calendar right away, or asks for a calendar first. Another command changes the default calendar. You can give them hotkeys of your own.
+- Events per day, moon phases and the temperature unit moved to a page called **More options**, above the list of calendars.
+- A ready-made calendar is only added to the list, its page no longer opens.
+- The default calendar is visible in the settings even before you add the first one.
+
 ### 0.19.1
 
 - Nothing changes in the plugin itself. Only the measurement of its speed for developers is more reliable, it no longer slows down when its window is behind the others.
