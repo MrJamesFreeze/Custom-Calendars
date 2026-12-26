@@ -38,7 +38,7 @@ TypeScript, esbuild, ESLint, Vitest and the Obsidian types are not installed sep
 1. Create an empty test vault (not the one with your campaign).
 2. Copy the contents of the `build` folder (`main.js`, `manifest.json` and `styles.css`) to `<vault>\.obsidian\plugins\custom-calendars\`. The name of the folder must be the same as the `id` in `manifest.json`.
 3. In Obsidian, open Settings, Community plugins, turn off restricted mode and turn on Custom Calendars.
-4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (Gregorian or Greyhawk).
+4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (Gregorian, Greyhawk or Faerûn).
 5. Create a new base. Click the name of the view in it, choose to configure the view and select Custom calendar as the Layout. Add an event with the plus button at the top right.
 
 ## Changing the code
@@ -141,7 +141,7 @@ src/core/                pure calendar logic, without Obsidian
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2")
   editing.ts             adding, moving and deleting items, including rewriting the references to them
-src/presets/             blank calendar and presets (Gregorian, Greyhawk); the list of presets is in index.ts
+src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian
 test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian,
                          test/greyhawk-campaign.ts is the Greyhawk preset in a running campaign
@@ -166,8 +166,10 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 - Months and days are numbered from 1. The year is a whole number in astronomical numbering (year 0 = 1 BC). Eras control how a year is written.
 - Most calculations use the ordinal of a day counted from day 1 of year 1, see the comment in `calendar.ts`.
 - A leap day belongs to a month and has a list of conditions; the last one that matches the year decides.
+- A month with 0 days and a leap rule exists only in leap years (Shieldmeet in Faerûn). `monthLength` is then 0 in the other years, and everything that goes through months has to skip it.
+- A month may be outside the week (`outsideWeek`, festivals in Faerûn). Its days have no weekday, and weeks go on after them. `weekOrdinal` counts only the days that belong to weeks; repeating by weeks and weekdays use it instead of the ordinal. A week view ends before such days and they are a row of their own.
 - Phase of a moon: `(ordinal of the day - offset) mod cycle`, 0 = new moon. Both the cycle and the offset may be decimal numbers. The new moon, the quarters and the full moon last one day, and proportionally longer for longer cycles (91 days: 3 days). A moon may have its own days of phases (`phaseDays`), and its look changes smoothly between them. Celene in the Greyhawk preset needs this; `test/moons.test.ts` compares it with the whole table of phases.
-- Repetition of events: day, week, month, year. A day that does not exist in a month becomes its last day.
+- Repetition of events: day, week, month, year. By months, a day that does not exist in a month becomes its last day. By years, the event is left out, unless it has `missing: lastDay`. When the whole month does not exist, it is always left out.
 
 ## Dependency on an internal API
 
@@ -188,6 +190,8 @@ The labels in the `event` property use a list of types that is not in the public
 - **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
 - **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
 - **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
+- **Movable holidays**, see below.
+- **A week of its own for a month.** A month could have a different number of weekdays with their own names, as in Fantasy Calendar. Weeks would have to restart in such a month. To decide: what repeating by weeks means when the event started in a month with another week. Low priority, nobody needs it yet.
 - **Non-months**, see below. Low priority.
 - **Moving events after months are reordered.** Low priority. An event stores the position of its month, so after months are moved, inserted or deleted, events in notes point to a different month. After the settings close, the plugin should offer to update the notes, the same way as after a renaming. Until then there is only a warning on the Months page.
 
@@ -198,10 +202,28 @@ Found in its changelog on December 26, 2026, so the list may not be complete. Ex
 - **Commands for the current date.** Move it by a day forward or back, and insert it into a note at the cursor. Small and useful while playing, so a good one to start with.
 - **Events in the text of a note.** Calendarium reads them from `<span>` elements. Now an event can only be in the property.
 - **Locations with their own weather.** For example a desert and a mountain in the same world, each with its own numbers for the seasons, and a choice of the current one.
+  - *Moving.* Days already played keep the weather of the place where the party was. So the calendar has to remember from which day the party is where, not only the current place.
+  - *One seed for all places.* A storm then comes everywhere on the same day, only as snow in the mountains, and places near each other make sense together.
+  - *Days set by hand* belong to a place. A blizzard in the mountains does not change the desert.
 - **API for other plugins.** Reading calendars, the current date and events, and converting dates to text.
 - **Undo and redo in the settings of a calendar.** Now every change is saved right away and only the deletion of a calendar asks first.
 
 A calendar inside a note, which Calendarium does with a code block, is covered by embedding a base.
+
+### Movable holidays
+
+Holidays such as Easter have no fixed date. A yearly event would get a rule that starts at its date and looks further on, in this order:
+
+| Step | Easter Sunday |
+| --- | --- |
+| From the date | March 21 |
+| Phase of a moon (optional) | the first full moon on that day or later |
+| Weekday (optional) | the first Sunday after it |
+| Shift in days | 0, Good Friday has -2 |
+
+- Without a moon, it covers holidays such as the fourth Thursday of November: the first Thursday from November 22. So without a moon, the day it starts from has to count too.
+- With the moon of the Gregorian preset, Easter came out the same as the official one in 186 of 200 years (1900 to 2099). In the others it differs by one to four weeks, because the church uses tables instead of the real moon.
+- Until then, a note can hold the dates of several years as separate events.
 
 ### Non-months
 
@@ -226,10 +248,7 @@ Festivals in Greyhawk and Faerûn stand between months and are not months themse
 
 **Step 2, needed for Faerûn**
 
-- **Days outside the week.** Optionally, the days of a non-month have no weekday and the week continues after them. Repeating by weeks has to leave them out, otherwise the event would move by a day after every festival.
-- **Non-months that exist only in some years.** Shieldmeet comes once in four years, so its length is 0 in the other years. Today a month needs at least 1 day.
 - **Display.** A page of its own is a waste for a single day, so it should be shown with the month before it.
-- A Faerûn preset, once all of this works.
 
 ## Release in the Obsidian directory
 
