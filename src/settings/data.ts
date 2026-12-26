@@ -57,7 +57,7 @@ export function toEventsPerDay(value: unknown): number {
 export interface CustomCalendarsSettings {
   version: number;
   calendars: CalendarEntry[];
-  /** The calendar used for events that do not name one. */
+  /** The calendar that views show until the user picks another one, and that some commands work with. */
   defaultCalendarId: string | null;
   /** The property of a note that events are read from. */
   eventProperty: string;
@@ -290,9 +290,12 @@ export function usableCategories(categories: readonly CategoryDef[]): CategoryDe
   return categories.filter((c, i) => c.name.trim() !== "" && categories.findIndex((other) => sameName(other.name, c.name)) === i);
 }
 
-/** The calendar that an event belongs to: by its name, or the default one when the event has none. */
+/**
+ * The calendar that an event belongs to, by its name. An event without a name of a calendar does not belong to any,
+ * not even to the default one: a change of the default calendar would move it to another world.
+ */
 export function calendarOfEvent(settings: CustomCalendarsSettings, name: string | undefined): CalendarEntry | undefined {
-  if (name === undefined) return findEntry(settings, settings.defaultCalendarId);
+  if (name === undefined) return undefined;
   return settings.calendars.find((c) => sameName(c.calendar.name, name));
 }
 

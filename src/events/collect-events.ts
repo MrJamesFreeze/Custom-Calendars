@@ -43,7 +43,7 @@ export function collectEvents(
     for (const { index, entry } of entries) {
       const owner = calendarOfEvent(settings, entry.calendar);
       if (owner === undefined) {
-        issues.push({ file, problem: `There is no calendar named "${entry.calendar ?? ""}".` });
+        issues.push({ file, problem: entry.calendar === undefined ? "The event has no calendar." : `There is no calendar named "${entry.calendar}".` });
         continue;
       }
       if (owner.id !== calendar.id) continue; // belongs to another calendar, which is not an error

@@ -82,7 +82,7 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 The first four exist twice. With *(default calendar)* at the end of the name, they work with your default calendar right away. With *(choose calendar)*, they ask which calendar to use. These, and the change of the default calendar, are offered only when you have more than one.
 
 - No calendar has to be open. The ones that are turn to the new day.
-- Events in notes that do not name a calendar belong to the default one, so changing it moves them too.
+- The default calendar is the one that views show until you pick another. Changing it does not move any events.
 - The commands have no hotkeys at first. To set your own, open **Settings → Hotkeys** and search for **Custom Calendars**.
 ### Settings of the views
 
@@ -148,7 +148,7 @@ Add an event from the calendar, from the day view, or with the commands **Add ev
 
 In the note, events appear as labels in the `event` property. Select a label to edit the event, or the plus button to add another one. The same labels work in the table view of Bases.
 
-If you prefer to write events by hand, this is the format. Only `date` is required:
+If you prefer to write events by hand, this is the format. Only `date` and `calendar` are required:
 
 ```yaml
 event:
@@ -165,7 +165,7 @@ event:
 - An event repeated by weeks keeps its weekday. Days outside the week, such as Midwinter in Faerûn, are not counted, and such an event cannot start on them.
 - A yearly event on a leap day, such as February 29, is left out in the other years. With `missing: lastDay` in `repeat`, it moves to the last day of the month instead. The form offers the same choice.
 - In notes, the year before year 1 is always 0, even in an era without a year 0. So 44 BC is `-43` and CY -1 is `0`. The form converts this for you.
-- Without `calendar`, the event belongs to the default calendar.
+- Without `calendar`, the event is not shown in any calendar and its label in the note has a warning. Select the label to choose a calendar.
 - `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
 
 When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.

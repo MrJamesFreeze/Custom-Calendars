@@ -69,7 +69,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     return [
       {
         name: "Default calendar",
-        desc: "Views show this calendar unless you pick another one. Events that do not name a calendar belong here too.",
+        desc: "Views show this calendar unless you pick another one. Some commands work with it too.",
         visible: calendars.length > 0,
         control: { type: "dropdown", key: DEFAULT_CALENDAR_KEY, options },
       },

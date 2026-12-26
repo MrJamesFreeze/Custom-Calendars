@@ -76,7 +76,7 @@ describe("renames", () => {
     expect(hasRenames(findRenames(before, s))).toBe(false);
   });
 
-  it("rewrites calendars and categories, including events without a calendar name", () => {
+  it("rewrites calendars and categories, but not events without a calendar", () => {
     const s = settings();
     const before = takeNames(s);
     s.calendars[0]!.calendar.name = "Oerth";
@@ -91,7 +91,6 @@ describe("renames", () => {
     const result = renamedEntries(s, findRenames(before, s), raw);
     expect(result.map((r) => [r.index, r.entry.calendar, r.entry.category])).toEqual([
       [0, "Oerth", "Holy days"],
-      [1, undefined, "Holy days"],
       [4, "Oerth", undefined],
     ]);
   });
@@ -115,14 +114,15 @@ describe("removing a category from notes", () => {
     const settings = { ...defaultSettings(), calendars: [{ id: "a", calendar }, { id: "b", calendar: { ...calendar, name: "Other" } }], defaultCalendarId: "a" };
     const raw = [
       { date: d(996, 1, 1), calendar: "Greyhawk", category: "Ghosts", name: "Haunting", repeat: { every: 1, unit: "year" } },
-      { date: d(996, 1, 1), category: " ghosts " },
+      { date: d(996, 1, 1), calendar: " greyhawk ", category: " ghosts " },
       "junk",
       { date: d(996, 1, 1), calendar: "Other", category: "Ghosts" },
-      { date: d(996, 1, 1), category: "Religious Holidays" },
+      { date: d(996, 1, 1), calendar: "Greyhawk", category: "Religious Holidays" },
+      { date: d(996, 1, 1), category: "Ghosts" },
     ];
     expect(withoutCategory(settings, settings.calendars[0]!, "Ghosts", raw)).toEqual([
       { index: 0, entry: { date: d(996, 1, 1), calendar: "Greyhawk", name: "Haunting", repeat: { every: 1, unit: "year" } } },
-      { index: 1, entry: { date: d(996, 1, 1) } },
+      { index: 1, entry: { date: d(996, 1, 1), calendar: expect.stringMatching(/greyhawk/) as string } },
     ]);
   });
 });

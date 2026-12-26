@@ -159,8 +159,11 @@ function describe(
   const entry = parseEntry(raw);
   if (typeof entry === "string") return broken("Invalid event", entry);
   const { settings } = plugin;
+  if (entry.calendar === undefined) {
+    return broken(entry.name ?? "No calendar", "This event has no calendar, so it is not shown anywhere. Select it to choose one.");
+  }
   const owner = calendarOfEvent(settings, entry.calendar);
-  if (owner === undefined) return broken(entry.calendar ?? "No calendar", "This calendar does not exist.");
+  if (owner === undefined) return broken(entry.calendar, "This calendar does not exist.");
   const cal = owner.calendar;
   if (calendarProblems(settings, owner).length > 0) return broken(cal.name, "This calendar needs attention in the settings.");
   const problems = eventProblems(cal, entry);
@@ -197,7 +200,8 @@ function openForm(
     dateIn: (other) => state.getSelected(other),
     note: app.vault.getFileByPath(context.sourcePath),
     // A date from a calendar that does not exist cannot be converted, so the form starts from the selected day.
-    ...(entry === undefined || owner === undefined ? {} : { entry }),
+    // An event without a calendar keeps its date, only the calendar has to be chosen.
+    ...(entry === undefined || (owner === undefined && entry.calendar !== undefined) ? {} : { entry }),
     onSubmit: (changed) => save(eventToYaml(changed, raw)),
   }).open();
 }

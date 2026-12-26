@@ -202,7 +202,7 @@ export interface EventEntry {
   date: CalDate;
   end?: CalDate;
   repeat?: Repeat;
-  /** Name of the calendar. When missing, the default calendar is used. */
+  /** Name of the calendar. An event without one is not shown anywhere. */
   calendar?: string;
   /** Displayed name. When missing, the name of the file is used. */
   name?: string;

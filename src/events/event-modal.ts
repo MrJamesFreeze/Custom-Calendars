@@ -171,10 +171,15 @@ export class EventModal extends Modal {
   private changeCalendar(calendar: CalendarEntry): void {
     this.calendar = calendar;
     // A date from one calendar makes no sense in another, so start from the selected day of the new one.
-    this.date = this.options.dateIn(calendar);
-    this.end = undefined;
-    this.until = undefined;
-    this.category = findCategory(calendar.calendar, this.category)?.name;
+    // Only an event that had no calendar keeps what is written in the note, because it may have been meant for this one.
+    const { entry } = this.options;
+    const written = entry?.calendar === undefined ? entry : undefined;
+    const keep = (date: CalDate | undefined): CalDate | undefined =>
+      date !== undefined && isValidDate(calendar.calendar, date) ? date : undefined;
+    this.date = keep(written?.date) ?? this.options.dateIn(calendar);
+    this.end = keep(written?.end);
+    this.until = keep(written?.repeat?.until);
+    this.category = findCategory(calendar.calendar, written?.category ?? this.category)?.name ?? written?.category;
     this.render();
   }
 
