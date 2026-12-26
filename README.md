@@ -12,7 +12,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
 - **A day in detail.** Date, season, weather, moon phases and events of the selected day.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
-- **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition and categories.
+- **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition, and categories with their own colors.
 - **The current date of your world.** Move it as the story goes on.
 
 ## Installation
@@ -42,7 +42,7 @@ When you update it, replace these files but keep `data.json`, which holds your c
 
 The calendar view and the day view follow each other. A calendar in a base stands on its own, so you can have several of them open, each somewhere else. Double-click a day in it to see the day in the other two.
 
-To add a calendar to a base, open its view menu, configure the view, and choose **Custom calendar** as the layout. There you also choose the calendar, the number of events per day, and whether to show the names of events and the seasons. Below the calendar, a base lists the events that cannot be shown, with the reason.
+To add a calendar to a base, open its view menu, configure the view, and choose **Custom calendar** as the layout. There you also choose the calendar, the number of events per day, and whether to show the names of events and the seasons. The base remembers all of it, including whether it shows a week, a month or a year. Below the calendar, a base lists the events that cannot be shown, with the reason.
 
 ![A year in the calendar view](docs/year.png)
 
@@ -63,6 +63,8 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 ## Weather
 
 Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view and in weeks. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in the plugin settings under **Weather**.
+
+![A week with the weather of every day](docs/week.png)
 
 All of it is computed from one number, the seed. The same day always has the same weather, and nothing is saved for it. A different seed gives different weather, also for days that have already been played.
 
@@ -147,9 +149,13 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 ## Planned
 
+- Commands that move the current date or insert it into a note.
+- Export and import of calendars.
+- Separate temperatures for day and night, and weather in a month.
 - Festivals that stand between months without being counted as months.
 - Updating events when months are reordered.
-- Export and import of calendars.
+
+The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
