@@ -27,10 +27,23 @@ When you update it, replace these files but keep `data.json`, which holds your c
 
 ## Getting started
 
-1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one: Gregorian, Greyhawk (the version with seven-day festivals and 364 days in a year), Faerûn (the Calendar of Harptos with Shieldmeet and Selûne), or Tamriel (as in Skyrim, with all six eras).
+1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one, see [Ready-made calendars](#ready-made-calendars).
 2. Select the calendar icon in the ribbon, or run the command **Open calendar view**.
 3. Select the plus button in the calendar, or right-click a day and choose **Add event**.
 4. Double-click a day to open the day view.
+
+## Ready-made calendars
+
+You can change anything in them after you add them.
+
+| Calendar | What it follows |
+| --- | --- |
+| **Gregorian** | the real world, with today as the current date |
+| **Greyhawk** | the version with seven-day festivals and 364 days in a year |
+| **Faerûn** | the Calendar of Harptos, with Shieldmeet and the phases of Selûne as in the official table |
+| **Eberron** | the calendar of Galifar in 998 YK, with all twelve moons. No book gives the length of their cycles, so these follow their distances. |
+| **Krynn** | Dragonlance: the Solamnic calendar of *Shadow of the Dragon Queen*. The Night of the Eye comes every year and a half, counted from the one in *The Soulforge*. |
+| **Tamriel** | The Elder Scrolls: the beginning of *Skyrim*, with all six eras |
 
 ## Views
 
@@ -287,6 +300,6 @@ Made by [Jakub Frýz](https://github.com/MrJamesFreeze).
 
 Inspired by [Calendarium](https://github.com/javalent/calendarium) and by the property labels of [Leaflet bases](https://github.com/requiae/obsidian-leaflet-bases-plugin). No code was taken from either.
 
-Greyhawk and the Forgotten Realms, which Faerûn belongs to, are settings of Dungeons & Dragons by Wizards of the Coast. Tamriel is a setting of The Elder Scrolls by Bethesda. This plugin is an unofficial fan work and is not affiliated with or endorsed by any of them.
+Greyhawk, the Forgotten Realms (Faerûn), Eberron and Dragonlance (Krynn) are settings of Dungeons & Dragons by Wizards of the Coast. Tamriel is a setting of The Elder Scrolls by Bethesda. This plugin is an unofficial fan work and is not affiliated with or endorsed by any of them.
 
 Released under the [MIT license](LICENSE).

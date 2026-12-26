@@ -38,7 +38,7 @@ TypeScript, esbuild, ESLint, Vitest and the Obsidian types are not installed sep
 1. Create an empty test vault (not the one with your campaign).
 2. Copy the contents of the `build` folder (`main.js`, `manifest.json` and `styles.css`) to `<vault>\.obsidian\plugins\custom-calendars\`. The name of the folder must be the same as the `id` in `manifest.json`.
 3. In Obsidian, open Settings, Community plugins, turn off restricted mode and turn on Custom Calendars.
-4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (Gregorian, Greyhawk, Faerûn or Tamriel).
+4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (for example Gregorian or Greyhawk).
 5. Create a new base. Click the name of the view in it, choose to configure the view and select Custom calendar as the Layout. Add an event with the plus button at the top right.
 
 ## Changing the code
@@ -141,7 +141,7 @@ src/core/                pure calendar logic, without Obsidian
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2")
   editing.ts             adding, moving and deleting items, including rewriting the references to them
-src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Tamriel); the list of presets is in index.ts
+src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Tamriel); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian
 test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian,
                          test/greyhawk-campaign.ts is the Greyhawk preset in a running campaign
