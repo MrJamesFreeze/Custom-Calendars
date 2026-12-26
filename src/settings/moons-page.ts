@@ -11,7 +11,7 @@ export function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
     {
       name: "How moons work",
       searchable: false,
-      desc: "The cycle is the number of days from one new moon to the next. The offset moves the phases to later days. Both can have decimals. The moon icon is for a moon whose phases are not spread evenly, or that is always full. The day view shows the result for any date.",
+      desc: "The cycle is the number of days from one new moon to the next. The offset moves the phases to later days. Both can have decimals. The moon icon is for a moon whose phases are not spread evenly, or that has phases of its own. Such a moon has its cycle set there. The day view shows the result for any date.",
     },
     {
       type: "list",
@@ -40,7 +40,7 @@ export function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
             editor.changed();
           });
           editor.focusIfNew(moon, name);
-          numberField(setting, { label: "Cycle", integer: false, min: 0 }, moon.cycle, (n) => {
+          const cycle = numberField(setting, { label: "Cycle", integer: false, min: 0 }, moon.cycle, (n) => {
             moon.cycle = n;
             editor.changed();
           });
@@ -58,7 +58,10 @@ export function moonsPage(editor: CalendarEditor): SettingDefinitionPage {
           });
           setting.addExtraButton((button) => {
             const refresh = (): void => {
-              button.extraSettingsEl.toggleClass("is-active", moon.phaseDays !== undefined || moon.alwaysFull === true);
+              button.extraSettingsEl.toggleClass("is-active", moon.phaseDays !== undefined || moon.phases !== undefined);
+              // With custom phases, the cycle is the sum of their days.
+              cycle.disabled = moon.phases !== undefined;
+              cycle.value = String(moon.cycle);
             };
             refresh();
             button

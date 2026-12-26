@@ -1,6 +1,6 @@
 import { validateCalendar } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
-import { evenPhaseDays } from "../core/phase-days";
+import { PHASE_NAMES, evenPhaseDays, totalDays } from "../core/phase-days";
 import type {
   CalDate,
   CalendarDef,
@@ -10,6 +10,7 @@ import type {
   LeapCondition,
   MonthDef,
   MoonDef,
+  PhaseSpan,
   SeasonDef,
   SeasonWeather,
   TemperatureUnit,
@@ -144,7 +145,17 @@ function parseMoon(v: Record<string, unknown>): MoonDef {
       lastQuarter: num(v.phaseDays.lastQuarter, even.lastQuarter),
     };
   }
-  if (v.alwaysFull === true) moon.alwaysFull = true;
+  const phases = records(v.phases).flatMap((phase): PhaseSpan[] => {
+    const name = PHASE_NAMES.find((n) => n === phase.name);
+    return name === undefined ? [] : [{ name, days: num(phase.days, 1) }];
+  });
+  // Versions 0.17.1 and 0.17.2 had a switch for a moon that is always full.
+  if (v.alwaysFull === true) phases.push({ name: "full", days: Math.max(1, Math.round(moon.cycle)) });
+  if (phases.length > 0) {
+    moon.phases = phases;
+    moon.cycle = totalDays(phases);
+    delete moon.phaseDays;
+  }
   return moon;
 }
 

@@ -553,11 +553,35 @@ describe("lists", () => {
     toggle().flip(false);
     expect(t.cal(1).moons[0]).not.toHaveProperty("phaseDays");
 
-    must(toggles(modal.contentEl)[0]).flip(true);
-    expect(t.cal(1).moons[0]?.alwaysFull).toBe(true);
-    expect(toggles(modal.contentEl)).toHaveLength(1); // uneven phases make no sense then
-    must(toggles(modal.contentEl)[0]).flip(false);
-    expect(t.cal(1).moons[0]).not.toHaveProperty("alwaysFull");
+  });
+
+  it("edits a list of phases, whose days make the cycle", () => {
+    const t = open();
+    const { setting, field } = t.row(1, "Moons", 0);
+    must(setting.components.find((c): c is ExtraButtonComponent => c instanceof ExtraButtonComponent)).click();
+    const { contentEl } = must(openedModals.at(-1));
+    const moon = () => must(t.cal(1).moons[0]);
+    const button = (tooltip: string, index = 0): HTMLElement => must(contentEl.querySelectorAll<HTMLElement>(`[aria-label="${tooltip}"]`)[index], tooltip);
+    must(toggles(contentEl)[0]).flip(true);
+    expect(toggles(contentEl)).toHaveLength(1); // uneven phases make no sense then
+    expect(moon().phases).toHaveLength(8);
+    expect(moon().cycle).toBe(30); // whole days instead of 29.53
+    expect([(field("Cycle") as HTMLInputElement).disabled, field("Cycle").value]).toEqual([true, "30"]);
+
+    while (must(moon().phases).length > 1) button("Delete phase").click();
+    expect(contentEl.querySelector('[aria-label="Delete phase"]')).toBeNull(); // the last one stays
+    typeInto(must(fieldsIn(contentEl, "Phase")[0]), "4");
+    typeInto(must(fieldsIn(contentEl, "Days")[0]), "10");
+    expect(moon()).toMatchObject({ cycle: 10, phases: [{ name: "full", days: 10 }] });
+    button("Add phase").click();
+    expect(moon()).toMatchObject({ cycle: 20, phases: [{ name: "full" }, { name: "waning gibbous", days: 10 }] });
+    expect(contentEl.querySelectorAll(".custom-calendars-phases-icons > *")).toHaveLength(20);
+
+    button("Drag to rearrange", 1).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+    expect(moon().phases?.map(({ name }) => name)).toEqual(["waning gibbous", "full"]);
+    must(toggles(contentEl)[0]).flip(false);
+    expect(moon()).not.toHaveProperty("phases");
+    expect((field("Cycle") as HTMLInputElement).disabled).toBe(false);
   });
 
   it("adds an era that keeps the calendar valid, and lets the first year stay empty", () => {

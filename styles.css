@@ -256,6 +256,77 @@
   color: var(--text-faint);
 }
 
+/* The list of phases of one moon, and what its cycle looks like */
+
+/* A long selector, because Obsidian has its own for rows in a window. */
+.modal .custom-calendars-phases > .custom-calendars-row.setting-item {
+  padding: var(--size-2-1) 0;
+  border-width: 2px 0;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.custom-calendars-phases .setting-item-control {
+  flex-wrap: nowrap;
+}
+
+.custom-calendars-phases .custom-calendars-field.mod-wide {
+  min-width: 0;
+}
+
+.custom-calendars-phases .custom-calendars-field > select {
+  width: 100%;
+}
+
+.custom-calendars-phases .is-dragged {
+  opacity: 0.5;
+}
+
+/* Where the dragged row will go */
+.modal .custom-calendars-phases > .custom-calendars-row.setting-item.mod-drop-before {
+  border-top-color: var(--interactive-accent);
+}
+
+.modal .custom-calendars-phases > .custom-calendars-row.setting-item.mod-drop-after {
+  border-bottom-color: var(--interactive-accent);
+}
+
+@media (max-width: 500px) {
+  .custom-calendars-phases .custom-calendars-unit {
+    display: none;
+  }
+
+  .custom-calendars-phases .custom-calendars-field > input.custom-calendars-number {
+    width: 4em;
+  }
+}
+
+.custom-calendars-drag {
+  cursor: grab;
+  touch-action: none; /* a finger moves the row instead of scrolling the window */
+}
+
+.custom-calendars-phases-preview {
+  margin-top: var(--size-4-4);
+}
+
+.custom-calendars-phases-length {
+  margin-bottom: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.custom-calendars-phases-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+}
+
+.custom-calendars-phases-icons > .custom-calendars-moon-icon {
+  width: 20px;
+  height: 20px;
+}
+
 /* Calendar in Bases and the calendar view */
 
 .custom-calendars-view {

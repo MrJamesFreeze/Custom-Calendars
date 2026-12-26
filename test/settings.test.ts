@@ -56,9 +56,13 @@ describe("loading settings", () => {
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
-  it("keeps a moon that is always full", () => {
-    const moon = { name: "Ruidus", cycle: 164, offset: 0, faceColor: "#a63d33", shadowColor: "#000000", alwaysFull: true };
-    expect(normalizeCalendar({ ...structuredClone(greyhawk), moons: [moon] })?.moons).toEqual([moon]);
+  it("keeps custom phases of a moon, and converts one that was always full in version 0.17.1", () => {
+    const load = (moon: unknown) => normalizeCalendar({ ...structuredClone(greyhawk), moons: [moon] })?.moons[0];
+    const ruidus = { name: "Ruidus", cycle: 164, offset: 0, faceColor: "#a63d33", shadowColor: "#000000" };
+    const phases = [{ name: "new", days: 3 }, { name: "full", days: 2 }];
+    expect(load({ ...ruidus, phases: [...phases, { name: "blue", days: 1 }] })).toEqual({ ...ruidus, cycle: 5, phases });
+    expect(load({ ...ruidus, alwaysFull: true })).toEqual({ ...ruidus, phases: [{ name: "full", days: 164 }] });
+    expect(load({ ...ruidus, phases: [] })).toEqual(ruidus);
   });
 
   it("keeps an era without year 0", () => {

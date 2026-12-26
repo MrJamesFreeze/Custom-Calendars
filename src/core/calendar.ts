@@ -333,6 +333,7 @@ export function validateCalendar(cal: CalendarDef): string[] {
     const name = label("Moon", moon.name, i);
     if (!(Number.isFinite(moon.cycle) && moon.cycle > 0)) problems.push(`${name} needs a cycle longer than 0 days.`);
     if (!Number.isFinite(moon.offset)) problems.push(`${name} needs a numeric offset.`);
+    if (moon.phases?.every(({ days }) => positiveInt(days)) === false) problems.push(`${name}: every phase needs at least 1 day.`);
     if (!phaseDaysFit(moon)) problems.push(`${name}: the phases must follow one another and fit into the cycle.`);
   });
 

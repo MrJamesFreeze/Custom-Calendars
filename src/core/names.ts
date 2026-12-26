@@ -18,3 +18,5 @@ export const eraName = (cal: CalendarDef, index: number): string => nameOrPositi
 
 export const seasonName = (cal: CalendarDef, season: SeasonDef): string =>
   nameOrPosition("Season", season.name, cal.seasons.indexOf(season));
+
+export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

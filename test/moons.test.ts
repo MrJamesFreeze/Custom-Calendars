@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addDays, validateCalendar } from "../src/core/calendar";
-import { moonLitPath, moonPhase, moonPhases } from "../src/core/moons";
+import { moonLitPath, moonPhase, moonPhases, phaseOnDay } from "../src/core/moons";
+import { evenPhases, totalDays } from "../src/core/phase-days";
+import type { MoonDef } from "../src/core/types";
 import { greyhawk } from "./greyhawk-campaign";
 import { greyhawk as preset } from "../src/presets/greyhawk";
 
@@ -179,4 +181,25 @@ it("repeats the moons of the Greyhawk preset on the same dates every year", () =
       }
     });
   }
+});
+
+describe("custom phases", () => {
+  const moon: MoonDef = { name: "Odd", cycle: 6, offset: 0, faceColor: "#ffffff", shadowColor: "#000000" };
+
+  it("follow one another in any order, and the look changes only between them", () => {
+    const odd = { ...moon, phases: [{ name: "new", days: 1 }, { name: "first quarter", days: 2 }, { name: "full", days: 1 }, { name: "first quarter", days: 2 }] } satisfies MoonDef;
+    const days = Array.from({ length: 6 }, (_, day) => phaseOnDay(odd, day));
+    expect(days.map(({ name }) => name)).toEqual(["new", "first quarter", "first quarter", "full", "first quarter", "first quarter"]);
+    expect(days.map(({ fraction }) => fraction)).toEqual([0, 0.25, 0.25, 0.5, 0.25, 0.25]);
+  });
+
+  it("can be a single one", () => {
+    for (const day of [0, 3, 5]) expect(phaseOnDay({ ...moon, phases: [{ name: "full", days: 6 }] }, day)).toMatchObject({ name: "full", illumination: 1 });
+  });
+
+  it("begin as eight equally long ones", () => {
+    expect(evenPhases(24).map(({ days }) => days)).toEqual([3, 3, 3, 3, 3, 3, 3, 3]);
+    for (const cycle of [1, 5, 29.53, 91]) expect(totalDays(evenPhases(cycle))).toBe(Math.round(cycle));
+    expect(evenPhases(0)).toEqual([{ name: "full", days: 1 }]);
+  });
 });

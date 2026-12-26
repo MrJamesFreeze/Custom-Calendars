@@ -7,7 +7,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 ## Features
 
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, months that exist only in some years, festivals outside the week, several eras including years that count down, such as 44 BC.
-- **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread. A moon can also be always full.
+- **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread. You can also list the phases yourself, for example for a moon that is always full.
 - **Weather.** Generated for every day from its season, with rain and cold that last several days. Set any day by hand, and the days around it follow.
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
 - **A day in detail.** Date, season, weather, moon phases and events of the selected day.

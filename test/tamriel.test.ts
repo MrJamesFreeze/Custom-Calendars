@@ -15,9 +15,10 @@ describe("Calendar of Tamriel", () => {
     expect(moonPhases(tamriel, start).map(({ moon, name }) => `${moon} ${name}`)).toEqual(["Masser full", "Secunda full"]);
   });
 
-  it("has the main phases within the three days that they last in the game", () => {
+  it("has eight phases of three days, as in the game", () => {
     const phase = (days: number) => moonPhases(tamriel, addDays(tamriel, start, days))[0]?.name;
-    expect([-6, 0, 6, 12, 18, 24].map(phase)).toEqual(["first quarter", "full", "last quarter", "new", "first quarter", "full"]);
+    expect([-1, 0, 1, 2, 3].map(phase)).toEqual(["waxing gibbous", "full", "full", "full", "waning gibbous"]);
+    expect([11, 12, 14, 15, 24].map(phase)).toEqual(["waning crescent", "new", "new", "waxing crescent", "full"]); // new until Last Seed 31
   });
 
   it("never has a leap year", () => {

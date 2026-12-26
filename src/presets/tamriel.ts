@@ -1,4 +1,5 @@
 import { SEASON_COLORS } from "../core/colors";
+import { evenPhases } from "../core/phase-days";
 import type { CalendarDef } from "../core/types";
 
 /**
@@ -50,10 +51,11 @@ export const tamriel: CalendarDef = {
     { name: "Autumn", color: SEASON_COLORS.autumn, month: 8, day: 1 },
     { name: "Winter", color: SEASON_COLORS.winter, month: 11, day: 1 },
   ],
-  // The moons go together, as in Oblivion and Skyrim. In Morrowind, Secunda had a longer cycle of its own.
+  // The moons go together, as in Oblivion and Skyrim, and every phase lasts three days. Skyrim begins on the first day of the
+  // full moon. In Morrowind, Secunda had a longer cycle of its own.
   moons: [
-    { name: "Masser", cycle: 24, offset: 2, faceColor: "#c9735b", shadowColor: "#000000" },
-    { name: "Secunda", cycle: 24, offset: 2, faceColor: "#e9e4d8", shadowColor: "#000000" },
+    { name: "Masser", cycle: 24, offset: 2, phases: evenPhases(24), faceColor: "#c9735b", shadowColor: "#000000" },
+    { name: "Secunda", cycle: 24, offset: 2, phases: evenPhases(24), faceColor: "#e9e4d8", shadowColor: "#000000" },
   ],
   categories: [],
   current: { year: 4451, month: 8, day: 17 },

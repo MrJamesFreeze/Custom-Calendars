@@ -2,7 +2,7 @@ import { Component, type HoverParent, type HoverPopover, ItemView, Menu, type Wo
 import { addDays, compareDates, dayOfYear, monthName, weekdayIndex } from "../core/calendar";
 import { dayOfEvent, eventsByDay } from "../core/events";
 import { moonPhases } from "../core/moons";
-import { moonName, seasonName, weekdayName } from "../core/names";
+import { capitalize, moonName, seasonName, weekdayName } from "../core/names";
 import { seasonAt } from "../core/seasons";
 import type { CalDate } from "../core/types";
 import { removeOverride, setOverride, weatherOn } from "../core/weather";
@@ -181,7 +181,7 @@ export class DayView extends ItemView implements HoverParent {
       if (moon === undefined) return;
       const el = list.createDiv({ cls: "custom-calendars-moon" });
       moonIcon(el, moon, phase);
-      const phaseName = moon.alwaysFull === true ? "Always full" : capitalize(phase.name);
+      const phaseName = capitalize(phase.name);
       if (inTooltip) {
         el.setAttrs({ role: "img", "aria-label": `${moonName(cal, i)}\n${phaseName}` });
         return;
@@ -237,5 +237,3 @@ export class DayView extends ItemView implements HoverParent {
     });
   }
 }
-
-const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

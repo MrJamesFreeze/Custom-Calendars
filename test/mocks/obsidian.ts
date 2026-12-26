@@ -26,6 +26,10 @@ function installDomHelpers(): void {
   proto.createDiv = function (this: HTMLElement, options: ElOptions = {}) {
     return (this as unknown as { createEl: (t: string, o: ElOptions) => HTMLElement }).createEl("div", options);
   };
+  /** Only counts, a drawing cannot be checked in jsdom anyway. The type is broader because an SVG element has it too. */
+  (Element.prototype as unknown as Record<string, unknown>).createSvg = function (this: Element, tag: string) {
+    return this.appendChild(document.createElementNS("http://www.w3.org/2000/svg", tag));
+  };
   proto.addClass = function (this: HTMLElement, ...classes: string[]) {
     this.classList.add(...classes);
   };

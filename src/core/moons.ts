@@ -1,16 +1,6 @@
 import { mod, toOrdinal } from "./calendar";
-import { evenPhaseDays } from "./phase-days";
-import type { CalDate, CalendarDef, MoonDef } from "./types";
-
-export type PhaseName =
-  | "new"
-  | "waxing crescent"
-  | "first quarter"
-  | "waxing gibbous"
-  | "full"
-  | "waning gibbous"
-  | "last quarter"
-  | "waning crescent";
+import { PHASE_NAMES, evenPhaseDays } from "./phase-days";
+import type { CalDate, CalendarDef, MoonDef, PhaseName, PhaseSpan } from "./types";
 
 /** Main phases happen at an exact moment of the cycle, the phases between them are transitional. */
 const MAIN_PHASES: readonly PhaseName[] = ["new", "first quarter", "full", "last quarter"];
@@ -33,11 +23,25 @@ export interface MoonPhase {
  * The ordinal counts days from day 1 of year 1 (see toOrdinal), so phases continue smoothly from year to year.
  */
 export function moonPhase(cal: CalendarDef, moon: MoonDef, date: CalDate): MoonPhase {
-  const cycleDay = mod(toOrdinal(cal, date) - moon.offset, moon.cycle);
-  if (moon.alwaysFull === true) return { moon: moon.name, cycleDay, fraction: 0.5, illumination: 1, waxing: false, name: "full" };
-  const { fraction, name } = phaseAt(moon, cycleDay);
+  return phaseOnDay(moon, mod(toOrdinal(cal, date) - moon.offset, moon.cycle));
+}
+
+/** Phase of the moon on a day of its cycle, 0 = the first one. */
+export function phaseOnDay(moon: MoonDef, cycleDay: number): MoonPhase {
+  const { fraction, name } = moon.phases === undefined ? phaseAt(moon, cycleDay) : phaseInList(moon.phases, cycleDay);
   const illumination = (1 - Math.cos(2 * Math.PI * fraction)) / 2;
   return { moon: moon.name, cycleDay, fraction, illumination, waxing: fraction > 0 && fraction < 0.5, name };
+}
+
+/** The phase from a list that the day belongs to. It does not change until the next one begins. */
+function phaseInList(phases: readonly PhaseSpan[], cycleDay: number): { fraction: number; name: PhaseName } {
+  let rest = cycleDay;
+  const phase = phases.find(({ days }) => {
+    rest -= days;
+    return rest < 0;
+  });
+  const name = phase?.name ?? "full";
+  return { fraction: PHASE_NAMES.indexOf(name) / PHASE_NAMES.length, name };
 }
 
 /**

@@ -133,6 +133,22 @@ export interface PhaseDays {
   lastQuarter: number;
 }
 
+export type PhaseName =
+  | "new"
+  | "waxing crescent"
+  | "first quarter"
+  | "waxing gibbous"
+  | "full"
+  | "waning gibbous"
+  | "last quarter"
+  | "waning crescent";
+
+/** A phase that looks the same for several days. */
+export interface PhaseSpan {
+  name: PhaseName;
+  days: number;
+}
+
 export interface MoonDef {
   name: string;
   /** Length of one whole cycle in days. May be a decimal number (the real Moon has 29.530589 days). */
@@ -141,8 +157,8 @@ export interface MoonDef {
   offset: number;
   /** Only for a moon that does not wax and wane evenly. Without it, the phases are always a quarter of the cycle apart. */
   phaseDays?: PhaseDays;
-  /** For a moon that does not wax and wane at all. The cycle and the offset are then not used. */
-  alwaysFull?: boolean;
+  /** The phases one after another, for a moon that does not go through the usual ones. `cycle` is then the sum of their days. */
+  phases?: PhaseSpan[];
   faceColor: string;
   shadowColor: string;
 }
