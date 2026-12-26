@@ -271,56 +271,11 @@ export abstract class PluginSettingTab {
   hide(): void {}
 }
 
-export class MenuItem {
-  title = "";
-  private handler: (() => void) | undefined;
-  setTitle(title: string): this {
-    this.title = title;
-    return this;
-  }
-  setIcon(_icon: string): this {
-    return this;
-  }
-  setWarning(_on: boolean): this {
-    return this;
-  }
-  onClick(handler: () => void): this {
-    this.handler = handler;
-    return this;
-  }
-  click(): void {
-    this.handler?.();
-  }
-}
-
-export const openedMenus: Menu[] = [];
-
-export class Menu {
-  items: MenuItem[] = [];
-  hasIcons = true;
-  setNoIcon(): this {
-    this.hasIcons = false;
-    return this;
-  }
-  addItem(callback: (item: MenuItem) => unknown): this {
-    const item = new MenuItem();
-    callback(item);
-    this.items.push(item);
-    return this;
-  }
-  addSeparator(): this {
-    return this;
-  }
-  showAtPosition(_position: { x: number; y: number }, _doc?: Document): this {
-    openedMenus.push(this);
-    return this;
-  }
-}
-
 export const openedModals: Modal[] = [];
 
 export class Modal {
   app: App;
+  modalEl = document.createElement("div");
   contentEl = document.createElement("div");
   title = "";
   closed = false;

@@ -1,7 +1,6 @@
 import {
   type App,
   ExtraButtonComponent,
-  Menu,
   PluginSettingTab,
   type SettingDefinitionItem,
   type SettingDefinitionRender,
@@ -10,10 +9,10 @@ import type { CalendarDef } from "../core/types";
 import { UNITS, isTemperatureUnit } from "../core/weather-format";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
-import { presets } from "../presets";
 import { calendarPage } from "./calendar-page";
 import { offerCategoryRemoval } from "../events/remove-category";
 import { type CalendarEditor, controlKey } from "./page-parts";
+import { PresetModal } from "./preset-modal";
 import { ConfirmModal } from "../ui/confirm-modal";
 import {
   type CalendarEntry,
@@ -97,7 +96,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
             button
               .setIcon("layout-template")
               .setTooltip("Add from preset")
-              .onClick(() => this.openPresetMenu(button.extraSettingsEl)),
+              .onClick(() => new PresetModal(this.app, (calendar) => this.addCalendar(calendar)).open()),
         ],
         addItem: { name: "Add blank calendar", action: () => this.addAndRename(blankCalendar("New calendar")) },
         cls: "custom-calendars-list",
@@ -287,14 +286,6 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 
   // ---------- Adding, copying and deleting a calendar ----------
 
-  private openPresetMenu(anchor: HTMLElement): void {
-    const menu = new Menu().setNoIcon(); // otherwise there is an empty space for icons before the names
-    for (const { title, create } of presets) {
-      menu.addItem((item) => item.setTitle(title).onClick(() => this.addCalendar(create())));
-    }
-    showBelow(menu, anchor);
-  }
-
   /** For calendars whose name is only a placeholder: the cursor goes to the name once the page opens. */
   private addAndRename(calendar: CalendarDef): void {
     this.newItem = this.addCalendar(calendar).calendar;
@@ -392,10 +383,4 @@ function ignoreMouse(event: MouseEvent): void {
 /** Opens the page of a calendar. Obsidian has no function for it, so this clicks the row; ignoreMouse lets such a click through. */
 function openPage(row: HTMLElement): void {
   row.parentElement?.click();
-}
-
-/** Opens a menu below the button. The settings may be in a separate window, so its document is passed along. */
-function showBelow(menu: Menu, anchor: HTMLElement): void {
-  const rect = anchor.getBoundingClientRect();
-  menu.showAtPosition({ x: rect.left, y: rect.bottom }, anchor.ownerDocument);
 }

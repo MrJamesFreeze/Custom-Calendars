@@ -129,6 +129,7 @@ src/settings/
   page-parts.ts          what the pages have in common
   month-years-modal.ts   window with the years in which a month exists, and its leap days
   phases-modal.ts        window with the uneven phases of one moon
+  preset-modal.ts        window with the ready-made calendars
   data.ts                what is saved to data.json, safe loading, checks of names
   renames.ts             finds out what was renamed in the settings
 src/core/                pure calendar logic, without Obsidian

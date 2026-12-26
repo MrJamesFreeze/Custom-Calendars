@@ -12,7 +12,6 @@ import {
   Setting,
   ToggleComponent,
   created,
-  openedMenus,
   openedModals,
 } from "./mocks/obsidian";
 
@@ -116,7 +115,13 @@ const toggles = (el: HTMLElement): ToggleComponent[] =>
     .flatMap((s) => s.components)
     .filter((c): c is ToggleComponent => c instanceof ToggleComponent);
 
-const clickMenu = (title: string): void => must(openedMenus.at(-1)?.items.find((i) => i.title === title), title).click();
+/** The rows of the window with ready-made calendars. */
+const presetRows = (): Setting[] => {
+  const modal = must(openedModals.at(-1));
+  return created.filter((s) => modal.contentEl.contains(s.settingEl));
+};
+const clickPreset = (title: string): void =>
+  must(presetRows().find((s) => s.nameText === title)?.components.find((c): c is ButtonComponent => c instanceof ButtonComponent), title).click();
 const modalButtons = (): ButtonComponent[] => {
   const modal = must(openedModals.at(-1));
   return created
@@ -126,7 +131,6 @@ const modalButtons = (): ButtonComponent[] => {
 };
 
 beforeEach(() => {
-  openedMenus.length = 0;
   openedModals.length = 0;
 });
 
@@ -134,7 +138,7 @@ describe("list of calendars", () => {
   it("adds a blank calendar straight away with the plus button", () => {
     const t = open(defaultSettings());
     must(t.calendars().addItem).action(document.createElement("div"));
-    expect(openedMenus).toHaveLength(0);
+    expect(openedModals).toHaveLength(0);
     expect(t.cal(0)).toMatchObject({ name: "New calendar", weekdays: [{ name: "Day" }], months: [{ name: "Month" }] });
   });
 
@@ -144,9 +148,12 @@ describe("list of calendars", () => {
     const button = new ExtraButtonComponent(document.createElement("div"));
     must(t.calendars().extraButtons?.[0])(button);
     button.click();
-    expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk", "Faerûn", "Eberron", "Krynn (Dragonlance)", "Tamriel"]);
-    expect(openedMenus.at(-1)?.hasIcons).toBe(false);
-    clickMenu("Gregorian");
+    expect(presetRows().map((s) => s.nameText)).toEqual(["Gregorian", "Greyhawk", "Faerûn", "Eberron", "Krynn", "Tamriel"]);
+    const facts = presetRows().map((s) => s.descEl.querySelector(".custom-calendars-preset-facts")?.textContent?.replaceAll("\u00a0", " ").replaceAll("\u2011", "-"));
+    expect(facts[1]).toBe("364 days a year · 7-day week · 2 moons · CY 576");
+    expect(facts[2]).toBe("365 or 366 days a year · 10-day week · 1 moon · 1492 DR");
+    clickPreset("Gregorian");
+    expect(openedModals.at(-1)?.closed).toBe(true);
     expect(t.cal(0).name).toBe("Gregorian");
     const now = new Date();
     expect(t.cal(0).current).toEqual({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
@@ -187,7 +194,7 @@ describe("list of calendars", () => {
     const button = new ExtraButtonComponent(document.createElement("div"));
     must(preset.calendars().extraButtons?.[0])(button);
     button.click();
-    clickMenu("Greyhawk");
+    clickPreset("Greyhawk");
     expect(await selectedName(preset)).toBe("");
   });
 

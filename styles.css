@@ -227,6 +227,35 @@
   white-space: normal;
 }
 
+/* Ready-made calendars: a card for each. Only the cards scroll, the title stays. */
+.modal.custom-calendars-presets {
+  overflow: hidden;
+}
+
+.custom-calendars-presets .modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  overflow: auto;
+  min-height: 0;
+  scrollbar-gutter: stable;
+}
+
+/* A long selector, because Obsidian has its own for rows in a window, for the first and the last one too. */
+.modal.custom-calendars-presets .modal-content > .setting-item.setting-item {
+  flex: none;
+  align-items: center;
+  padding: var(--size-4-3) var(--size-4-4);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+}
+
+.custom-calendars-preset-facts {
+  margin-top: var(--size-2-2);
+  color: var(--text-faint);
+}
+
 /* Calendar in Bases and the calendar view */
 
 .custom-calendars-view {
