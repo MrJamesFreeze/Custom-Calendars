@@ -153,6 +153,10 @@ The plugin works entirely offline. It does not collect any data and does not tou
 
 ## Changelog
 
+### 0.15.0
+
+- Repeating events are much faster, most of all in calendars with leap years. A year with hundreds of them opens right away.
+
 ### 0.14.1
 
 - Labels of events in open notes follow changes in the settings right away, such as a new category or a different color.
