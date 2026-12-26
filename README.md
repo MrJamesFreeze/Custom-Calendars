@@ -174,6 +174,14 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.17.0
+
+- Three more ready-made calendars: Eberron with its twelve moons, Krynn from Dragonlance, and Tamriel from The Elder Scrolls. They are offered in a window that says what each of them is.
+- Leap months have a switch and rules of their own, and can have leap days too. Under every rule, you see the nearest years that match it. Months with 0 days from version 0.16.0 are converted for you.
+- An era can be without year 0, so that the year before 1 is -1, or it can begin with it.
+- A date that does not exist says why, in a red bubble at the wrong field.
+- **Changed:** Greyhawk has no year 0 any more. This applies only to calendars that you add from now on, elsewhere you can turn it off on the **Eras** page.
+
 ### 0.16.0
 
 - A ready-made calendar of Faerûn, with Shieldmeet and the phases of Selûne.
