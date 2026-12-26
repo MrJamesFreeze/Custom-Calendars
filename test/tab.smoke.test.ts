@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { greyhawk } from "./greyhawk-campaign";
 import { gregorian } from "../src/presets/gregorian";
 import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
+import { calendarToText } from "../src/settings/calendar-file";
 import { CustomCalendarsSettingTab } from "../src/settings/tab";
 import {
   App,
@@ -12,6 +13,7 @@ import {
   Setting,
   ToggleComponent,
   created,
+  notices,
   openedModals,
 } from "./mocks/obsidian";
 
@@ -217,6 +219,30 @@ describe("list of calendars", () => {
     button.click();
     clickPreset("Greyhawk");
     expect(await selectedName(preset)).toBe("");
+  });
+
+  it("imports a calendar from a file, or says why it cannot", async () => {
+    const t = open();
+    const parent = document.body.appendChild(document.createElement("div"));
+    const button = new ExtraButtonComponent(parent);
+    must(t.calendars().extraButtons?.[1])(button);
+    expect(button.tooltip).toBe("Import from file");
+    const choose = async (text: string): Promise<void> => {
+      button.click();
+      const input = must(document.querySelector<HTMLInputElement>("body > .custom-calendars-hidden"));
+      Object.defineProperty(input, "files", { value: [{ text: () => Promise.resolve(text) }] });
+      input.dispatchEvent(new Event("change"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(document.contains(input)).toBe(false);
+    };
+    await choose("not a calendar");
+    expect(notices().at(-1)).toMatch(/not a calendar/);
+    expect(t.settings.calendars).toHaveLength(2);
+
+    await choose(calendarToText(t.cal(0)));
+    expect(t.pages().map((d) => d.name)).toEqual(["Greyhawk", "Gregorian", "Greyhawk 2"]);
+    expect(t.cal(2)).toEqual({ ...t.cal(0), name: "Greyhawk 2" });
+    expect((await drawCalendars(t)).openedPages).toEqual([]);
   });
 
   it("copies a calendar under a unique name, independent of the original", async () => {

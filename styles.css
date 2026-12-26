@@ -112,7 +112,8 @@
 
 /* List of calendars: buttons instead of the arrow */
 .custom-calendars-list .setting-item-chevron,
-.custom-calendars-list .custom-calendars-hidden {
+.custom-calendars-list .custom-calendars-hidden,
+body > .custom-calendars-hidden {
   display: none;
 }
 

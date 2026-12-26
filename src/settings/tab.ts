@@ -1,6 +1,7 @@
 import {
   type App,
   ExtraButtonComponent,
+  Notice,
   PluginSettingTab,
   type SettingDefinitionItem,
   type SettingDefinitionRender,
@@ -9,6 +10,7 @@ import type { CalendarDef } from "../core/types";
 import { isTemperatureUnit } from "../core/weather-format";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
+import { calendarFileName, calendarFromText, calendarToText } from "./calendar-file";
 import { calendarPage } from "./calendar-page";
 import { offerCategoryRemoval } from "../events/remove-category";
 import { EVENTS_PER_DAY_KEY, MOON_INFO_KEY, TEMPERATURE_KEY, moreOptionsPage } from "./more-options-page";
@@ -25,6 +27,7 @@ import {
   unknownCategories,
 } from "./data";
 import { displayName } from "../ui/fields";
+import { chooseFile, saveFile } from "../ui/files";
 
 // The settings tab of the plugin: the list of calendars. The page of a single calendar is in calendar-page.ts,
 // what is not needed as often is in more-options-page.ts.
@@ -95,13 +98,18 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       {
         type: "list",
         heading: "Calendars",
-        emptyState: "No calendars yet. Use the plus button to start from scratch, or the button next to it for a ready-made one.",
+        emptyState: "No calendars yet. Use the plus button to start from scratch, or the buttons next to it for one from a file or a ready-made one.",
         extraButtons: [
           (button) =>
             button
               .setIcon("layout-template")
               .setTooltip("Add from preset")
               .onClick(() => new PresetModal(this.app, (calendar) => this.addCalendar(calendar)).open()),
+          (button) =>
+            button
+              .setIcon("upload")
+              .setTooltip("Import from file")
+              .onClick(() => chooseFile(button.extraSettingsEl, (text) => this.importCalendar(text))),
         ],
         addItem: { name: "Add blank calendar", action: () => this.addAndRename(blankCalendar("New calendar")) },
         cls: "custom-calendars-list",
@@ -252,11 +260,17 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 
   /**
    * For calendars whose name is only a placeholder: their page opens with the cursor in the name.
-   * A ready-made calendar needs nothing filled in, so it is only added to the list.
+   * A calendar that is ready-made or from a file needs nothing filled in, so it is only added to the list.
    */
   private addAndRename(calendar: CalendarDef): void {
     this.newCalendar = this.addCalendar(calendar);
     this.newItem = this.newCalendar.calendar;
+  }
+
+  private importCalendar(text: string): void {
+    const calendar = calendarFromText(text);
+    if (typeof calendar === "string") new Notice(calendar);
+    else this.addCalendar(calendar);
   }
 
   private addCalendar(calendar: CalendarDef): CalendarEntry {
@@ -271,7 +285,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The edit, copy and delete buttons of every calendar.
+   * The edit, copy, export and delete buttons of every calendar.
    *
    * A row that opens a page is drawn by Obsidian itself and cannot be given buttons of its own. That is why there is one more,
    * hidden row at the end of the list, which adds them to the rows above it once it is drawn. If this stopped working in a future
@@ -316,6 +330,10 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
         const { calendar } = entry;
         this.addAndRename({ ...structuredClone(calendar), name: `${calendar.name} copy` });
       });
+    new ExtraButtonComponent(el)
+      .setIcon("download")
+      .setTooltip("Export")
+      .onClick(() => void saveFile(this.app, row, calendarFileName(entry.calendar.name), calendarToText(entry.calendar)));
     new ExtraButtonComponent(el)
       .setIcon("trash-2")
       .setTooltip("Delete")

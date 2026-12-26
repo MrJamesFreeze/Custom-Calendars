@@ -355,3 +355,6 @@ export class Events {
     for (const ref of this.callbacks) if (ref.name === name) ref.callback(...data);
   }
 }
+
+/** A test can change it to look like a phone. */
+export const Platform = { isMobileApp: false };

@@ -125,6 +125,7 @@ src/ui/                  shared elements
   fit-days.ts            shorter weekdays and weather when days are narrow
   fit-text.ts            makes the font smaller so that the text does not wrap
   note-suggest.ts        note suggestions
+  files.ts               saving a file for the user, and choosing one
   confirm-modal.ts       confirmation
 src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
@@ -135,6 +136,7 @@ src/settings/
   month-years-modal.ts   window with the years in which a month exists, and its leap days
   phases-modal.ts        window with the uneven or custom phases of one moon
   preset-modal.ts        window with the ready-made calendars
+  calendar-file.ts       the format of an exported calendar, and reading it safely
   data.ts                what is saved to data.json, safe loading, checks of names
   renames.ts             finds out what was renamed in the settings
 src/core/                pure calendar logic, without Obsidian
@@ -160,7 +162,7 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 - An invalid number turns red and is not saved. An empty or already used name of a calendar is not saved either.
 - The calendar is checked after every change. Problems are listed at the top of the page and the calendar has a warning in the list.
 - When a month or a weekday is moved or deleted, references to it are rewritten (seasons, the current date, the first weekday).
-- A calendar is edited, copied and deleted with the buttons in the list of calendars; deleting always asks for confirmation. Obsidian cannot add custom buttons to a row that opens a page, so they are added by a hidden last row of the list (`calendarButtons` in `tab.ts`). Only the pencil opens the page of a calendar, clicking the row does not.
+- A calendar is edited, copied, exported and deleted with the buttons in the list of calendars; deleting always asks for confirmation. Obsidian cannot add custom buttons to a row that opens a page, so they are added by a hidden last row of the list (`calendarButtons` in `tab.ts`). Only the pencil opens the page of a calendar, clicking the row does not.
 - Weekdays, months, eras and the other lists are tables. The column headers are the labels of the first row; the other rows have theirs hidden, for screen readers only. In a narrow window every row has its labels. All of this is done in `styles.css`.
 - Only icon buttons have a tooltip. A field has a label, and a placeholder when it is empty.
 - A new item has an empty name. A month without a name is shown everywhere as "Month 5", an era without a format as just the number of the year.
@@ -194,8 +196,6 @@ The labels in the `event` property use a list of types that is not in the public
 
 - **GitHub Action for releases.** After a version tag is pushed, it runs lint and tests, builds the plugin and prepares a release with `main.js`, `manifest.json` and `styles.css`. It should fail when the tag differs from the version in `manifest.json`. To be done before the first release in the Obsidian directory; it replaces step 3 below.
 - **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
-- **Export of a calendar to a file.** A button in the list of calendars, next to edit, copy and delete.
-- **Import of a calendar from a file.** Offered by the button that adds a calendar from a preset, next to the plus button. Reads files made by the export; import from other plugins stays out of scope.
 - **Movable holidays**, see below.
 - **A week of its own for a month.** A month could have a different number of weekdays with their own names, as in Fantasy Calendar. Weeks would have to restart in such a month. To decide: what repeating by weeks means when the event started in a month with another week. Low priority, nobody needs it yet.
 - **Non-months**, see below. Low priority.
@@ -203,7 +203,7 @@ The labels in the `event` property use a list of types that is not in the public
 
 ### Features that Calendarium has
 
-Found in its changelog on December 26, 2026, so the list may not be complete. Export and import of calendars are already above.
+Found in its changelog on December 26, 2026, so the list may not be complete.
 
 - **Events in the text of a note.** Calendarium reads them from `<span>` elements. Now an event can only be in the property.
 - **Locations with their own weather.** For example a desert and a mountain in the same world, each with its own numbers for the seasons, and a choice of the current one.

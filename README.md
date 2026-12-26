@@ -27,7 +27,7 @@ When you update it, replace these files but keep `data.json`, which holds your c
 
 ## Getting started
 
-1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one, see [Ready-made calendars](#ready-made-calendars).
+1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The buttons next to it add a calendar [from a file](#export-and-import) or a [ready-made one](#ready-made-calendars).
 2. Select the calendar icon in the ribbon, or run the command **Open calendar view**.
 3. Select the plus button in the calendar, or right-click a day and choose **Add event**.
 4. Double-click a day to open the day view.
@@ -35,6 +35,8 @@ When you update it, replace these files but keep `data.json`, which holds your c
 ## Ready-made calendars
 
 They are ready to use as soon as you add them. To change anything in them, such as the current date, select the pencil next to the calendar.
+
+To move a calendar of your own to another vault, or to share it, see [Export and import](#export-and-import).
 
 | Calendar | What it follows |
 | --- | --- |
@@ -172,17 +174,24 @@ event:
 
 When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
 
+## Export and import
+
+The download button next to a calendar in the settings saves the whole calendar to a file: months, eras, moons, weather, categories and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
+
+To add a calendar from such a file, select the upload button above the list of calendars. When you already have a calendar of the same name, the new one gets a number, and nothing you have is overwritten.
+
+Events are not in the file, because they belong to your notes.
+
 ## Requirements
 
 Obsidian 1.14.0 or later, with the core plugin Bases turned on.
 
 ## Privacy
 
-The plugin works entirely offline. It does not collect any data and does not touch files outside your vault. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming or removing a category.
+The plugin works entirely offline. It does not collect any data. It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming or removing a category.
 
 ## Planned
 
-- Export and import of calendars.
 - Separate temperatures for day and night.
 - Festivals that stand between months without being counted as months.
 - Updating events when months are reordered.
