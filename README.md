@@ -191,6 +191,10 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.20.1
+
+- Commands that change the current date or the default calendar are faster, because open calendars are redrawn only once. You notice it mainly in a year of full months.
+
 ### 0.20.0
 
 - **Changed:** events in notes without `calendar` no longer belong to the default calendar and are not shown in any. Their label in the note has a warning; select it to choose a calendar. This affects only events written by hand, the form always fills the calendar in.
