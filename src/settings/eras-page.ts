@@ -2,8 +2,9 @@ import type { SettingDefinitionPage } from "obsidian";
 import { moveItem } from "../core/editing";
 import { eraName, nameOrPosition } from "../core/names";
 import type { CalendarDef } from "../core/types";
+import { hasYearZero } from "../core/years";
 import { type CalendarEditor, row, subpage, TABLE } from "./page-parts";
-import { optionalNumberField, selectField, textField } from "../ui/fields";
+import { optionalNumberField, selectField, textField, toggleField } from "../ui/fields";
 
 export function erasPage(editor: CalendarEditor): SettingDefinitionPage {
   const cal = editor.entry.calendar;
@@ -17,7 +18,7 @@ export function erasPage(editor: CalendarEditor): SettingDefinitionPage {
         {
           name: "How eras work",
           searchable: false,
-          desc: "In the format, {{year}} stands for the number of the year; an empty format shows just the number. The first year says where an era begins, and numbering starts again from 1 there; leave it empty for the oldest era. Count down is for years that run backwards towards the next era, like BC.",
+          desc: "In the format, {{year}} stands for the number of the year; an empty format shows just the number. The first year says where an era begins, and numbering starts again there; leave it empty for the oldest era. Count down is for years that run backwards towards the next era, like BC. With year 0, an era starts with it instead of 1. In the oldest era it is between -1 and 1.",
         },
         {
           type: "list",
@@ -54,8 +55,20 @@ export function erasPage(editor: CalendarEditor): SettingDefinitionPage {
               selectField(setting, { label: "Years" }, ["Count up", "Count down"], era.reverse === true ? 1 : 0, (choice) => {
                 if (choice === 1) era.reverse = true;
                 else delete era.reverse;
+                refreshYearZero();
                 editor.changed();
               });
+              // Years that count down end with 1, so there is nothing to choose.
+              const canChoose = (): boolean => era.reverse !== true;
+              const yearZero = toggleField(setting, { label: "Year 0" }, hasYearZero(cal, i), (value) => {
+                if (!canChoose()) return; // Obsidian calls this for setValue too
+                era.yearZero = value;
+                editor.changed();
+              });
+              const refreshYearZero = (): void => {
+                yearZero.setDisabled(!canChoose()).setValue(hasYearZero(cal, i));
+              };
+              refreshYearZero();
             }),
           ),
         },

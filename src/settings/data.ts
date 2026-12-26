@@ -124,6 +124,7 @@ function parseEra(v: Record<string, unknown>): EraDef {
   const era: EraDef = { name: str(v.name, ""), format: str(v.format, "{{year}}") };
   if (typeof v.startYear === "number" && Number.isFinite(v.startYear)) era.startYear = v.startYear;
   if (v.reverse === true) era.reverse = true;
+  if (typeof v.yearZero === "boolean") era.yearZero = v.yearZero;
   return era;
 }
 

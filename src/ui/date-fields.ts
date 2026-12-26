@@ -38,7 +38,7 @@ export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, a
 
   const applyYear = (): void => {
     const year = yearFromDisplay(cal, era, yearNumber);
-    setFieldError(yearInput, year === undefined ? "This year does not exist" : undefined); // for example year 0 AD
+    setFieldError(yearInput, year === undefined ? (yearNumber === 0 ? "There is no year 0 in this era" : "This year does not exist") : undefined);
     if (year === undefined) return;
     date.year = year;
     changed();

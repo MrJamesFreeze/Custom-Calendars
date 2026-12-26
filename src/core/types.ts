@@ -59,6 +59,8 @@ export interface MonthDef {
  * - The first era also covers all years before the start of the second one.
  * - The other eras must have a `startYear` (first year of the era in astronomical numbering), in ascending order.
  * - `reverse`: years of the era count towards the start of the next era (BC: 1, 2, 3... backwards).
+ * - `yearZero`: whether there is a year 0. In the first era it comes between -1 and 1 and the default is true. The other
+ *   eras then start with it instead of 1, and the default is false. Years that count down (`reverse`) never have it.
  * - `{{year}}` in `format` is replaced by the number of the year in this era. An empty `format` means just the number.
  */
 export interface EraDef {
@@ -66,6 +68,7 @@ export interface EraDef {
   format: string;
   startYear?: number;
   reverse?: boolean;
+  yearZero?: boolean;
 }
 
 /** A season. Starts on the given day and lasts until the next one starts (around the end of the year too). */

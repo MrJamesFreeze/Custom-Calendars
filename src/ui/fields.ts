@@ -1,4 +1,4 @@
-import { ColorComponent, DropdownComponent, type Setting, TextComponent } from "obsidian";
+import { ColorComponent, DropdownComponent, type Setting, TextComponent, ToggleComponent } from "obsidian";
 
 // Fields for rows that hold several values at once (month = name + number of days, season = color + name + start...).
 // Obsidian can draw a row with one value by itself; rows with more values are put together here.
@@ -187,6 +187,18 @@ export function selectField(
   labels.forEach((label, i) => dropdown.addOption(String(i), displayName(label)));
   dropdown.setValue(String(selected)).onChange((value) => apply(Number(value)));
   return dropdown.selectEl;
+}
+
+/** A switch. It is not in a <label> like the other fields: a click would then get to it twice. */
+export function toggleField(
+  setting: Setting,
+  options: FieldOptions,
+  value: boolean,
+  apply: (value: boolean) => void,
+): ToggleComponent {
+  const el = setting.controlEl.createDiv({ cls: "custom-calendars-field" });
+  el.createSpan({ cls: "custom-calendars-caption", text: options.label });
+  return new ToggleComponent(el.createDiv({ cls: "custom-calendars-cell" })).setValue(value).onChange(apply);
 }
 
 /** A text in a table that cannot be edited there, with the same header as the fields have. */

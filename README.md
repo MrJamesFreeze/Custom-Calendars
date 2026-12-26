@@ -27,7 +27,7 @@ When you update it, replace these files but keep `data.json`, which holds your c
 
 ## Getting started
 
-1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one: Gregorian, Greyhawk (the version with seven-day festivals and 364 days in a year), or Faerûn (the Calendar of Harptos with Shieldmeet and Selûne).
+1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The button next to it adds a ready-made one: Gregorian, Greyhawk (the version with seven-day festivals and 364 days in a year), Faerûn (the Calendar of Harptos with Shieldmeet and Selûne), or Tamriel (as in Skyrim, with all six eras).
 2. Select the calendar icon in the ribbon, or run the command **Open calendar view**.
 3. Select the plus button in the calendar, or right-click a day and choose **Add event**.
 4. Double-click a day to open the day view.
@@ -135,7 +135,7 @@ event:
 - `repeat` accepts `day`, `week`, `month` and `year`, and an optional `until` date.
 - An event repeated by weeks keeps its weekday. Days outside the week, such as Midwinter in Faerûn, are not counted, and such an event cannot start on them.
 - A yearly event on a leap day, such as February 29, is left out in the other years. With `missing: lastDay` in `repeat`, it moves to the last day of the month instead. The form offers the same choice.
-- The year before year 1 is 0, so 44 BC is `-43`. The form converts this for you.
+- In notes, the year before year 1 is always 0, even in an era without a year 0. So 44 BC is `-43` and CY -1 is `0`. The form converts this for you.
 - Without `calendar`, the event belongs to the default calendar.
 - `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
 
@@ -287,6 +287,6 @@ Made by [Jakub Frýz](https://github.com/MrJamesFreeze).
 
 Inspired by [Calendarium](https://github.com/javalent/calendarium) and by the property labels of [Leaflet bases](https://github.com/requiae/obsidian-leaflet-bases-plugin). No code was taken from either.
 
-Greyhawk and the Forgotten Realms, which Faerûn belongs to, are settings of Dungeons & Dragons by Wizards of the Coast. This plugin is an unofficial fan work and is not affiliated with or endorsed by them.
+Greyhawk and the Forgotten Realms, which Faerûn belongs to, are settings of Dungeons & Dragons by Wizards of the Coast. Tamriel is a setting of The Elder Scrolls by Bethesda. This plugin is an unofficial fan work and is not affiliated with or endorsed by any of them.
 
 Released under the [MIT license](LICENSE).

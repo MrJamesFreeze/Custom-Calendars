@@ -144,7 +144,7 @@ describe("list of calendars", () => {
     const button = new ExtraButtonComponent(document.createElement("div"));
     must(t.calendars().extraButtons?.[0])(button);
     button.click();
-    expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk", "Faerûn"]);
+    expect(openedMenus.at(-1)?.items.map((i) => i.title)).toEqual(["Gregorian", "Greyhawk", "Faerûn", "Tamriel"]);
     expect(openedMenus.at(-1)?.hasIcons).toBe(false);
     clickMenu("Gregorian");
     expect(t.cal(0).name).toBe("Gregorian");

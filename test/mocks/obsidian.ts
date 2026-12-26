@@ -85,10 +85,16 @@ export class DropdownComponent {
 
 export class ToggleComponent {
   value = false;
+  disabled = false;
   private handler: ((value: boolean) => void) | undefined;
   constructor(_parent: HTMLElement) {}
+  /** Calls the handler too, like the real one. */
   setValue(value: boolean): this {
-    this.value = value;
+    if (value !== this.value) this.flip(value);
+    return this;
+  }
+  setDisabled(disabled: boolean): this {
+    this.disabled = disabled;
     return this;
   }
   onChange(handler: (value: boolean) => void): this {

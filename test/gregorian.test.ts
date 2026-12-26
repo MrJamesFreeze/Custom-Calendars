@@ -128,6 +128,14 @@ describe("AD and BC", () => {
 
   it("keeps a single-era calendar showing years as they are", () => {
     expect(formatYear(greyhawk, 996)).toBe("CY 996");
+    // No year 0: the year before CY 1 is CY -1.
+    expect([2, 1, 0, -1].map((year) => formatYear(greyhawk, year))).toEqual(["CY 2", "CY 1", "CY -1", "CY -2"]);
+    expect([1, 0, -1, -2].map((number) => yearFromDisplay(greyhawk, 0, number))).toEqual([1, undefined, 0, -1]);
+    const withZero = { ...greyhawk, eras: [{ name: "Common Year", format: "CY {{year}}" }] };
+    expect([1, 0, -1].map((year) => formatYear(withZero, year))).toEqual(["CY 1", "CY 0", "CY -1"]);
+    const late = { ...greyhawk, eras: [{ name: "", format: "", startYear: 100, yearZero: false }] };
+    expect([100, 99].map((year) => formatYear(late, year))).toEqual(["1", "-1"]);
+    expect([1, 0, -1].map((number) => yearFromDisplay(late, 0, number))).toEqual([100, undefined, 99]);
   });
 
   it("shows just the number when the format is empty", () => {

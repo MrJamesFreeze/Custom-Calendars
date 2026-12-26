@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SEASON_COLORS, colorDistance, distinctColor } from "../src/core/colors";
+import { faerun } from "../src/presets/faerun";
 import { gregorian } from "../src/presets/gregorian";
 import { greyhawk } from "../src/presets/greyhawk";
+import { tamriel } from "../src/presets/tamriel";
 
 /** Repeatable "random" numbers, so that the test never fails by chance. */
 function seeded(seed: number): () => number {
@@ -41,7 +43,7 @@ describe("distinctColor", () => {
 });
 
 describe("seasons of the presets", () => {
-  it.each([greyhawk, gregorian])("$name has seasons that are easy to tell apart", ({ seasons }) => {
+  it.each([greyhawk, gregorian, faerun, tamriel])("$name has seasons that are easy to tell apart", ({ seasons }) => {
     const colors = seasons.map((s) => s.color);
     colors.forEach((color, i) => expect(nearest(color, colors.filter((_, j) => j !== i))).toBeGreaterThan(0.1));
     for (const color of colors) expect(Object.values(SEASON_COLORS)).toContain(color);

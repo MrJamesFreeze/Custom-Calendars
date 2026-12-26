@@ -17,6 +17,12 @@ export function eraIndexAt(cal: CalendarDef, year: number): number {
   return index;
 }
 
+/** Does the era have a year 0? See EraDef. */
+export function hasYearZero(cal: CalendarDef, eraIndex: number): boolean {
+  const era = cal.eras[eraIndex];
+  return era !== undefined && era.reverse !== true && (era.yearZero ?? eraIndex === 0);
+}
+
 export function displayYear(cal: CalendarDef, year: number): DisplayYear {
   const index = eraIndexAt(cal, year);
   const era = cal.eras[index];
@@ -24,8 +30,11 @@ export function displayYear(cal: CalendarDef, year: number): DisplayYear {
 
   const next = cal.eras[index + 1];
   if (era.reverse === true && next?.startYear !== undefined) return { era, number: next.startYear - year };
-  if (era.startYear !== undefined) return { era, number: year - era.startYear + 1 };
-  return { era, number: year };
+  const zero = hasYearZero(cal, index);
+  if (index > 0 && era.startYear !== undefined) return { era, number: year - era.startYear + (zero ? 0 : 1) };
+  // The first era also covers all the years before its year 1.
+  const number = year - (era.startYear ?? 1) + 1;
+  return { era, number: !zero && number < 1 ? number - 1 : number };
 }
 
 /** The opposite conversion: year 44 in the era Before Christ -> -43. The era is given by its index. Returns undefined when the era does not exist or the year does not belong to it. */
@@ -34,9 +43,16 @@ export function yearFromDisplay(cal: CalendarDef, eraIndex: number, number: numb
   if (era === undefined || !Number.isInteger(number)) return undefined;
 
   const next = cal.eras[eraIndex + 1];
-  let year = number;
-  if (era.reverse === true && next?.startYear !== undefined) year = next.startYear - number;
-  else if (era.startYear !== undefined) year = number + era.startYear - 1;
+  const zero = hasYearZero(cal, eraIndex);
+  let year: number;
+  if (era.reverse === true && next?.startYear !== undefined) {
+    year = next.startYear - number;
+  } else if (eraIndex > 0 && era.startYear !== undefined) {
+    year = era.startYear + number - (zero ? 0 : 1);
+  } else {
+    if (!zero && number === 0) return undefined;
+    year = (era.startYear ?? 1) - 1 + (!zero && number < 0 ? number + 1 : number);
+  }
 
   return eraIndexAt(cal, year) === eraIndex ? year : undefined;
 }

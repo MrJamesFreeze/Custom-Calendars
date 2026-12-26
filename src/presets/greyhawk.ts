@@ -39,7 +39,7 @@ export const greyhawk: CalendarDef = {
     { name: "Ready'reat", length: 28 },
     { name: "Sunsebb", length: 28 },
   ],
-  eras: [{ name: "Common Year", format: "CY {{year}}" }],
+  eras: [{ name: "Common Year", format: "CY {{year}}", yearZero: false }],
   // Seasons always change on the 4th, just like the solstices and equinoxes in the middle of the festivals.
   seasons: [
     { name: "Spring", color: SEASON_COLORS.spring, month: 3, day: 4 },

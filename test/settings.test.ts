@@ -56,6 +56,11 @@ describe("loading settings", () => {
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
+  it("keeps an era without year 0", () => {
+    expect(normalizeCalendar(greyhawk)?.eras).toEqual(greyhawk.eras);
+    expect(greyhawk.eras[0]?.yearZero).toBe(false);
+  });
+
   it("keeps years of a month, and converts a month with 0 days from version 0.16.0", () => {
     const conditions = [{ every: 4, offset: 0 }];
     const load = (month: unknown) => normalizeCalendar({ ...structuredClone(greyhawk), months: [{ name: "A", length: 30 }, month] })?.months[1];
