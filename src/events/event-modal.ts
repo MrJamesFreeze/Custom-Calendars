@@ -1,6 +1,6 @@
 import { type App, Modal, Setting, type TFile } from "obsidian";
 import { addDays, compareDates, isLeapDay, isValidDate } from "../core/calendar";
-import { eventProblems } from "../core/events";
+import { type EventProblem, findEventProblems } from "../core/events";
 import type { CalDate, EventEntry, Repeat, RepeatUnit } from "../core/types";
 import {
   type CalendarEntry,
@@ -12,7 +12,7 @@ import {
   usableCategories,
 } from "../settings/data";
 import { dateFields } from "../ui/date-fields";
-import { FORM_CLASS, invalidField, numberField, selectField, textField } from "../ui/fields";
+import { FORM_CLASS, invalidField, numberField, selectField, setFieldError, textField } from "../ui/fields";
 import { AliasSuggest } from "../ui/alias-suggest";
 import { NoteSuggest } from "../ui/note-suggest";
 import { noteNameProblem } from "./note-events";
@@ -59,6 +59,11 @@ export class EventModal extends Modal {
   private noteFile: TFile | undefined;
   /** Visible only for a yearly event on a leap day. */
   private missingRow: Setting | undefined;
+  /** Fields that show a problem of the event as a whole, such as an end before the start. */
+  private readonly fields: Partial<Record<EventProblem["field"] | "note", HTMLElement>> = {};
+  /** Fields with an error of showProblem. Other errors belong to the fields themselves, which remove them on their own. */
+  private marked: HTMLElement[] = [];
+  /** For an error that does not belong to any field: the note could not be saved. */
   private errorEl!: HTMLElement;
   private saving = false;
 
@@ -108,6 +113,7 @@ export class EventModal extends Modal {
       this.name,
       (value) => {
         this.name = value;
+        this.clearError(); // it can be the name of the note too
       },
     );
     new AliasSuggest(this.app, name, () => options.note ?? this.noteFile, (alias) => {
@@ -131,7 +137,7 @@ export class EventModal extends Modal {
       );
     }
 
-    dateFields(new Setting(contentEl).setName("Date"), cal, this.date, (date) => {
+    this.fields.date = dateFields(new Setting(contentEl).setName("Date"), cal, this.date, (date) => {
       this.date = date;
       this.missingRow?.settingEl.toggle(this.canBeMissing());
       this.clearError();
@@ -139,6 +145,7 @@ export class EventModal extends Modal {
     this.renderOptionalDate(
       "Lasts more than one day",
       "Last day",
+      "end",
       this.end,
       () => (isValidDate(cal, this.date) ? addDays(cal, this.date, 1) : this.date),
       (end) => {
@@ -187,6 +194,7 @@ export class EventModal extends Modal {
       this.clearError();
       describe();
     });
+    this.fields.note = input;
     new NoteSuggest(this.app, input, (file) => {
       this.noteName = file.basename;
       this.noteFile = file;
@@ -198,6 +206,7 @@ export class EventModal extends Modal {
   private renderOptionalDate(
     toggleName: string,
     dateName: string,
+    field: "end" | "until",
     value: CalDate | undefined,
     initial: () => CalDate,
     apply: (date: CalDate | undefined) => void,
@@ -208,7 +217,7 @@ export class EventModal extends Modal {
       dateRow.controlEl.empty();
       dateRow.settingEl.toggle(date !== undefined);
       if (date === undefined) return;
-      dateFields(dateRow, this.calendar.calendar, date, (changed) => {
+      this.fields[field] = dateFields(dateRow, this.calendar.calendar, date, (changed) => {
         apply(changed);
         this.clearError();
       });
@@ -250,7 +259,7 @@ export class EventModal extends Modal {
     const setting = new Setting(this.contentEl).setName("Repeats");
     // Rows that make sense only for a repeating event.
     const details = this.contentEl.createDiv();
-    selectField(
+    this.fields.repeats = selectField(
       setting,
       { label: "Repeats" },
       ["Never", "By days", "By weeks", "By months", "By years"],
@@ -271,9 +280,10 @@ export class EventModal extends Modal {
         interval.setDesc(this.every === 1 ? `Every ${unit}.` : `Every ${this.every} ${unit}s.`);
       };
       describe();
-      numberField(interval, { label: "Interval", min: 1 }, this.every, (n) => {
+      this.fields.interval = numberField(interval, { label: "Interval", min: 1 }, this.every, (n) => {
         this.every = n;
         describe();
+        this.clearError();
       });
       if (unit === "year") {
         this.missingRow = new Setting(details).setName("In years without this day");
@@ -291,6 +301,7 @@ export class EventModal extends Modal {
       const rows = this.renderOptionalDate(
         "Stops repeating",
         "Repeats until",
+        "until",
         this.until,
         () => this.date,
         (until) => {
@@ -302,10 +313,10 @@ export class EventModal extends Modal {
     renderDetails();
   }
 
-  /** Does a year without this day still have its month, so that there is something to choose from? */
+  /** Is it a leap day? Without it, its month still has a last day, so there is something to choose from. */
   private canBeMissing(): boolean {
     const cal = this.calendar.calendar;
-    return isValidDate(cal, this.date) && isLeapDay(cal, this.date) && cal.months[this.date.month - 1]?.length !== 0;
+    return isValidDate(cal, this.date) && isLeapDay(cal, this.date);
   }
 
   // ---------- Saving ----------
@@ -315,8 +326,17 @@ export class EventModal extends Modal {
     this.errorEl.scrollIntoView({ block: "nearest" });
   }
 
+  private showProblem(field: EventProblem["field"] | "note", message: string): void {
+    const el = this.fields[field];
+    if (el === undefined) return this.showError(message);
+    setFieldError(el, message);
+    this.marked.push(el);
+  }
+
   private clearError(): void {
     this.errorEl.empty();
+    for (const el of this.marked) setFieldError(el, undefined);
+    this.marked = [];
   }
 
   private buildEntry(): EventEntry {
@@ -335,28 +355,28 @@ export class EventModal extends Modal {
   private async submit(): Promise<void> {
     if (this.saving) return;
     const entry = this.buildEntry();
-    const problems = eventProblems(this.calendar.calendar, entry);
 
     let target: EventTarget | undefined;
+    let noteProblem: string | undefined;
     if (this.options.note === undefined) {
       if (this.noteFile !== undefined) {
         target = { file: this.noteFile };
       } else {
         // Without a name for the note, the name of the event is enough.
         const name = this.noteName.trim() === "" ? this.name : this.noteName;
-        const problem = noteNameProblem(name);
-        if (problem !== undefined) problems.unshift(problem);
+        noteProblem = noteNameProblem(name);
         target = { newNote: name.trim() };
       }
     }
-    // A field with nonsense in it (year 0 AD, letters in a number) keeps its last valid value, but saving that would be confusing.
+    this.clearError();
+    if (noteProblem !== undefined) this.showProblem("note", noteProblem);
+    // A field with nonsense in it (year 0 AD, letters in a number) already says so. It keeps its last valid value, but saving that would be confusing.
+    if (invalidField(this.contentEl) === null) {
+      for (const { field, message } of findEventProblems(this.calendar.calendar, entry)) this.showProblem(field, message);
+    }
     const invalid = invalidField(this.contentEl);
     if (invalid !== null) {
       invalid.focus(); // the reason is right below it
-      return;
-    }
-    if (problems.length > 0) {
-      this.showError(problems.join(" "));
       return;
     }
 

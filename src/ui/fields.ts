@@ -55,7 +55,7 @@ const INVALID = "custom-calendars-invalid";
  * Marks the field red with the reason in a bubble below it, or removes both (undefined). Obsidian has a similar red tooltip,
  * but any other tooltip replaces it. This one belongs to the field, so it is visible as long as the value is wrong.
  */
-export function setFieldError(input: HTMLInputElement, message: string | undefined): void {
+export function setFieldError(input: HTMLElement, message: string | undefined): void {
   input.toggleClass(INVALID, message !== undefined);
   input.parentElement?.querySelector(".custom-calendars-bubble")?.remove();
   if (message !== undefined) input.parentElement?.createSpan({ cls: "custom-calendars-bubble", text: message, attr: { role: "alert" } });
@@ -182,10 +182,11 @@ export function selectField(
   labels: string[],
   selected: number,
   apply: (index: number) => void,
-): void {
+): HTMLSelectElement {
   const dropdown = new DropdownComponent(createFieldEl(setting, options));
   labels.forEach((label, i) => dropdown.addOption(String(i), displayName(label)));
   dropdown.setValue(String(selected)).onChange((value) => apply(Number(value)));
+  return dropdown.selectEl;
 }
 
 /** A text in a table that cannot be edited there, with the same header as the fields have. */

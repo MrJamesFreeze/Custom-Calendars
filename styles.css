@@ -153,6 +153,11 @@
   border-color: var(--text-error);
 }
 
+/* Obsidian draws the border of a dropdown as a shadow */
+.custom-calendars-field > select.custom-calendars-invalid {
+  box-shadow: 0 0 0 1px var(--text-error);
+}
+
 .custom-calendars-problems .setting-item-name,
 .custom-calendars-problems .setting-item-description {
   color: var(--text-error);
@@ -187,6 +192,13 @@
   inset-inline-end: var(--size-4-3);
   border: 5px solid transparent;
   border-block-end-color: var(--background-modifier-error);
+}
+
+/* A window cuts off what does not fit in it, and on a phone a field may be close to its edge. */
+@media (max-width: 500px) {
+  .custom-calendars-bubble {
+    max-width: 13em;
+  }
 }
 
 .custom-calendars-field.mod-wide > .custom-calendars-bubble {

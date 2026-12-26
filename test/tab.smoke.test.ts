@@ -107,6 +107,15 @@ const typeInto = (el: HTMLInputElement | HTMLSelectElement, value: string): void
   el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input"));
 };
 
+/** Descriptions of all rows in a window. */
+const descriptions = (el: HTMLElement): string[] => created.filter((s) => el.contains(s.settingEl)).map((s) => s.descText);
+
+const toggles = (el: HTMLElement): ToggleComponent[] =>
+  created
+    .filter((s) => el.contains(s.settingEl))
+    .flatMap((s) => s.components)
+    .filter((c): c is ToggleComponent => c instanceof ToggleComponent);
+
 const clickMenu = (title: string): void => must(openedMenus.at(-1)?.items.find((i) => i.title === title), title).click();
 const modalButtons = (): ButtonComponent[] => {
   const modal = must(openedModals.at(-1));
@@ -435,7 +444,7 @@ describe("lists", () => {
     typeInto(field("Days"), "");
     expect(bubble()).toBe("A number is required");
     typeInto(field("Days"), "-1");
-    expect(bubble()).toBe("Enter a whole number, at least 0");
+    expect(bubble()).toBe("Enter a whole number, at least 1");
     typeInto(field("Days"), "5");
     expect(bubble()).toBeUndefined();
   });
@@ -488,19 +497,32 @@ describe("lists", () => {
     const { setting } = t.row(1, "Months", 1);
     must(setting.components.find((c): c is ExtraButtonComponent => c instanceof ExtraButtonComponent)).click();
     const modal = must(openedModals.at(-1));
-    expect(modal.title).toBe("Leap days in February");
+    expect(modal.title).toBe("Years and leap days of February");
+    expect(descriptions(modal.contentEl)).toContain("2028 AD, 2032 AD, 2036 AD, 2040 AD\u2026");
     expect(fieldsIn(modal.contentEl, "Interval in years")).toHaveLength(3);
 
     typeInto(must(fieldsIn(modal.contentEl, "Interval in years")[0]), "5");
     expect(t.cal(1).months[1]?.leap?.conditions[0]?.every).toBe(5);
 
-    const toggle = created
-      .filter((s) => modal.contentEl.contains(s.settingEl))
-      .flatMap((s) => s.components)
-      .find((c): c is ToggleComponent => c instanceof ToggleComponent);
-    must(toggle).flip(false);
+    must(toggles(modal.contentEl)[1]).flip(false);
     expect(t.cal(1).months[1]?.leap).toBeUndefined();
     expect(fieldsIn(modal.contentEl, "Interval in years")).toHaveLength(0);
+  });
+
+  it("edits the years of a month, and counts its leap days by them", () => {
+    const t = open();
+    const { setting } = t.row(1, "Months", 2);
+    must(setting.components.find((c): c is ExtraButtonComponent => c instanceof ExtraButtonComponent)).click();
+    const modal = must(openedModals.at(-1));
+    must(toggles(modal.contentEl)[0]).flip(true);
+    expect(t.cal(1).months[2]?.appears).toEqual({ conditions: [{ every: 4, offset: 0 }] });
+    must(toggles(modal.contentEl)[1]).flip(true);
+    expect(fieldsIn(modal.contentEl, "Interval in times")).toHaveLength(1);
+    // March exists in 2028, 2032 and so on, and every other time it has a leap day.
+    expect(descriptions(modal.contentEl)).toContain("2028 AD, 2032 AD, 2036 AD, 2040 AD\u2026");
+    expect(descriptions(modal.contentEl)).toContain("2032 AD, 2040 AD, 2048 AD, 2056 AD\u2026");
+    must(toggles(modal.contentEl)[0]).flip(false);
+    expect(t.cal(1).months[2]).not.toHaveProperty("appears");
   });
 
   it("edits uneven phases in their own window", () => {

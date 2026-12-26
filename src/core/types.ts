@@ -21,8 +21,8 @@ export interface Weekday {
 }
 
 /**
- * One leap year condition: the year matches when (year + offset) % every === 0.
- * With `exclude`, a matching year is not a leap year.
+ * One condition of a rule about years: the year matches when (year + offset) % every === 0.
+ * With `exclude`, the rule does not apply to a matching year.
  */
 export interface LeapCondition {
   every: number;
@@ -31,19 +31,24 @@ export interface LeapCondition {
 }
 
 /**
- * A leap day rule that belongs to a month: in leap years the month has `extraDays` more days.
- * Conditions are evaluated in order and the last one that matches the year decides.
- * Gregorian calendar: [every 4 years] [except every 100] [but every 400 again].
+ * In which years something happens. Conditions are evaluated in order and the last one that matches the year decides.
+ * Leap years of the Gregorian calendar: [every 4 years] [except every 100] [but every 400 again].
  */
-export interface LeapRule {
-  extraDays: number;
+export interface YearRule {
   conditions: LeapCondition[];
+}
+
+/** In leap years the month has `extraDays` more days. */
+export interface LeapRule extends YearRule {
+  extraDays: number;
 }
 
 export interface MonthDef {
   name: string;
-  /** 0 for a month that exists only in leap years. The days then come from `leap`. */
   length: number;
+  /** For a month that exists only in some years (Shieldmeet in Faerûn). Without it, the month exists every year. */
+  appears?: YearRule;
+  /** In a month with `appears`, the rule counts the years in which the month exists: every 2 = every other time. */
   leap?: LeapRule;
   /** Its days have no weekday, and the week goes on after them as if they were not there (Midwinter in Faerûn). */
   outsideWeek?: boolean;

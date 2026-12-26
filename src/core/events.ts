@@ -1,9 +1,9 @@
 import {
+  dateProblem,
   fromOrdinal,
   fromWeekOrdinal,
   hasDaysOutsideWeek,
   isOutsideWeek,
-  isValidDate,
   mod,
   monthLength,
   monthStartOrdinal,
@@ -12,32 +12,48 @@ import {
 } from "./calendar";
 import type { CalDate, CalendarDef, EventEntry, Repeat } from "./types";
 
-/** List of problems with an event entry (empty = all good). The form uses it to validate its input. */
-export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
-  const problems: string[] = [];
-  if (!isValidDate(cal, entry.date)) problems.push("The event date does not exist in this calendar.");
-  if (entry.end !== undefined) {
-    if (!isValidDate(cal, entry.end)) problems.push("The end date does not exist in this calendar.");
-    else if (isValidDate(cal, entry.date) && toOrdinal(cal, entry.end) < toOrdinal(cal, entry.date)) {
-      problems.push("The event cannot end before it starts.");
-    }
+/** What is wrong with an event entry, and in which part of it. */
+export interface EventProblem {
+  field: "date" | "end" | "repeats" | "interval" | "until";
+  message: string;
+}
+
+/** Problems of an event entry (empty = all good). The form shows them next to its fields. */
+export function findEventProblems(cal: CalendarDef, entry: EventEntry): EventProblem[] {
+  const problems: EventProblem[] = [];
+  const add = (field: EventProblem["field"], message: string): void => void problems.push({ field, message });
+  const checkDate = (field: EventProblem["field"], date: CalDate): void => {
+    const problem = dateProblem(cal, date);
+    if (problem !== undefined) add(field, problem.message);
+  };
+
+  checkDate("date", entry.date);
+  const { end, repeat } = entry;
+  if (end !== undefined) {
+    checkDate("end", end);
+    if (problems.length === 0 && toOrdinal(cal, end) < toOrdinal(cal, entry.date)) add("end", "The event cannot end before it starts.");
   }
-  const repeat = entry.repeat;
-  if (repeat !== undefined) {
-    if (!Number.isInteger(repeat.every) || repeat.every < 1) problems.push("The repeat interval must be at least 1.");
-    if (repeat.until !== undefined && !isValidDate(cal, repeat.until)) {
-      problems.push("The repeat end date does not exist in this calendar.");
-    }
-    if (problems.length === 0 && repeat.unit === "week" && isOutsideWeek(cal, entry.date)) {
-      problems.push("A day outside the week cannot repeat by weeks.");
-    }
-    if (problems.length === 0 && (repeat.unit === "day" || repeat.unit === "week")) {
-      const span = entry.end === undefined ? 0 : toOrdinal(cal, entry.end) - toOrdinal(cal, entry.date);
-      const step = repeat.every * (repeat.unit === "week" ? cal.weekdays.length : 1);
-      if (span >= step) problems.push("The event must be shorter than the repeat interval.");
-    }
+  if (repeat === undefined) return problems;
+
+  if (!Number.isInteger(repeat.every) || repeat.every < 1) add("interval", "The repeat interval must be at least 1.");
+  if (repeat.until !== undefined) checkDate("until", repeat.until);
+  if (problems.length > 0) return problems;
+  if (repeat.unit === "week" && isOutsideWeek(cal, entry.date)) {
+    add("repeats", "A day outside the week cannot repeat by weeks.");
+  } else if (repeat.unit === "day" || repeat.unit === "week") {
+    const span = end === undefined ? 0 : toOrdinal(cal, end) - toOrdinal(cal, entry.date);
+    if (span >= stepInDays(cal, repeat)) add("interval", "The event must be shorter than the repeat interval.");
   }
   return problems;
+}
+
+/** The same problems as sentences, for places where they are not next to a field. */
+export function eventProblems(cal: CalendarDef, entry: EventEntry): string[] {
+  const names: Partial<Record<EventProblem["field"], string>> = { end: "Last day", until: "Repeats until" };
+  return findEventProblems(cal, entry).map(({ field, message }) => {
+    const name = names[field];
+    return name === undefined ? message : `${name}: ${message}`;
+  });
 }
 
 /**

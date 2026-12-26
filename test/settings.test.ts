@@ -56,6 +56,16 @@ describe("loading settings", () => {
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
+  it("keeps years of a month, and converts a month with 0 days from version 0.16.0", () => {
+    const conditions = [{ every: 4, offset: 0 }];
+    const load = (month: unknown) => normalizeCalendar({ ...structuredClone(greyhawk), months: [{ name: "A", length: 30 }, month] })?.months[1];
+    const shieldmeet = { name: "Shieldmeet", length: 1, appears: { conditions }, outsideWeek: true };
+    expect(load({ name: "Shieldmeet", length: 0, leap: { extraDays: 1, conditions }, outsideWeek: true })).toEqual(shieldmeet);
+    expect(load(shieldmeet)).toEqual(shieldmeet);
+    const both = { ...shieldmeet, leap: { extraDays: 1, conditions } };
+    expect(load(both)).toEqual(both);
+  });
+
   it("keeps months outside the week", () => {
     const months = [{ name: "A", length: 30 }, { name: "Feast", length: 1, outsideWeek: true }];
     expect(normalizeCalendar({ ...structuredClone(greyhawk), months })?.months).toEqual(months);

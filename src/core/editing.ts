@@ -96,7 +96,7 @@ export function removeMonth(cal: CalendarDef, index: number): CalendarDef {
   if (cal.months.length <= 1 || !inRange(cal.months.length, index)) return cal;
   const months = cal.months.filter((_, i) => i !== index);
   // A month that exists only in some years is not a good place to move to.
-  const isRegular = (month: MonthDef): boolean => month.length > 0;
+  const isRegular = (month: MonthDef): boolean => month.appears === undefined;
   const after = months.findIndex((month, i) => i >= index && isRegular(month));
   const target = Math.max(0, after === -1 ? months.findLastIndex(isRegular) : after);
 

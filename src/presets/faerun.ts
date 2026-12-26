@@ -35,7 +35,7 @@ export const faerun: CalendarDef = {
     { name: "Kythorn", length: 30 },
     { name: "Flamerule", length: 30 },
     { name: "Midsummer", length: 1, outsideWeek: true },
-    { name: "Shieldmeet", length: 0, leap: { extraDays: 1, conditions: [{ every: 4, offset: 0 }] }, outsideWeek: true },
+    { name: "Shieldmeet", length: 1, appears: { conditions: [{ every: 4, offset: 0 }] }, outsideWeek: true },
     { name: "Eleasis", length: 30 },
     { name: "Eleint", length: 30 },
     { name: "Highharvestide", length: 1, outsideWeek: true },

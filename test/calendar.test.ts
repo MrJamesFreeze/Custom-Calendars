@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  dateProblem,
   dayOfYear,
   formatDate,
   fromOrdinal,
   isValidDate,
   monthGrid,
   monthLength,
+  nextYears,
   toOrdinal,
   validateCalendar,
   weekdayIndex,
 } from "../src/core/calendar";
 import { greyhawk } from "./greyhawk-campaign";
+import type { CalendarDef } from "../src/core/types";
 import { faerun } from "../src/presets/faerun";
+import { gregorian } from "../src/presets/gregorian";
 import { makeCalendar, yearLength } from "./helpers";
 
 describe("Greyhawk calendar", () => {
@@ -130,11 +134,30 @@ describe("a month that exists only in some years", () => {
     for (let o = -1000; o < 1000; o++) expect(toOrdinal(faerun, fromOrdinal(faerun, o))).toBe(o);
   });
 
-  it("needs leap days, and another month that is always there", () => {
-    const months = [{ name: "A", length: 10 }, { name: "B", length: 0 }];
-    expect(validateCalendar(makeCalendar({ months }))).toEqual([expect.stringMatching(/"B" has 0 days, so it needs leap days/)]);
-    const leap = { extraDays: 1, conditions: [{ every: 4, offset: 0 }] };
-    expect(validateCalendar(makeCalendar({ months: [{ name: "B", length: 0, leap }] }))).toContain("The calendar needs at least one month that exists every year.");
+  it("counts its leap days only in the years in which it exists", () => {
+    const everyFour = { conditions: [{ every: 4, offset: 0 }] };
+    const other = { extraDays: 2, conditions: [{ every: 2, offset: 0 }] };
+    const cal = makeCalendar({ months: [{ name: "A", length: 10 }, { name: "B", length: 3, appears: everyFour, leap: other }] });
+    const lengths = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => monthLength(cal, from + i, 2));
+    // Year 4 is the first time, year 8 the second one, year 0 the one before the first.
+    expect(lengths(-4, 12)).toEqual([3, 0, 0, 0, 5, 0, 0, 0, 3, 0, 0, 0, 5, 0, 0, 0, 3]);
+    let ordinal = toOrdinal(cal, { year: -40, month: 1, day: 1 });
+    for (let year = -40; year < 60; year++) {
+      expect(toOrdinal(cal, { year, month: 1, day: 1 })).toBe(ordinal);
+      ordinal += yearLength(cal, year);
+    }
+    for (let o = -400; o < 400; o++) expect(toOrdinal(cal, fromOrdinal(cal, o))).toBe(o);
+    expect(nextYears(1, 3, (year) => monthLength(cal, year, 2) > 3)).toEqual([8, 16, 24]);
+  });
+
+  it("cannot be the only month or the start of a season", () => {
+    const appears = { conditions: [{ every: 4, offset: 0 }] };
+    const onlyB = makeCalendar({ months: [{ name: "B", length: 1, appears }] });
+    expect(validateCalendar(onlyB)).toContain("The calendar needs at least one month that exists every year.");
+    const seasons = [{ name: "Spring", color: "#000000", month: 11, day: 1 }];
+    expect(validateCalendar({ ...faerun, seasons })).toEqual([expect.stringMatching(/does not exist every year/)]);
+    const months = [{ name: "A", length: 10 }, { name: "B", length: 1, appears: { conditions: [] } }];
+    expect(validateCalendar(makeCalendar({ months }))).toEqual([expect.stringMatching(/needs at least one condition/)]);
   });
 });
 
@@ -166,6 +189,20 @@ describe("weekdays", () => {
     const grid = monthGrid(cal, 1, 1);
     expect(grid[0]).toEqual([null, null, 1, 2, 3]);
     expect(grid.every((week) => week.length === 5)).toBe(true);
+  });
+});
+
+describe("dateProblem", () => {
+  const problem = (cal: CalendarDef, year: number, month: number, day: number) => dateProblem(cal, { year, month, day });
+
+  it("says why a date does not exist and which part is wrong", () => {
+    expect(problem(faerun, 1492, 11, 1)).toBeUndefined();
+    const message = "Shieldmeet does not exist in 1493 DR. The next years with it are 1496 DR, 1500 DR, 1504 DR.";
+    expect(problem(faerun, 1493, 11, 1)).toEqual({ field: "month", message });
+    expect(problem(faerun, 1492, 11, 2)).toEqual({ field: "day", message: "Shieldmeet has only 1 day in 1492 DR." });
+    expect(problem(gregorian, 2025, 2, 29)).toEqual({ field: "day", message: "February has only 28 days in 2025 AD." });
+    expect(problem(gregorian, 2025, 4, 31)).toEqual({ field: "day", message: "April has only 30 days." });
+    expect(problem(gregorian, 2025, 13, 1)).toEqual({ field: "month", message: "There is no month 13 in this calendar." });
   });
 });
 

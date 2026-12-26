@@ -1,4 +1,4 @@
-import type { CalDate, CalendarDef, LeapCondition, LeapRule, MonthDef } from "./types";
+import type { CalDate, CalendarDef, LeapCondition, MonthDef, YearRule } from "./types";
 import { nameOrPosition } from "./names";
 import { phaseDaysFit } from "./phase-days";
 import { formatYear } from "./years";
@@ -22,75 +22,80 @@ function monthDef(cal: CalendarDef, month: number): MonthDef {
   return def;
 }
 
-// ---------- Leap years ----------
-// Leap year conditions repeat with a period = the least common multiple of all "every" values
+// ---------- Rules about years ----------
+// Leap years, and years in which a month exists. Conditions repeat with a period = the least common multiple of all "every" values
 // (the Gregorian calendar has a period of 400 years). For each rule we compute a table once,
-// "how many leap years are in the first r years of the period", and can then answer
-// "how many leap years have passed before year N" immediately, without looping over all the years.
+// "how many of the first r years of the period match", and can then answer
+// "how many matching years have passed before year N" immediately, without looping over all the years.
 
 /** The longest period a rule may have. Protects against rules whose table would be huge. */
-const MAX_LEAP_PERIOD = 100_000;
+const MAX_RULE_PERIOD = 100_000;
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
-export function leapPeriod(rule: LeapRule): number {
+export function rulePeriod(rule: YearRule): number {
   return rule.conditions.reduce((acc, c) => (acc / gcd(acc, c.every)) * c.every, 1);
 }
 
-export function isLeapYear(rule: LeapRule, year: number): boolean {
-  let leap = false;
+export function ruleApplies(rule: YearRule, year: number): boolean {
+  let applies = false;
   for (const c of rule.conditions) {
-    if (mod(year + c.offset, c.every) === 0) leap = c.exclude !== true;
+    if (mod(year + c.offset, c.every) === 0) applies = c.exclude !== true;
   }
-  return leap;
+  return applies;
 }
 
-interface LeapTable {
+interface RuleTable {
   period: number;
   perPeriod: number;
-  /** prefix[r] = number of leap years between years 1 and r (r = 0 to period - 1). */
+  /** prefix[r] = number of matching years between years 1 and r (r = 0 to period - 1). */
   prefix: number[];
 }
 
 /** Tables of the rules in use. The settings change a rule in place, so every table remembers what it was made from. */
-const leapTables = new WeakMap<LeapRule, { table: LeapTable; conditions: LeapCondition[] }>();
+const ruleTables = new WeakMap<YearRule, { table: RuleTable; conditions: LeapCondition[] }>();
 
 const isSameCondition = (a: LeapCondition, b: LeapCondition | undefined): boolean =>
   a.every === b?.every && a.offset === b.offset && a.exclude === b.exclude;
 
-function leapTable(rule: LeapRule): LeapTable {
+function ruleTable(rule: YearRule): RuleTable {
   const { conditions } = rule;
-  const cached = leapTables.get(rule);
+  const cached = ruleTables.get(rule);
   if (cached?.conditions.length === conditions.length && conditions.every((c, i) => isSameCondition(c, cached.conditions[i]))) {
     return cached.table;
   }
 
-  const period = leapPeriod(rule);
-  if (!Number.isInteger(period) || period < 1 || period > MAX_LEAP_PERIOD) {
-    throw new RangeError("Leap rule is invalid or too complex");
+  const period = rulePeriod(rule);
+  if (!Number.isInteger(period) || period < 1 || period > MAX_RULE_PERIOD) {
+    throw new RangeError("The rule about years is invalid or too complex");
   }
   const prefix: number[] = new Array<number>(period).fill(0);
-  for (let r = 1; r < period; r++) prefix[r] = (prefix[r - 1] ?? 0) + (isLeapYear(rule, r) ? 1 : 0);
-  const perPeriod = (prefix[period - 1] ?? 0) + (isLeapYear(rule, period) ? 1 : 0);
+  for (let r = 1; r < period; r++) prefix[r] = (prefix[r - 1] ?? 0) + (ruleApplies(rule, r) ? 1 : 0);
+  const perPeriod = (prefix[period - 1] ?? 0) + (ruleApplies(rule, period) ? 1 : 0);
 
   const table = { period, perPeriod, prefix };
-  leapTables.set(rule, { table, conditions: conditions.map((c) => ({ ...c })) });
+  ruleTables.set(rule, { table, conditions: conditions.map((c) => ({ ...c })) });
   return table;
 }
 
 /**
- * Number of leap years from year 1 up to and including year n. For n < 0 the result is negative
- * (minus the number of leap years between n+1 and 0), which is exactly what years before year 1 need.
+ * Number of matching years from year 1 up to and including year n. For n < 0 the result is negative
+ * (minus the number of matching years between n+1 and 0), which is exactly what years before year 1 need.
  */
-function leapYearsUpTo(rule: LeapRule, n: number): number {
-  const { period, perPeriod, prefix } = leapTable(rule);
+function yearsUpTo(rule: YearRule, n: number): number {
+  const { period, perPeriod, prefix } = ruleTable(rule);
   return Math.floor(n / period) * perPeriod + (prefix[mod(n, period)] ?? 0);
 }
 
+/** How many times the month has existed from year 1 up to and including the given year. Its leap days are counted by this number. */
+const timesUpTo = (def: MonthDef, year: number): number => (def.appears === undefined ? year : yearsUpTo(def.appears, year));
+
+/** Number of days, 0 in a year in which the month does not exist. */
 export function monthLength(cal: CalendarDef, year: number, month: number): number {
   const def = monthDef(cal, month);
-  const extra = def.leap !== undefined && isLeapYear(def.leap, year) ? def.leap.extraDays : 0;
-  return def.length + extra;
+  if (def.appears !== undefined && !ruleApplies(def.appears, year)) return 0;
+  const isLeap = def.leap !== undefined && ruleApplies(def.leap, timesUpTo(def, year));
+  return def.length + (isLeap ? (def.leap?.extraDays ?? 0) : 0);
 }
 
 /** A day that its month has only in leap years, such as February 29. */
@@ -99,12 +104,14 @@ export const isLeapDay = (cal: CalendarDef, d: CalDate): boolean => d.day > mont
 /** Average length of a year (not always a whole number because of leap days). Only used to estimate the year. */
 function averageYearLength(cal: CalendarDef): number {
   let total = 0;
+  /** For a rule that matches one year in four, 0.25. */
+  const share = (rule: YearRule | undefined, otherwise: number): number => {
+    if (rule === undefined) return otherwise;
+    const { period, perPeriod } = ruleTable(rule);
+    return perPeriod / period;
+  };
   for (const def of cal.months) {
-    total += def.length;
-    if (def.leap !== undefined) {
-      const { period, perPeriod } = leapTable(def.leap);
-      total += (def.leap.extraDays * perPeriod) / period;
-    }
+    total += share(def.appears, 1) * (def.length + (def.leap?.extraDays ?? 0) * share(def.leap, 0));
   }
   return total;
 }
@@ -113,8 +120,9 @@ function averageYearLength(cal: CalendarDef): number {
 function yearStartOrdinal(cal: CalendarDef, year: number): number {
   let total = 0;
   for (const def of cal.months) {
-    total += def.length * (year - 1);
-    if (def.leap !== undefined) total += def.leap.extraDays * leapYearsUpTo(def.leap, year - 1);
+    const times = timesUpTo(def, year - 1);
+    total += def.length * times;
+    if (def.leap !== undefined) total += def.leap.extraDays * yearsUpTo(def.leap, times);
   }
   return total;
 }
@@ -133,6 +141,30 @@ export function isValidDate(cal: CalendarDef, d: CalDate): boolean {
   if (!Number.isInteger(d.year) || !Number.isInteger(d.month) || !Number.isInteger(d.day)) return false;
   if (d.month < 1 || d.month > cal.months.length) return false;
   return d.day >= 1 && d.day <= monthLength(cal, d.year, d.month);
+}
+
+/** Why a date does not exist, and which part of it is wrong. */
+export interface DateProblem {
+  field: "day" | "month";
+  message: string;
+}
+
+export function dateProblem(cal: CalendarDef, d: CalDate): DateProblem | undefined {
+  if (isValidDate(cal, d)) return undefined;
+  const def = cal.months[d.month - 1];
+  if (def === undefined) return { field: "month", message: `There is no month ${d.month} in this calendar.` };
+
+  const month = monthName(cal, d.month);
+  const length = monthLength(cal, d.year, d.month);
+  if (length === 0) {
+    const years = nextYears(d.year, 3, (year) => monthLength(cal, year, d.month) > 0).map((year) => formatYear(cal, year));
+    const next = years.length === 0 ? "" : ` The next years with it are ${years.join(", ")}.`;
+    return { field: "month", message: `${month} does not exist in ${formatYear(cal, d.year)}.${next}` };
+  }
+  if (d.day < 1) return { field: "day", message: "Days are numbered from 1." };
+  const changes = def.leap !== undefined || def.appears !== undefined;
+  const days = length === 1 ? "1 day" : `${length} days`;
+  return { field: "day", message: `${month} has only ${days}${changes ? ` in ${formatYear(cal, d.year)}` : ""}.` };
 }
 
 export function toOrdinal(cal: CalendarDef, d: CalDate): number {
@@ -229,6 +261,26 @@ export function formatDate(cal: CalendarDef, d: CalDate): string {
   return `${monthName(cal, d.month)} ${d.day}, ${formatYear(cal, d.year)}`;
 }
 
+/** Problems of a rule about years. `name` is the beginning of the sentence, such as "The leap rule of month February". */
+export function ruleProblems({ conditions }: YearRule, name: string): string[] {
+  const problems: string[] = [];
+  if (conditions.length === 0) problems.push(`${name} needs at least one condition.`);
+  const isInterval = ({ every }: LeapCondition): boolean => Number.isInteger(every) && every >= 1;
+  if (!conditions.every(isInterval)) problems.push(`${name}: the interval must be at least 1 year.`);
+  else if (rulePeriod({ conditions }) > MAX_RULE_PERIOD) {
+    problems.push(`${name} is too complex: its intervals combine into a pattern longer than ${MAX_RULE_PERIOD} years.`);
+  }
+  if (!conditions.every(({ offset }) => Number.isInteger(offset))) problems.push(`${name}: the offset must be a whole number.`);
+  return problems;
+}
+
+/** The first `count` years, starting with `from`, that pass the test. Fewer when they are too far away. */
+export function nextYears(from: number, count: number, test: (year: number) => boolean): number[] {
+  const years: number[] = [];
+  for (let y = from; y < from + 10_000 && years.length < count; y++) if (test(y)) years.push(y);
+  return years;
+}
+
 /**
  * Checks the calendar definition and returns a list of problems (empty = all good).
  * The settings call this after every change and show the problems to the user.
@@ -242,8 +294,8 @@ export function validateCalendar(cal: CalendarDef): string[] {
   if (cal.name.trim() === "") problems.push("The calendar needs a name.");
   if (cal.weekdays.length === 0) problems.push("The calendar needs at least one weekday.");
   if (cal.months.length === 0) problems.push("The calendar needs at least one month.");
-  else if (cal.months.every((m) => m.length === 0)) problems.push("The calendar needs at least one month that exists every year.");
-  else if (cal.months.every((m) => m.length === 0 || m.outsideWeek === true)) {
+  else if (cal.months.every((m) => m.appears !== undefined)) problems.push("The calendar needs at least one month that exists every year.");
+  else if (cal.months.every((m) => m.appears !== undefined || m.outsideWeek === true)) {
     problems.push("The calendar needs at least one month that exists every year and is not outside the week.");
   }
   if (cal.weekdays.length > 0 && !(Number.isInteger(cal.firstWeekday) && cal.firstWeekday >= 0 && cal.firstWeekday < cal.weekdays.length)) {
@@ -252,22 +304,14 @@ export function validateCalendar(cal: CalendarDef): string[] {
 
   cal.months.forEach((m, i) => {
     const month = label("Month", m.name, i);
-    const rule = `The leap rule of ${label("month", m.name, i)}`;
-    if (m.length === 0 && m.leap === undefined) problems.push(`${month} has 0 days, so it needs leap days. It then exists only in leap years.`);
-    else if (m.length !== 0 && !positiveInt(m.length)) problems.push(`The length of ${label("month", m.name, i)} must be a whole number of days.`);
+    const leapRule = `The leap rule of ${label("month", m.name, i)}`;
+    if (!positiveInt(m.length)) problems.push(`${month} needs a length of at least 1 day.`);
+    if (m.appears !== undefined) problems.push(...ruleProblems(m.appears, `The rule for years with ${label("month", m.name, i)}`));
     if (m.leap !== undefined) {
-      if (!positiveInt(m.leap.extraDays)) problems.push(`${rule}: extra days must be at least 1.`);
-      if (m.leap.conditions.length === 0) problems.push(`${rule} needs at least one condition.`);
-      for (const c of m.leap.conditions) {
-        if (!positiveInt(c.every)) problems.push(`${rule}: the interval must be at least 1 year.`);
-        if (!Number.isInteger(c.offset)) problems.push(`${rule}: the offset must be a whole number.`);
-      }
-      if (m.leap.conditions.every((c) => positiveInt(c.every)) && leapPeriod(m.leap) > MAX_LEAP_PERIOD) {
-        problems.push(`${rule} is too complex: its intervals combine into a pattern longer than ${MAX_LEAP_PERIOD} years.`);
-      }
+      if (!positiveInt(m.leap.extraDays)) problems.push(`${leapRule}: extra days must be at least 1.`);
+      problems.push(...ruleProblems(m.leap, leapRule));
     }
   });
-
   if (cal.eras.length === 0) problems.push("The calendar needs at least one era.");
   cal.eras.forEach((era, i) => {
     const name = label("Era", era.name, i);
@@ -296,14 +340,14 @@ export function validateCalendar(cal: CalendarDef): string[] {
     const name = label("Season", s.name, i);
     const month = cal.months[s.month - 1];
     if (month === undefined) problems.push(`${name} starts in a month that does not exist.`);
+    else if (month.appears !== undefined) problems.push(`${name} starts in ${monthName(cal, s.month)}, which does not exist every year.`);
     else if (!(Number.isInteger(s.day) && s.day >= 1 && s.day <= month.length)) {
       problems.push(`${name} starts on a day that does not exist in ${monthName(cal, s.month)}.`);
     }
   });
 
   // The current date is checked only when everything else is fine, otherwise the check would fail on the other errors.
-  if (problems.length === 0 && !isValidDate(cal, cal.current)) {
-    problems.push("The current date does not exist in this calendar.");
-  }
+  const current = problems.length === 0 ? dateProblem(cal, cal.current) : undefined;
+  if (current !== undefined) problems.push(`The current date does not exist. ${current.message}`);
   return problems;
 }

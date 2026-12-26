@@ -149,7 +149,7 @@ export class PeriodCalendar {
     else {
       target = { year: shown.year + delta, month: shown.month, day: 1 };
       // The month may not exist in that year.
-      if (!isValidDate(cal, target)) target.month = cal.months.findIndex(({ length }) => length > 0) + 1;
+      if (!isValidDate(cal, target)) target.month = cal.months.findIndex(({ appears }) => appears === undefined) + 1;
     }
     // Back at the selected day, follow it again. Otherwise a switch from a month to a week would show the first week.
     this.turnedTo = isVisible(cal, period, target, actions.selected) ? undefined : target;

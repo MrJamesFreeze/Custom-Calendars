@@ -8,7 +8,6 @@ import type {
   EraDef,
   EventEntry,
   LeapCondition,
-  LeapRule,
   MonthDef,
   MoonDef,
   SeasonDef,
@@ -99,20 +98,24 @@ function parseDate(v: unknown, fallback: CalDate): CalDate {
   return { year: num(v.year, fallback.year), month: num(v.month, fallback.month), day: num(v.day, fallback.day) };
 }
 
-function parseLeap(v: unknown): LeapRule | undefined {
-  if (!isRecord(v)) return undefined;
-  const conditions: LeapCondition[] = records(v.conditions).map((c) => {
+function parseConditions(v: unknown): LeapCondition[] {
+  return records(v).map((c) => {
     const condition: LeapCondition = { every: num(c.every, 1), offset: num(c.offset, 0) };
     if (c.exclude === true) condition.exclude = true;
     return condition;
   });
-  return { extraDays: num(v.extraDays, 1), conditions };
 }
 
 function parseMonth(v: Record<string, unknown>): MonthDef {
   const month: MonthDef = { name: str(v.name, ""), length: num(v.length, 30) };
-  const leap = parseLeap(v.leap);
-  if (leap !== undefined) month.leap = leap;
+  if (isRecord(v.appears)) month.appears = { conditions: parseConditions(v.appears.conditions) };
+  if (isRecord(v.leap)) month.leap = { extraDays: num(v.leap.extraDays, 1), conditions: parseConditions(v.leap.conditions) };
+  // Version 0.16.0 had a month of some years as a month with 0 days and leap days.
+  if (month.length === 0 && month.leap !== undefined) {
+    month.length = month.leap.extraDays;
+    month.appears = { conditions: month.leap.conditions };
+    delete month.leap;
+  }
   if (v.outsideWeek === true) month.outsideWeek = true;
   return month;
 }

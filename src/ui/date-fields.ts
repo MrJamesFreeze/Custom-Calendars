@@ -1,6 +1,6 @@
 import type { Setting } from "obsidian";
 import type { CalDate, CalendarDef } from "../core/types";
-import { monthName } from "../core/calendar";
+import { dateProblem, monthName } from "../core/calendar";
 import { eraName } from "../core/names";
 import { displayYear, eraIndexAt, yearFromDisplay } from "../core/years";
 import { numberField, selectField, setFieldError } from "./fields";
@@ -8,20 +8,32 @@ import { numberField, selectField, setFieldError } from "./fields";
 /**
  * Fields for a date in the given calendar: day, month, year and, if needed, era.
  * The year is entered the way people write it ("44" and "Before Christ"), not the way the core keeps it (-43).
- * `apply` receives the whole new date every time. A day that does not exist (February 30) is not checked here, that is up to the caller.
+ * `apply` receives the whole new date every time, even one that does not exist (February 30). The wrong field is then red
+ * with the reason below it. Returns the field with the day, for problems of the date as a whole.
  */
-export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, apply: (date: CalDate) => void): void {
+export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, apply: (date: CalDate) => void): HTMLInputElement {
   const date = { ...value };
   let era = eraIndexAt(cal, date.year);
   let yearNumber = displayYear(cal, date.year).number;
 
-  numberField(setting, { label: "Day", min: 1 }, date.day, (n) => {
+  const changed = (): void => {
+    apply({ ...date });
+    check();
+  };
+  const check = (): void => {
+    const problem = dateProblem(cal, date);
+    setFieldError(monthSelect, problem?.field === "month" ? problem.message : undefined);
+    // Something that is not a number keeps its own error. The date then still has the last valid day.
+    if (Number(dayInput.value) === date.day) setFieldError(dayInput, problem?.field === "day" ? problem.message : undefined);
+  };
+
+  const dayInput = numberField(setting, { label: "Day", min: 1 }, date.day, (n) => {
     date.day = n;
-    apply({ ...date });
+    changed();
   });
-  selectField(setting, { label: "Month" }, cal.months.map((_, i) => monthName(cal, i + 1)), date.month - 1, (index) => {
+  const monthSelect = selectField(setting, { label: "Month" }, cal.months.map((_, i) => monthName(cal, i + 1)), date.month - 1, (index) => {
     date.month = index + 1;
-    apply({ ...date });
+    changed();
   });
 
   const applyYear = (): void => {
@@ -29,7 +41,7 @@ export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, a
     setFieldError(yearInput, year === undefined ? "This year does not exist" : undefined); // for example year 0 AD
     if (year === undefined) return;
     date.year = year;
-    apply({ ...date });
+    changed();
   };
   const yearInput = numberField(setting, { label: "Year" }, yearNumber, (n) => {
     yearNumber = n;
@@ -41,4 +53,6 @@ export function dateFields(setting: Setting, cal: CalendarDef, value: CalDate, a
       applyYear();
     });
   }
+  check();
+  return dayInput;
 }

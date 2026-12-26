@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
-  fromOrdinal,
   formatDate,
-  isLeapYear,
-  leapPeriod,
+  fromOrdinal,
   monthLength,
+  ruleApplies,
+  rulePeriod,
   toOrdinal,
   validateCalendar,
   weekdayIndex,
@@ -61,9 +61,9 @@ describe("Gregorian leap years", () => {
     const february = gregorian.months[1]?.leap;
     expect(february).toBeDefined();
     if (february) {
-      expect(leapPeriod(february)).toBe(400);
+      expect(rulePeriod(february)).toBe(400);
       let leaps = 0;
-      for (let year = 1; year <= 400; year++) if (isLeapYear(february, year)) leaps++;
+      for (let year = 1; year <= 400; year++) if (ruleApplies(february, year)) leaps++;
       expect(leaps).toBe(97);
     }
   });
