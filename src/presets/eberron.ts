@@ -39,22 +39,22 @@ export const eberron: CalendarDef = {
     { name: "Autumn", color: SEASON_COLORS.autumn, month: 9, day: 1 },
     { name: "Winter", color: SEASON_COLORS.winter, month: 12, day: 1 },
   ],
-  // Colors come from the article The Moons of Eberron (Wizards of the Coast, 2005). No book says how long the cycles are.
-  // The article has the distances, which grow in the order of the months, so here every moon takes a week longer than the
-  // one before it. In 998 YK, each is full in the middle of its own month.
+  // Cycles come from the Eberron Cosmology & Calendar Tool (Wizards of the Coast, 2004), which counts them from Vult 28,
+  // -2203 YK, when all the moons were full. The books of the fifth edition do not have them. Colors come from the article
+  // The Moons of Eberron (Wizards of the Coast, 2005).
   moons: [
-    { name: "Zarantyr", cycle: 28, offset: 0, faceColor: "#f1eee4", shadowColor: "#000000" },
-    { name: "Olarune", cycle: 35, offset: 31.5, faceColor: "#eec39a", shadowColor: "#000000" },
-    { name: "Therendor", cycle: 42, offset: 7, faceColor: "#c3c7cc", shadowColor: "#000000" },
-    { name: "Eyre", cycle: 49, offset: 3.5, faceColor: "#a9b1ba", shadowColor: "#000000" },
-    { name: "Dravago", cycle: 56, offset: 42, faceColor: "#cfc3e2", shadowColor: "#000000" },
-    { name: "Nymm", cycle: 63, offset: 17.5, faceColor: "#f1e6a8", shadowColor: "#000000" },
-    { name: "Lharvion", cycle: 70, offset: 49, faceColor: "#dcdad2", shadowColor: "#000000" },
-    { name: "Barrakas", cycle: 77, offset: 59.5, faceColor: "#d2d3d3", shadowColor: "#000000" },
-    { name: "Rhaan", cycle: 84, offset: 28, faceColor: "#b5cfe6", shadowColor: "#000000" },
-    { name: "Sypheros", cycle: 91, offset: 59.5, faceColor: "#85878c", shadowColor: "#000000" },
-    { name: "Aryth", cycle: 98, offset: 77, faceColor: "#de6c43", shadowColor: "#000000" },
-    { name: "Vult", cycle: 105, offset: 101.5, faceColor: "#9b9b99", shadowColor: "#000000" },
+    { name: "Zarantyr", cycle: 77, offset: 30.5, faceColor: "#f1eee4", shadowColor: "#000000" },
+    { name: "Olarune", cycle: 56, offset: 27, faceColor: "#eec39a", shadowColor: "#000000" },
+    { name: "Therendor", cycle: 42, offset: 20, faceColor: "#c3c7cc", shadowColor: "#000000" },
+    { name: "Eyre", cycle: 63, offset: 9.5, faceColor: "#a9b1ba", shadowColor: "#000000" },
+    { name: "Dravago", cycle: 91, offset: 30.5, faceColor: "#cfc3e2", shadowColor: "#000000" },
+    { name: "Nymm", cycle: 28, offset: 13, faceColor: "#f1e6a8", shadowColor: "#000000" },
+    { name: "Lharvion", cycle: 98, offset: 34, faceColor: "#dcdad2", shadowColor: "#000000" },
+    { name: "Barrakas", cycle: 105, offset: 93.5, faceColor: "#d2d3d3", shadowColor: "#000000" },
+    { name: "Rhaan", cycle: 49, offset: 9.5, faceColor: "#b5cfe6", shadowColor: "#000000" },
+    { name: "Sypheros", cycle: 35, offset: 23.5, faceColor: "#85878c", shadowColor: "#000000" },
+    { name: "Aryth", cycle: 84, offset: 41, faceColor: "#de6c43", shadowColor: "#000000" },
+    { name: "Vult", cycle: 70, offset: 6, faceColor: "#9b9b99", shadowColor: "#000000" },
   ],
   categories: [],
   current: { year: 998, month: 1, day: 1 },
