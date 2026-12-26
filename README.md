@@ -203,6 +203,12 @@ The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
+### 0.22.0
+
+- An event can have a **Heading**, and its note then opens there. This helps when one note has several events, such as a record of a whole session. The form suggests the headings of the note with their levels.
+- The command **Add event to the current note** fills in the heading above your cursor, so you can add events while you write.
+- When the note does not have the heading any more, the label of the event has a warning and the note opens at the beginning.
+
 ### 0.21.0
 
 - A calendar can be exported to a file and imported from it, for a backup, another vault or a friend. **Export** is next to every calendar in the settings, **Import from file** is above the list. Events are not in the file, they stay in your notes.
