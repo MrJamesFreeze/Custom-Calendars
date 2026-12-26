@@ -32,10 +32,11 @@ export const krynn: CalendarDef = {
     { name: "Darkember", length: 28 },
     { name: "Frostkolt", length: 28 },
   ],
-  // Years are counted from the Cataclysm in both directions, and there is no year 0.
+  // Years are counted from the Cataclysm in both directions, and there is no year 0. The abbreviations also stand for the
+  // older Latin names, Prae Cataclius and Alt Cataclius.
   eras: [
-    { name: "Prae Cataclius", format: "{{year}} PC", reverse: true },
-    { name: "Alt Cataclius", format: "{{year}} AC", startYear: 1 },
+    { name: "Pre-Cataclysm", format: "{{year}} PC", reverse: true },
+    { name: "After Cataclysm", format: "{{year}} AC", startYear: 1 },
   ],
   // The book compares the months to ours (Newkolt is January), so the seasons do the same.
   seasons: [
