@@ -2,7 +2,7 @@
 
 Build your own calendar for a fantasy world, or use the real one, and see events from your notes in it. Made for tabletop campaigns and worldbuilding.
 
-![A month in a base, with the calendar view and the day view in the sidebar](docs/calendar.png)
+![A month in a base, with the calendar view and the day view in the sidebar. Two campaigns have their sessions on the selected day.](docs/calendar.png)
 
 ## Features
 
@@ -102,7 +102,7 @@ They are in **Settings → Custom Calendars → More options**.
 
 Turn it on for a calendar in **Settings → Custom Calendars → the calendar → Weather**. It appears in the day view, in weeks, and in months wide enough for it. Temperatures can be in Celsius, Fahrenheit or Kelvin, which you choose in **Settings → Custom Calendars → More options**.
 
-![A week with the weather of every day](docs/week.png)
+![A week with the weather of every day, and with icons of sessions next to the dates](docs/week.png)
 
 All of it is computed from one number, the seed. The same day always has the same weather, and nothing is saved for it. A different seed gives different weather, also for days that have already been played.
 
@@ -153,7 +153,7 @@ Select the pencil in the day view to set the weather of a day. The pencil is fil
 
 Add an event from the calendar, from the day view, or with the commands **Add event** and **Add event to the current note**. Pick an existing note or type a name for a new one. An event can have a name of its own, and the form suggests the aliases of its note for it.
 
-<img src="docs/event-form.png" alt="The event form" width="560">
+<img src="docs/event-form.png" alt="The event form of a session" width="560">
 
 In the note, events appear as labels in the `event` property. Select a label to edit the event, or the plus button to add another one. The same labels work in the table view of Bases.
 
@@ -224,7 +224,25 @@ Obsidian 1.14.0 or later, with the core plugin Bases turned on.
 
 ## Privacy
 
-The plugin works entirely offline. It does not collect any data. It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming a calendar, or renaming or removing a category or a campaign.
+The plugin works entirely offline. It does not collect any data, and nothing leaves Obsidian.
+
+It goes through all notes in your vault, because an event can be in any of them. It reads only what Obsidian already knows about them: their names, properties, tags and headings. This is also how it suggests notes and tags, and how it finds the notes to update after a renaming.
+
+It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming a calendar, or renaming or removing a category or a campaign.
+
+## Reporting bugs
+
+Found something that does not work, or missing a feature? Open an [issue on GitHub](https://github.com/MrJamesFreeze/Custom-Calendars/issues). Please look first whether someone has already reported it.
+
+For a bug, these help the most:
+
+- What you did, what happened, and what you expected instead. A picture often says it best.
+- The versions of the plugin and of Obsidian, and whether it is a computer or a phone. The command **Show debug info** in Obsidian lists them.
+- For a problem with an event, its `event` property from the note.
+- For a problem with a calendar, its file from [Export](#export-and-import). It has no notes or events in it, only the calendar.
+- Whether it also happens in the demo vault, or with other plugins turned off.
+
+Issues are public, so leave out anything from your notes that you do not want to share.
 
 ## Planned
 
@@ -235,6 +253,13 @@ The plugin works entirely offline. It does not collect any data. It does not tou
 The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
+
+### 0.23.0
+
+- **Campaigns and sessions.** A calendar can have campaigns, each with a color and an icon. An event that belongs to one is a session: calendars show it as an icon next to the date, and the day view lists it above the weather. Sessions of several campaigns can overlap or go back in time.
+- **Icons of categories.** Choose one from the icons built into Obsidian. It is shown with events in calendars, in the day view and on labels in notes.
+- **Hidden tags** in **More options** keep events of some notes out of the calendar view and the day view. Calendars in bases still show them.
+- A demo vault with a sample campaign and a guide to everything the plugin does. Download `custom-calendars-demo.zip` from the release and open it in Obsidian.
 
 ### 0.22.1
 
