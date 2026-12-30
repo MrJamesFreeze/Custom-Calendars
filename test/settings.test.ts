@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calendarProblems,
   defaultSettings,
-  findCategory,
   findEntry,
-  hasUnknownCategory,
   normalizeCalendar,
   normalizeSettings,
   uniqueCalendarName,
@@ -15,6 +13,7 @@ import { blankCalendar } from "../src/presets/blank";
 import { formatDate, validateCalendar } from "../src/core/calendar";
 import { moonName, seasonName, weekdayName } from "../src/core/names";
 import { gregorian } from "../src/presets/gregorian";
+import { findGroup, isUnknownGroup } from "../src/core/groups";
 import { greyhawk } from "./greyhawk-campaign";
 
 const withCalendars = (): CustomCalendarsSettings => ({
@@ -119,9 +118,9 @@ describe("loading settings", () => {
   });
 
   it("recognizes a category that the calendar does not have", () => {
-    expect(findCategory(greyhawk, "religious holidays ")?.name).toBe("Religious Holidays");
-    expect(findCategory({ ...greyhawk, categories: [{ name: "", color: "#112233" }] }, undefined)).toBeUndefined();
-    expect(["Religious Holidays", "RELIGIOUS HOLIDAYS", undefined, "", "Ghosts"].map((c) => hasUnknownCategory(greyhawk, c))).toEqual([
+    expect(findGroup(greyhawk, "category", "religious holidays ")?.name).toBe("Religious Holidays");
+    expect(findGroup({ ...greyhawk, categories: [{ name: "", color: "#112233" }] }, "category", undefined)).toBeUndefined();
+    expect(["Religious Holidays", "RELIGIOUS HOLIDAYS", undefined, "", "Ghosts"].map((c) => isUnknownGroup(greyhawk, "category", c))).toEqual([
       false, false, false, false, true,
     ]);
   });

@@ -1,7 +1,8 @@
 import type { App, Setting, SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
+import type { GroupKind, UnknownGroup } from "../core/groups";
 import type { CalendarDef, TemperatureUnit } from "../core/types";
 import { prepareRow } from "../ui/fields";
-import type { CalendarEntry, UnknownCategory } from "./data";
+import type { CalendarEntry } from "./data";
 
 // What the pages of a calendar in the settings have in common.
 
@@ -10,10 +11,10 @@ export interface CalendarEditor {
   app: App;
   entry: CalendarEntry;
   temperatureUnit(): TemperatureUnit;
-  /** Categories that events in notes name, but the calendar does not have. */
-  unknownCategories(): UnknownCategory[];
-  /** Asks, and then removes such a category from the notes. */
-  removeFromNotes(category: string): void;
+  /** Categories or campaigns that events in notes name, but the calendar does not have. */
+  unknownGroups(kind: GroupKind): UnknownGroup[];
+  /** Asks, and then removes such a one from the notes. */
+  removeFromNotes(kind: GroupKind, name: string): void;
   /** List of problems of the calendar (empty = all good). */
   problems(): string[];
   /** A value changed: save and check. The window is not redrawn. */

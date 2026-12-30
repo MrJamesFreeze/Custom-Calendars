@@ -62,6 +62,7 @@ export const greyhawk: CalendarDef = {
     },
   ],
   categories: [],
+  campaigns: [],
   // The year in which the world was set when it was first published.
   current: { year: 576, month: 1, day: 1 },
 };

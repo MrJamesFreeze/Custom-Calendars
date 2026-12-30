@@ -10,6 +10,7 @@ import {
   weekdayIndex,
 } from "./calendar";
 import { eventsByDay } from "./events";
+import { isSession } from "./groups";
 import { seasonAt } from "./seasons";
 import type { CalDate, CalendarDef, EventEntry, SeasonDef } from "./types";
 
@@ -20,16 +21,19 @@ export interface DayCell<T> {
   label: string;
   season: SeasonDef | undefined;
   isCurrent: boolean;
+  /** Without sessions, which are shown apart. */
   events: T[];
+  sessions: T[];
 }
 
-function dayCell<T>(cal: CalendarDef, date: CalDate, events: T[]): DayCell<T> {
+function dayCell<T extends { entry: EventEntry }>(cal: CalendarDef, date: CalDate, events: T[]): DayCell<T> {
   return {
     date,
     label: formatDate(cal, date),
     season: seasonAt(cal, date),
     isCurrent: compareDates(date, cal.current) === 0,
-    events,
+    events: events.filter(({ entry }) => !isSession(entry)),
+    sessions: events.filter(({ entry }) => isSession(entry)),
   };
 }
 

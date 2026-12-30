@@ -1,16 +1,17 @@
 import { type App, type TFile, parseFrontMatterEntry } from "obsidian";
 import { parseEvents } from "../core/event-parsing";
 import { eventProblems } from "../core/events";
+import { lookOf } from "../core/groups";
 import type { EventEntry } from "../core/types";
-import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent, findCategory } from "../settings/data";
+import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent } from "../settings/data";
 
 /** An event ready to be displayed. */
 export interface CalendarEvent {
   entry: EventEntry;
   name: string;
-  /** Color of the category, if the event has one. */
+  /** Color of the category, or of the campaign for a session. */
   color: string | undefined;
-  /** Icon of the category, if it has one. */
+  /** Icon of the same, if it has one. */
   icon: string | undefined;
   file: TFile;
   /** Position of the entry in the note (from 0). */
@@ -55,8 +56,8 @@ export function collectEvents(
         for (const problem of invalid) issues.push({ file, problem });
         continue;
       }
-      const category = findCategory(calendar.calendar, entry.category);
-      events.push({ entry, name: entry.name ?? file.basename, color: category?.color, icon: category?.icon, file, index });
+      const look = lookOf(calendar.calendar, entry);
+      events.push({ entry, name: entry.name ?? file.basename, color: look?.color, icon: look?.icon, file, index });
     }
   }
   return { events, issues };

@@ -5,7 +5,7 @@ import type { EventEntry } from "../src/core/types";
 import { greyhawk } from "./greyhawk-campaign";
 import { gregorian } from "../src/presets/gregorian";
 import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
-import { findRenames, hasRenames, renamedEntries, takeNames, withoutCategory } from "../src/settings/renames";
+import { allRenames, findRenames, renamedEntries, takeNames, withoutGroup } from "../src/settings/renames";
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 const full: EventEntry = {
@@ -95,7 +95,7 @@ describe("renames", () => {
     const cal = s.calendars[0]!.calendar;
     cal.name = "GREYHAWK";
     cal.categories = [...cal.categories.slice(1).reverse(), { name: "New", color: "#000000" }];
-    expect(hasRenames(findRenames(before, s))).toBe(false);
+    expect(allRenames(findRenames(before, s))).toEqual([]);
   });
 
   it("rewrites calendars and categories, but not events without a calendar", () => {
@@ -115,6 +115,20 @@ describe("renames", () => {
       [0, "Oerth", "Holy days"],
       [4, "Oerth", undefined],
     ]);
+  });
+
+  it("rewrites a campaign together with a category, and removes it", () => {
+    const s = settings();
+    const cal = s.calendars[0]!.calendar;
+    cal.campaigns = [{ name: "Shadows", color: "#112233" }];
+    const before = takeNames(s);
+    cal.campaigns[0]!.name = "Long shadows";
+    cal.categories[1]!.name = "Holy days";
+    const session = { date: d(996, 1, 1), calendar: "Greyhawk", category: "Religious Holidays", campaign: "shadows" };
+    const [renamed] = renamedEntries(s, findRenames(before, s), [session]);
+    expect(renamed?.entry).toEqual({ ...session, category: "Holy days", campaign: "Long shadows" });
+    const [removed] = withoutGroup(s, s.calendars[0]!, "campaign", "Shadows", [session]);
+    expect(removed?.entry).toEqual({ date: session.date, calendar: "Greyhawk", category: "Religious Holidays" });
   });
 
   it("handles two calendars swapping names", () => {
@@ -142,7 +156,7 @@ describe("removing a category from notes", () => {
       { date: d(996, 1, 1), calendar: "Greyhawk", category: "Religious Holidays" },
       { date: d(996, 1, 1), category: "Ghosts" },
     ];
-    expect(withoutCategory(settings, settings.calendars[0]!, "Ghosts", raw)).toEqual([
+    expect(withoutGroup(settings, settings.calendars[0]!, "category", "Ghosts", raw)).toEqual([
       { index: 0, entry: { date: d(996, 1, 1), calendar: "Greyhawk", name: "Haunting", repeat: { every: 1, unit: "year" } } },
       { index: 1, entry: { date: d(996, 1, 1), calendar: expect.stringMatching(/greyhawk/) as string } },
     ]);

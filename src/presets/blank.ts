@@ -12,6 +12,7 @@ export function blankCalendar(name: string): CalendarDef {
     seasons: [],
     moons: [],
     categories: [],
+    campaigns: [],
     current: { year: 1, month: 1, day: 1 },
   };
 }

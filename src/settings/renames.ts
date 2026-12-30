@@ -1,11 +1,13 @@
 import { type ParsedEvent, parseEvents } from "../core/event-parsing";
+import { GROUP_KINDS, type GroupKind, groupsOf } from "../core/groups";
+import { sameName } from "../core/names";
 import type { EventEntry } from "../core/types";
-import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent, sameName } from "./data";
+import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent } from "./data";
 
-// Events in notes refer to a calendar and a category by name. When a name changes in the settings,
+// Events in notes refer to a calendar, a category and a campaign by name. When a name changes in the settings,
 // this is where we find out what was renamed to what, and which entries are affected.
 //
-// Both calendars and categories are objects in the settings that survive renaming. It is therefore enough to remember
+// All of them are objects in the settings that survive renaming. It is therefore enough to remember
 // the name of each object when the settings open and compare it after they close.
 
 export type NameSnapshot = ReadonlyMap<object, string>;
@@ -14,7 +16,7 @@ export function takeNames(settings: CustomCalendarsSettings): NameSnapshot {
   const names = new Map<object, string>();
   for (const entry of settings.calendars) {
     names.set(entry, entry.calendar.name);
-    for (const category of entry.calendar.categories) names.set(category, category.name);
+    for (const kind of GROUP_KINDS) for (const group of groupsOf(entry.calendar, kind)) names.set(group, group.name);
   }
   return names;
 }
@@ -26,8 +28,8 @@ interface Rename {
 
 export interface Renames {
   calendars: Rename[];
-  /** Renamed categories by the id of the calendar. */
-  categories: Map<string, Rename[]>;
+  /** Renamed categories and campaigns by the id of the calendar. */
+  groups: Record<GroupKind, Map<string, Rename[]>>;
 }
 
 export function findRenames(before: NameSnapshot, settings: CustomCalendarsSettings): Renames {
@@ -36,18 +38,22 @@ export function findRenames(before: NameSnapshot, settings: CustomCalendarsSetti
     return from === undefined || from.trim() === "" || to.trim() === "" || sameName(from, to) ? [] : [{ from, to }];
   };
   const calendars: Rename[] = [];
-  const categories = new Map<string, Rename[]>();
+  const groups: Renames["groups"] = { category: new Map(), campaign: new Map() };
   for (const entry of settings.calendars) {
     calendars.push(...renamed(entry, entry.calendar.name));
-    const own = entry.calendar.categories.flatMap((c) => renamed(c, c.name));
-    if (own.length > 0) categories.set(entry.id, own);
+    for (const kind of GROUP_KINDS) {
+      const own = groupsOf(entry.calendar, kind).flatMap((group) => renamed(group, group.name));
+      if (own.length > 0) groups[kind].set(entry.id, own);
+    }
   }
-  return { calendars, categories };
+  return { calendars, groups };
 }
 
-export function hasRenames(renames: Renames): boolean {
-  return renames.calendars.length > 0 || renames.categories.size > 0;
-}
+/** Everything that was renamed, one after another. */
+export const allRenames = ({ calendars, groups }: Renames): Rename[] => [
+  ...calendars,
+  ...GROUP_KINDS.flatMap((kind) => [...groups[kind].values()].flat()),
+];
 
 /** The entry with the new names, or undefined when the renaming does not affect it. */
 function renameInEntry(settings: CustomCalendarsSettings, renames: Renames, entry: EventEntry): EventEntry | undefined {
@@ -56,9 +62,13 @@ function renameInEntry(settings: CustomCalendarsSettings, renames: Renames, entr
 
   const calendar = target(renames.calendars, entry.calendar);
   const owner = calendarOfEvent(settings, calendar ?? entry.calendar);
-  const category = owner === undefined ? undefined : target(renames.categories.get(owner.id), entry.category);
-  if (calendar === undefined && category === undefined) return undefined;
-  return { ...entry, ...(calendar === undefined ? {} : { calendar }), ...(category === undefined ? {} : { category }) };
+  const changed: Partial<EventEntry> = {};
+  if (calendar !== undefined) changed.calendar = calendar;
+  for (const kind of GROUP_KINDS) {
+    const name = owner === undefined ? undefined : target(renames.groups[kind].get(owner.id), entry[kind]);
+    if (name !== undefined) changed[kind] = name;
+  }
+  return Object.keys(changed).length === 0 ? undefined : { ...entry, ...changed };
 }
 
 /** Entries of one note that need to be rewritten. */
@@ -69,20 +79,22 @@ export function renamedEntries(settings: CustomCalendarsSettings, renames: Renam
   });
 }
 
-// ---------- Removing a category ----------
+// ---------- Removing a category or a campaign ----------
 
-/** Events of one note that name the category, already without it. */
-export function withoutCategory(
+/** Events of one note that name it, already without it. */
+export function withoutGroup(
   settings: CustomCalendarsSettings,
   calendar: CalendarEntry,
-  category: string,
+  kind: GroupKind,
+  name: string,
   raw: unknown,
 ): ParsedEvent[] {
   return parseEvents(raw).entries.flatMap(({ index, entry }) => {
-    if (entry.category === undefined || !sameName(entry.category, category)) return [];
-    // Another calendar may have a category of the same name.
+    const named = entry[kind];
+    if (named === undefined || !sameName(named, name)) return [];
+    // Another calendar may have one of the same name.
     if (calendarOfEvent(settings, entry.calendar)?.id !== calendar.id) return [];
-    const { category: _, ...rest } = entry;
+    const { [kind]: _, ...rest } = entry;
     return [{ index, entry: rest }];
   });
 }

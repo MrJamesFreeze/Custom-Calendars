@@ -48,5 +48,6 @@ export const exandria: CalendarDef = {
     { name: "Ruidus", cycle: 164, offset: 16, faceColor: "#a63d33", shadowColor: "#000000" },
   ],
   categories: [],
+  campaigns: [],
   current: { year: 836, month: 1, day: 1 },
 };

@@ -544,6 +544,47 @@ body > .custom-calendars-hidden {
   display: none;
 }
 
+/* Sessions of campaigns: icons in the color of the campaign */
+.custom-calendars-day-sessions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  overflow: hidden;
+}
+
+.custom-calendars-session {
+  --icon-size: 14px;
+
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: var(--custom-calendars-event, var(--interactive-accent));
+}
+
+.custom-calendars-day-sessions > .custom-calendars-session {
+  cursor: var(--cursor-link);
+}
+
+.custom-calendars-day-sessions > .custom-calendars-session:hover {
+  filter: brightness(1.25);
+}
+
+/* The same with names, in a narrow week */
+.custom-calendars-session-line {
+  display: none;
+  align-items: center;
+  gap: var(--size-2-2);
+  padding: 1px var(--size-2-2) 1px 0;
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+  cursor: var(--cursor-link);
+}
+
+.custom-calendars-session-line:hover {
+  background-color: var(--background-modifier-hover);
+}
+
 .custom-calendars-event {
   display: flex;
   gap: var(--size-4-2);
@@ -684,6 +725,43 @@ body > .custom-calendars-hidden {
     display: none;
   }
 
+  /* Sessions are dots at the bottom of the day, so that it does not get taller. Their names are in the tooltip of the day. */
+  .mod-month .custom-calendars-day {
+    position: relative;
+  }
+
+  .mod-month .custom-calendars-day-sessions {
+    position: absolute;
+    inset: auto 0 0;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .mod-month .custom-calendars-session {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  .mod-month .custom-calendars-session > svg {
+    display: none;
+  }
+
+  /* A week shows them by names, together with events. */
+  .mod-week.mod-names .custom-calendars-day-sessions {
+    display: none;
+  }
+
+  .mod-week:not(.mod-names) .custom-calendars-day-sessions {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .mod-week .custom-calendars-session-line {
+    display: flex;
+  }
+
   .mod-week {
     --custom-calendars-day-hover: color-mix(in srgb, var(--background-modifier-hover) 40%, transparent);
 
@@ -792,9 +870,14 @@ body > .custom-calendars-hidden {
   .mod-month .custom-calendars-day,
   .mod-week .custom-calendars-day {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; /* the number, sessions and the weather */
     column-gap: var(--size-2-2);
     align-content: start;
+  }
+
+  .mod-month .custom-calendars-day-weather,
+  .mod-week .custom-calendars-day-weather {
+    grid-column: 3;
   }
 
   .custom-calendars-grid.mod-month .custom-calendars-day::before,
@@ -963,6 +1046,36 @@ body > .custom-calendars-hidden {
   padding-inline-start: var(--size-2-3);
   font-size: var(--font-ui-small);
   line-height: var(--line-height-tight);
+}
+
+/* Sessions in the day view, aligned with the weather below them */
+.custom-calendars-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin-top: var(--size-4-3);
+  padding-inline-start: var(--size-2-3);
+}
+
+.custom-calendars-session-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-tight);
+}
+
+.custom-calendars-session-row > .custom-calendars-session {
+  --icon-size: 22px;
+
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.custom-calendars-session-row > button.custom-calendars-event-open {
+  padding: var(--size-2-1) 0;
+  line-height: inherit;
 }
 
 .custom-calendars-weather-icon {

@@ -2,13 +2,13 @@ import { type App, setIcon } from "obsidian";
 import { eventToYaml, formatEvent } from "../core/event-format";
 import { parseEntry, rawEvents } from "../core/event-parsing";
 import { eventProblems } from "../core/events";
+import { GROUP_KINDS, UNKNOWN_GROUP, isSession, isUnknownGroup, lookOf } from "../core/groups";
 import type CustomCalendarsPlugin from "../main";
-import { calendarOfEvent, calendarProblems, findCategory, hasUnknownCategory } from "../settings/data";
+import { calendarOfEvent, calendarProblems } from "../settings/data";
 import { displayName } from "../ui/fields";
-import { isKnownIcon } from "../ui/icons";
+import { SESSION_ICON, isKnownIcon } from "../ui/icons";
 import { MISSING_HEADING, hasHeading } from "./event-link";
 import { EventModal } from "./event-modal";
-import { UNKNOWN_CATEGORY } from "./unknown-category";
 
 // Look of the `event` property in a note: a label for every event, a cross and a plus button.
 //
@@ -152,7 +152,7 @@ function renderChips(
     if (color !== undefined) chip.setCssProps({ "--custom-calendars-event": color });
 
     const main = chip.createEl("button", { cls: "custom-calendars-chip-main", attr: { "aria-label": tooltip } });
-    setIcon(main.createSpan(), invalid || warning ? "alert-triangle" : isKnownIcon(icon) ? icon : "calendar-days");
+    setIcon(main.createSpan(), invalid || warning ? "alert-triangle" : (icon ?? "calendar-days"));
     main.createSpan({ cls: "custom-calendars-chip-text", text });
     main.addEventListener("click", () =>
       openForm(plugin, context, raw, (changed) => save(events.map((e, i) => (i === index ? changed : e)))),
@@ -197,23 +197,23 @@ function describe(
   if (problems.length > 0) return broken(entry.name ?? cal.name, problems.join(" "));
 
   const date = formatEvent(cal, entry);
-  const category = findCategory(cal, entry.category);
-  const unknownCategory = hasUnknownCategory(cal, entry.category);
+  const look = lookOf(cal, entry);
+  const isUnknown = GROUP_KINDS.some((kind) => isUnknownGroup(cal, kind, entry[kind]));
   const missing = missingHeading(plugin, raw, path);
   const details = [
     entry.name,
     date,
-    unknownCategory ? UNKNOWN_CATEGORY(entry.category ?? "") : entry.category,
+    ...GROUP_KINDS.map((kind) => (isUnknownGroup(cal, kind, entry[kind]) ? UNKNOWN_GROUP(kind, entry[kind]) : entry[kind])),
     displayName(cal.name),
     missing === undefined ? undefined : MISSING_HEADING(missing),
   ];
   return {
     text: `${entry.name ?? displayName(cal.name)}: ${date}`,
     tooltip: details.filter((line) => line !== undefined).join("\n"),
-    color: category?.color,
-    icon: category?.icon,
+    color: look?.color,
+    icon: isKnownIcon(look?.icon) ? look.icon : isSession(entry) ? SESSION_ICON : undefined,
     invalid: false,
-    warning: unknownCategory || missing !== undefined,
+    warning: isUnknown || missing !== undefined,
   };
 }
 

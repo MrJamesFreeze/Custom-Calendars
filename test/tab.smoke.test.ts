@@ -420,7 +420,7 @@ describe("calendar page", () => {
     const [group, ...others] = (open().page(0).items ?? []).filter((d) => d.type === "group");
     expect(others).toEqual([]);
     expect(group?.heading).toBe("Structure");
-    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Weather", "Categories"]);
+    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Weather", "Categories", "Campaigns"]);
   });
 
   it("renames a calendar everywhere and rejects empty or duplicate names", () => {
@@ -543,6 +543,18 @@ describe("lists", () => {
     expect(button.getAttribute("aria-label")).toBe("Change icon");
     choose("");
     expect(t.cal(0).categories[0]).not.toHaveProperty("icon");
+  });
+
+  it("adds a campaign that has an icon from the beginning", () => {
+    const t = open();
+    must(t.list(0, "Campaigns").addItem).action(document.createElement("div"));
+    const { field } = t.row(0, "Campaigns", 0);
+    expect(field("Name").getAttribute("placeholder")).toBe("Campaign name");
+    typeInto(field("Name"), "Shadows");
+    expect(t.cal(0).campaigns).toEqual([{ name: "Shadows", color: expect.stringMatching(/^#/) as string, icon: "dices" }]);
+    must(t.list(0, "Campaigns").addItem).action(document.createElement("div"));
+    t.tab.hide();
+    expect(t.cal(0).campaigns.map((c) => c.name)).toEqual(["Shadows"]); // the one without a name is not kept
   });
 
   it("offers categories that only notes have", () => {

@@ -163,7 +163,8 @@ export interface MoonDef {
   shadowColor: string;
 }
 
-export interface CategoryDef {
+/** A category or a campaign: something that an event names, and that gives it a color and an icon. */
+export interface GroupDef {
   name: string;
   color: string;
   /** Name of an icon that is built into Obsidian. */
@@ -181,7 +182,9 @@ export interface CalendarDef {
   eras: EraDef[];
   seasons: SeasonDef[];
   moons: MoonDef[];
-  categories: CategoryDef[];
+  categories: GroupDef[];
+  /** An event that names one is a session of it. */
+  campaigns: GroupDef[];
   /** The current date of the world. */
   current: CalDate;
   /** Missing until the weather is turned on for the first time. */
@@ -211,4 +214,6 @@ export interface EventEntry {
   /** A heading in the same note where the note opens. When missing, it opens at the beginning. */
   heading?: string;
   category?: string;
+  /** Makes the event a session of a campaign. It is shown apart from other events. */
+  campaign?: string;
 }

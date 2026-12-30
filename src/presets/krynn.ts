@@ -54,5 +54,6 @@ export const krynn: CalendarDef = {
     { name: "Nuitari", cycle: 8, offset: 6, faceColor: "#4b4458", shadowColor: "#000000" },
   ],
   categories: [],
+  campaigns: [],
   current: { year: 351, month: 1, day: 1 },
 };

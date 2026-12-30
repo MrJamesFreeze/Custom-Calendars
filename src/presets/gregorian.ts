@@ -60,5 +60,6 @@ export const gregorian: CalendarDef = {
   // The phase is computed for the start of the day, so the offset is shifted by half a day to make the phase match noon.
   moons: [{ name: "Moon", cycle: 29.530588853, offset: 9.9809, faceColor: "#f5f3ce", shadowColor: "#000000" }],
   categories: [],
+  campaigns: [],
   current: { year: 2026, month: 12, day: 25 },
 };

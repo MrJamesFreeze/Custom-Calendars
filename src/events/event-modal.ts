@@ -2,15 +2,13 @@ import { type App, Modal, Setting, type TFile, parseFrontMatterAliases } from "o
 import { addDays, compareDates, isLeapDay, isValidDate } from "../core/calendar";
 import { parseHeading } from "../core/event-parsing";
 import { type EventProblem, findEventProblems } from "../core/events";
+import { GROUP_KINDS, type GroupKind, UNKNOWN_GROUP, findGroup, groupsOf, isUnknownGroup, usableGroups } from "../core/groups";
+import { capitalize, sameName } from "../core/names";
 import type { CalDate, EventEntry, Repeat, RepeatUnit } from "../core/types";
 import {
   type CalendarEntry,
   type CustomCalendarsSettings,
   calendarProblems,
-  findCategory,
-  hasUnknownCategory,
-  sameName,
-  usableCategories,
 } from "../settings/data";
 import { dateFields } from "../ui/date-fields";
 import { FORM_CLASS, invalidField, numberField, selectField, setFieldError, textField } from "../ui/fields";
@@ -18,7 +16,6 @@ import { TextSuggest, type TextSuggestion } from "../ui/text-suggest";
 import { NoteSuggest } from "../ui/note-suggest";
 import { MISSING_HEADING, hasHeading, headingsOf } from "./event-link";
 import { noteNameProblem } from "./note-events";
-import { UNKNOWN_CATEGORY } from "./unknown-category";
 
 /** Where a new event is written: to the selected note, or to a new one with the given name. */
 export type EventTarget = { file: TFile } | { newNote: string };
@@ -54,7 +51,7 @@ export class EventModal extends Modal {
   private end: CalDate | undefined;
   private name: string;
   private heading: string;
-  private category: string | undefined;
+  private readonly groups: Record<GroupKind, string | undefined>;
   private unit: RepeatUnit | undefined;
   private every: number;
   private until: CalDate | undefined;
@@ -85,7 +82,7 @@ export class EventModal extends Modal {
     this.end = entry?.end;
     this.name = entry?.name ?? "";
     this.heading = entry?.heading ?? options.heading ?? "";
-    this.category = entry?.category;
+    this.groups = { category: entry?.category, campaign: entry?.campaign };
     this.unit = entry?.repeat?.unit;
     this.every = entry?.repeat?.every ?? 1;
     this.until = entry?.repeat?.until;
@@ -166,7 +163,8 @@ export class EventModal extends Modal {
       },
     );
 
-    this.renderCategory();
+    this.renderGroup("category", "");
+    this.renderGroup("campaign", "Makes the event a session. Calendars show it as an icon next to the date.");
 
     this.renderRepeat();
 
@@ -192,7 +190,9 @@ export class EventModal extends Modal {
     this.date = keep(written?.date) ?? this.options.dateIn(calendar);
     this.end = keep(written?.end);
     this.until = keep(written?.repeat?.until);
-    this.category = findCategory(calendar.calendar, written?.category ?? this.category)?.name ?? written?.category;
+    for (const kind of GROUP_KINDS) {
+      this.groups[kind] = findGroup(calendar.calendar, kind, written?.[kind] ?? this.groups[kind])?.name ?? written?.[kind];
+    }
     this.render();
   }
 
@@ -282,23 +282,25 @@ export class EventModal extends Modal {
     return [toggleRow, dateRow];
   }
 
-  private renderCategory(): void {
+  /** The choice of a category or of a campaign. It is not there when the calendar has none. */
+  private renderGroup(kind: GroupKind, desc: string): void {
     const cal = this.calendar.calendar;
-    const names = usableCategories(cal.categories).map((c) => c.name);
-    // A category that the calendar does not have is offered too, otherwise the form would claim that the event has none.
-    const unknown = hasUnknownCategory(cal, this.category) ? this.category : undefined;
-    if (unknown !== undefined) names.push(unknown);
+    const names = usableGroups(groupsOf(cal, kind)).map((group) => group.name);
+    // One that the calendar does not have is offered too, otherwise the form would claim that the event has none.
+    const chosen = this.groups[kind];
+    if (isUnknownGroup(cal, kind, chosen)) names.push(chosen);
     if (names.length === 0) return;
 
-    const setting = new Setting(this.contentEl).setName("Category");
+    const label = capitalize(kind);
+    const setting = new Setting(this.contentEl).setName(label);
     const describe = (): void => {
-      const isUnknown = hasUnknownCategory(cal, this.category);
-      setting.setDesc(isUnknown ? `${UNKNOWN_CATEGORY(this.category ?? "")}. Choose another one, or add it in the settings.` : "");
+      const name = this.groups[kind];
+      setting.setDesc(isUnknownGroup(cal, kind, name) ? `${UNKNOWN_GROUP(kind, name)}. Choose another one, or add it in the settings.` : desc);
     };
     describe();
-    const current = names.findIndex((name) => sameName(name, this.category ?? ""));
-    selectField(setting, { label: "Category" }, ["None", ...names], current + 1, (index) => {
-      this.category = index === 0 ? undefined : names[index - 1];
+    const current = names.findIndex((name) => sameName(name, chosen ?? ""));
+    selectField(setting, { label }, ["None", ...names], current + 1, (index) => {
+      this.groups[kind] = index === 0 ? undefined : names[index - 1];
       describe();
     });
   }
@@ -393,7 +395,10 @@ export class EventModal extends Modal {
     if (this.name.trim() !== "") entry.name = this.name.trim();
     const heading = parseHeading(this.heading);
     if (heading !== undefined) entry.heading = heading;
-    if (this.category !== undefined) entry.category = this.category;
+    for (const kind of GROUP_KINDS) {
+      const name = this.groups[kind];
+      if (name !== undefined) entry[kind] = name;
+    }
     if (this.unit !== undefined) {
       entry.repeat = { every: this.every, unit: this.unit };
       if (this.until !== undefined) entry.repeat.until = this.until;

@@ -7,6 +7,9 @@ import { type FieldOptions, createField } from "./fields";
 /** Obsidian calls its own icons "lucide-swords", but "swords" works everywhere too and reads better in a file. */
 const BUILT_IN = "lucide-";
 
+/** For sessions of a campaign without an icon of its own. */
+export const SESSION_ICON = "dices";
+
 /** Is it an icon that this version of Obsidian has? A calendar may come from a newer one. */
 export const isKnownIcon = (icon: string | undefined): icon is string => icon !== undefined && getIcon(icon) !== null;
 

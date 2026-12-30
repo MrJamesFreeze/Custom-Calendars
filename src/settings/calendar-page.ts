@@ -1,7 +1,7 @@
 import type { SettingDefinition, SettingDefinitionPage } from "obsidian";
 import { formatDate, isValidDate } from "../core/calendar";
-import { categoriesPage } from "./categories-page";
 import { erasPage } from "./eras-page";
+import { groupsPage } from "./groups-page";
 import { monthsPage } from "./months-page";
 import { moonsPage } from "./moons-page";
 import { type CalendarEditor, controlKey, problemsRow } from "./page-parts";
@@ -46,7 +46,8 @@ export function calendarPage(editor: CalendarEditor, validateName: (name: string
           seasonsPage(editor),
           moonsPage(editor),
           weatherPage(editor),
-          categoriesPage(editor),
+          groupsPage(editor, "category"),
+          groupsPage(editor, "campaign"),
         ],
       },
     ],

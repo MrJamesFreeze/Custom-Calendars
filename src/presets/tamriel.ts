@@ -58,5 +58,6 @@ export const tamriel: CalendarDef = {
     { name: "Secunda", cycle: 24, offset: 2, phases: evenPhases(24), faceColor: "#e9e4d8", shadowColor: "#000000" },
   ],
   categories: [],
+  campaigns: [],
   current: { year: 4451, month: 8, day: 17 },
 };

@@ -95,9 +95,8 @@ To finish a version:
 src/main.ts              life cycle of the plugin, loading and saving the settings
 src/events/
   collect-events.ts      collects events from notes and records what cannot be displayed
-  remove-category.ts     removing a category from all notes
+  remove-group.ts        removing a category or a campaign from all notes
   update-notes.ts        changing several notes at once
-  unknown-category.ts    text about a category that the calendar does not have
   event-index.ts         events from all notes for the calendar view and the day view, with a cache
   event-modal.ts         event form
   event-actions.ts       add, edit, delete; menu of an event
@@ -113,6 +112,7 @@ src/views/
   bases-view.ts          calendar in Bases: the same with events from the notes of the base
   period-calendar.ts     week, month or year with buttons and turning, shared by both calendars
   calendar-grid.ts       drawing of weekdays and days, shared by both calendars
+  session-marks.ts       sessions of campaigns in the days of a calendar
   day-view.ts            day view
   view-types.ts          opening the calendar view and the day view (only one instance)
   weather-modal.ts       setting the weather of a day by hand
@@ -137,7 +137,7 @@ src/ui/                  shared elements
 src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
   calendar-page.ts       page of a calendar with its name, current date and links to subpages
-  *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather, categories
+  *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather; categories and campaigns share groups-page.ts
   more-options-page.ts   page with options for all calendars: events per day, moon phases, temperature unit, hidden tags
   page-parts.ts          what the pages have in common
   month-years-modal.ts   window with the years in which a month exists, and its leap days
@@ -154,7 +154,8 @@ src/core/                pure calendar logic, without Obsidian
   month.ts               layout of a month and of a week, turning to the next one
   week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
-  names.ts               what items without a name are called ("Season 2")
+  names.ts               what items without a name are called ("Season 2"), comparing names
+  groups.ts              categories and campaigns, which events name, and sessions of campaigns
   heading-at.ts          the heading that a line of a note belongs to
   tags.ts                comparing tags of notes, including nested ones
   editing.ts             adding, moving and deleting items, including rewriting the references to them
@@ -178,7 +179,7 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 - Only icon buttons have a tooltip. A field has a label, and a placeholder when it is empty.
 - A new item has an empty name. A month without a name is shown everywhere as "Month 5", an era without a format as just the number of the year.
 - [Obsidian recommends](https://docs.obsidian.md/Plugins/User+interface/Settings) one field per row and a separate window for several values. The tables differ from this on purpose: sixteen months can be filled in with the keyboard, without opening sixteen windows.
-- An event refers to its calendar and category by name. When you rename them, the plugin offers to update the affected notes after the settings close.
+- An event refers to its calendar, category and campaign by name. When you rename them, the plugin offers to update the affected notes after the settings close.
 
 ## Conventions of the core
 

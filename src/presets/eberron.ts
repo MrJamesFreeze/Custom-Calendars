@@ -57,5 +57,6 @@ export const eberron: CalendarDef = {
     { name: "Vult", cycle: 70, offset: 6, faceColor: "#9b9b99", shadowColor: "#000000" },
   ],
   categories: [],
+  campaigns: [],
   current: { year: 998, month: 1, day: 1 },
 };

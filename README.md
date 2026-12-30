@@ -13,6 +13,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 - **A day in detail.** Date, season, weather, moon phases and events of the selected day.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
 - **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition, and categories with their own colors and icons.
+- **Sessions of your campaigns.** See when in the story you played, for several campaigns in one world, even when they overlap or go back in time.
 - **The current date of your world.** Move it as the story goes on.
 
 ## Installation
@@ -95,7 +96,7 @@ They are in **Settings → Custom Calendars → More options**.
 
 - **Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
 - **Moon phases** moves the names and phases of moons in the day view to tooltips, which helps when a world has many of them.
-- **Hidden tags** keep events of some notes out of the calendar view and the day view, for example session notes or secrets of the game master. A tag hides the tags nested in it too, so `session` also hides `session/greyhawk`. Calendars in bases still show these events, because a base has filters of its own.
+- **Hidden tags** keep events of some notes out of the calendar view and the day view, for example secrets of the game master. A tag hides the tags nested in it too, so `secret` also hides `secret/npc`. Calendars in bases still show these events, because a base has filters of its own.
 
 ## Weather
 
@@ -179,16 +180,39 @@ event:
 - Without `calendar`, the event is not shown in any calendar and its label in the note has a warning. Select the label to choose a calendar.
 - `heading` is a heading in the same note where the note opens. Without it, the note opens at the beginning.
 - `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
+- `campaign` makes the event a [session](#sessions-and-campaigns). A campaign that the calendar does not have works the same way as such a category.
 
 ### Categories
 
 Every calendar has its own, on the **Categories** page in its settings. A category has a color and can have an icon, which you choose from the ones built into Obsidian. The icon is shown before the name of an event in a calendar, next to the category in the day view, and on the label in the note.
 
-When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
+### Sessions and campaigns
+
+A session is an event that belongs to a campaign. It says when in the story you played, not what happened in the world, so calendars show it apart from other events: as an icon in the color of its campaign, between the date and the weather. Hover over it to see the name of the session, and select it to open the note. The day view lists sessions above the weather.
+
+1. Add your campaigns on the **Campaigns** page in the settings of the calendar, each with a color and an icon.
+2. When you add an event to the note of a session, choose the **Campaign** in the form.
+
+In the note, it looks like this:
+
+```yaml
+event:
+  - date: { year: 576, month: 1, day: 1 }
+    end: { year: 576, month: 1, day: 4 }
+    campaign: Shadows over Greyhawk
+    calendar: Greyhawk
+```
+
+- Several campaigns can share a world, and their sessions can overlap. A campaign has one icon in a day. When it has more sessions there, the icon asks which one to open.
+- The date is always the one in the story. A prequel played last can be years before everything else.
+- One note can have several sessions, for example the main story and a flashback.
+- In a narrow month, sessions are only dots, and a tooltip of the day has their names. A narrow week shows the names right away.
+
+When you rename a calendar, a category or a campaign, the plugin offers to update the notes that use the old name after you close the settings.
 
 ## Export and import
 
-**Export**, the button with an arrow up next to a calendar in the settings, saves the whole calendar to a file: months, eras, moons, weather, categories and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
+**Export**, the button with an arrow up next to a calendar in the settings, saves the whole calendar to a file: months, eras, moons, weather, categories, campaigns and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
 
 To add a calendar from such a file, select **Import from file**, the button with an arrow down above the list of calendars. When you already have a calendar of the same name, the new one gets a number, and nothing you have is overwritten.
 
@@ -200,7 +224,7 @@ Obsidian 1.14.0 or later, with the core plugin Bases turned on.
 
 ## Privacy
 
-The plugin works entirely offline. It does not collect any data. It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming or removing a category.
+The plugin works entirely offline. It does not collect any data. It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming a calendar, or renaming or removing a category or a campaign.
 
 ## Planned
 

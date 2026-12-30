@@ -79,7 +79,7 @@ export function parseEntry(v: unknown): EventEntry | string {
     if (typeof repeat === "string") return repeat;
     entry.repeat = repeat;
   }
-  for (const key of ["calendar", "name", "category"] as const) {
+  for (const key of ["calendar", "name", "category", "campaign"] as const) {
     const text = toText(v[key]);
     if (text !== undefined) entry[key] = text;
   }

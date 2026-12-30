@@ -15,6 +15,7 @@ import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
 import { drawIcon } from "../ui/icons";
 import { weatherIcon } from "../ui/weather-icon";
+import { SessionMarks } from "./session-marks";
 import { linkToNote } from "./shared";
 
 /** What differs between the calendars that use the grid: which day is selected and what happens with a day. */
@@ -34,13 +35,16 @@ export interface DayActions {
 export class CalendarGrid {
   /** Everything drawn for one occurrence of an event: its bars in all weeks, or its days in a narrow week. */
   private readonly parts = new Map<string, HTMLElement[]>();
+  private readonly sessions: SessionMarks;
 
   constructor(
     private readonly plugin: CustomCalendarsPlugin,
     private readonly hoverParent: HoverParent,
     private readonly entry: CalendarEntry,
     private readonly actions: DayActions,
-  ) {}
+  ) {
+    this.sessions = new SessionMarks(plugin, hoverParent, entry);
+  }
 
   /** The element that holds the weeks. It can get the focus, so that the keyboard works. */
   createGrid(parent: HTMLElement, cls = ""): HTMLElement {
@@ -79,6 +83,7 @@ export class CalendarGrid {
       else {
         const { calendar } = this.entry;
         const day = this.drawDay(row, cell, isOutsideWeek(calendar, cell.date) ? "" : shortWeekday(calendar, i));
+        this.sessions.drawIcons(day, cell.sessions, cell.date);
         this.drawWeather(day, cell.date);
         this.drawEvents(day, cell, days[i], isOnlyWeek);
       }
@@ -107,12 +112,16 @@ export class CalendarGrid {
     line.createSpan({ text: LONGEST_DEGREES[this.plugin.settings.temperatureUnit] });
   }
 
-  /** A week of the small months in a year. It has no room for events, a day with some only has a different color. */
+  /** A week of the small months in a year. It has no room for events and sessions, a day with some only has a different color. */
   drawSmallWeek(grid: HTMLElement, week: readonly (DayCell<CalendarEvent> | null)[]): void {
     const row = grid.createDiv({ cls: "custom-calendars-week", attr: { role: "row" } });
     for (const cell of week) {
       if (cell === null) row.createDiv({ cls: "custom-calendars-day mod-empty" });
-      else this.drawDay(row, cell, undefined).setAttrs(tooltip(cell));
+      else {
+        const day = this.drawDay(row, cell, undefined);
+        day.setAttrs(tooltip(cell));
+        if (cell.sessions.length > 0) day.addClass("has-events");
+      }
     }
   }
 
@@ -168,6 +177,7 @@ export class CalendarGrid {
       if (list.offsetParent === null) day.setAttrs(tooltip(cell));
       else day.removeAttribute("aria-label");
     });
+    if (isOnlyWeek) this.sessions.drawLines(list, cell.sessions, cell.date);
     for (const slot of lines) {
       if (slot === null) {
         list.createDiv({ cls: "custom-calendars-event mod-gap", text: "\u00a0" });
@@ -259,8 +269,9 @@ export class CalendarGrid {
         .setIcon("calendar-1")
         .onClick(() => this.actions.openDay(cell.date)),
     );
-    if (cell.events.length > 0) menu.addSeparator();
-    for (const event of cell.events) {
+    const events = [...cell.sessions, ...cell.events];
+    if (events.length > 0) menu.addSeparator();
+    for (const event of events) {
       menu.addItem((item) =>
         item
           .setTitle(`Open ${event.name}`)
@@ -274,7 +285,8 @@ export class CalendarGrid {
 
 /** Obsidian shows the text of aria-label as a tooltip. */
 function tooltip(cell: DayCell<CalendarEvent>): Record<string, string> {
-  return cell.events.length === 0 ? {} : { "aria-label": [cell.label, ...cell.events.map((event) => event.name)].join("\n") };
+  const events = [...cell.sessions, ...cell.events];
+  return events.length === 0 ? {} : { "aria-label": [cell.label, ...events.map((event) => event.name)].join("\n") };
 }
 
 /** Temperatures beyond these are possible only by hand. The column gets wider in such a week. */

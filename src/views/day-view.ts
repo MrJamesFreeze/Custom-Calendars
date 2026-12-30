@@ -1,6 +1,7 @@
 import { Component, type HoverParent, type HoverPopover, ItemView, Menu, type WorkspaceLeaf, setIcon } from "obsidian";
 import { addDays, compareDates, dayOfYear, monthName, weekdayIndex } from "../core/calendar";
 import { dayOfEvent, eventsByDay } from "../core/events";
+import { type GroupKind, UNKNOWN_GROUP, byCampaign, isSession, isUnknownGroup } from "../core/groups";
 import { moonPhases } from "../core/moons";
 import { capitalize, moonName, seasonName, weekdayName } from "../core/names";
 import { seasonAt } from "../core/seasons";
@@ -9,7 +10,7 @@ import { removeOverride, setOverride, weatherOn } from "../core/weather";
 import { WIND_NAMES, formatWeather } from "../core/weather-format";
 import { formatYear } from "../core/years";
 import type CustomCalendarsPlugin from "../main";
-import { type CalendarEntry, hasUnknownCategory } from "../settings/data";
+import type { CalendarEntry } from "../settings/data";
 import { DateModal } from "../ui/date-modal";
 import { fitText } from "../ui/fit-text";
 import { drawIcon } from "../ui/icons";
@@ -17,13 +18,13 @@ import { moonIcon } from "../ui/moon-icon";
 import { weatherIcon } from "../ui/weather-icon";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-actions";
-import { UNKNOWN_CATEGORY } from "../events/unknown-category";
+import { sessionDay, sessionIcon } from "./session-marks";
 import { DAY_VIEW_TYPE } from "./view-types";
 import { WeatherModal } from "./weather-modal";
 import { calendarSwitch, iconButton, isUsable, linkToNote, redraw } from "./shared";
 
 /**
- * The day view in the sidebar: date, season, moon phases and events of the day.
+ * The day view in the sidebar: date, season, sessions, weather, moon phases and events of the day.
  *
  * It remembers nothing itself. It always asks the shared state (src/state.ts) which day to show,
  * so it cannot get out of step with the calendar, not even after it is closed and opened again.
@@ -86,9 +87,11 @@ export class DayView extends ItemView implements HoverParent {
     const pinned = contentEl.createDiv({ cls: "custom-calendars-pinned" });
     calendarSwitch(pinned, this.plugin, entry);
     this.renderHeader(pinned, entry, date);
+    const events = eventsByDay(entry.calendar, this.plugin.eventIndex.get(entry), date.year, date.month)[date.day - 1] ?? [];
+    this.renderSessions(entry, events.filter((event) => isSession(event.entry)), date);
     this.renderWeather(entry, date);
     this.renderMoons(entry, date);
-    this.renderEvents(entry, date);
+    this.renderEvents(entry, events.filter((event) => !isSession(event.entry)), date);
   }
 
   private turnDay(delta: number): void {
@@ -135,6 +138,23 @@ export class DayView extends ItemView implements HoverParent {
     if (season !== undefined) {
       const el = details.createSpan({ cls: "custom-calendars-season", text: seasonName(cal, season) });
       el.setCssProps({ "--custom-calendars-season": season.color });
+    }
+  }
+
+  private renderSessions(entry: CalendarEntry, sessions: CalendarEvent[], date: CalDate): void {
+    if (sessions.length === 0) return;
+    const cal = entry.calendar;
+    const list = this.contentEl.createDiv({ cls: "custom-calendars-sessions" });
+    for (const session of byCampaign(cal, sessions).flatMap((campaign) => campaign.sessions)) {
+      const el = list.createDiv({ cls: "custom-calendars-session-row" });
+      sessionIcon(el.createDiv({ cls: "custom-calendars-session" }), session);
+      const open = el.createEl("button", { cls: "custom-calendars-event-open" });
+      open.createDiv({ text: session.name });
+      const details = open.createDiv({ cls: "custom-calendars-event-details" });
+      const day = sessionDay(cal, session, date);
+      if (day !== undefined) details.createSpan({ text: day });
+      this.renderGroup(details, entry, "campaign", session.entry.campaign ?? "");
+      this.addActions(el, open, entry, session);
     }
   }
 
@@ -195,9 +215,8 @@ export class DayView extends ItemView implements HoverParent {
     });
   }
 
-  private renderEvents(entry: CalendarEntry, date: CalDate): void {
+  private renderEvents(entry: CalendarEntry, events: CalendarEvent[], date: CalDate): void {
     const list = this.contentEl.createDiv({ cls: "custom-calendars-day-list" });
-    const events = eventsByDay(entry.calendar, this.plugin.eventIndex.get(entry), date.year, date.month)[date.day - 1] ?? [];
     for (const event of events) this.renderEvent(list, entry, event, date);
     if (events.length === 0) list.createDiv({ cls: "custom-calendars-empty", text: "No events on this day" });
     const add = list.createEl("button", { cls: "custom-calendars-add clickable-icon" });
@@ -217,16 +236,24 @@ export class DayView extends ItemView implements HoverParent {
     if (position !== undefined || category !== undefined) {
       const details = open.createDiv({ cls: "custom-calendars-event-details" });
       if (position !== undefined) details.createSpan({ text: `Day ${position.day} of ${position.days}` });
-      if (category !== undefined) {
-        const label = details.createSpan({ cls: "custom-calendars-event-category" });
-        if (hasUnknownCategory(calendar.calendar, category)) {
-          setIcon(label.createSpan({ cls: "custom-calendars-warning" }), "alert-triangle");
-          label.setAttr("aria-label", UNKNOWN_CATEGORY(category));
-        }
-        drawIcon(label, event.icon);
-        label.createSpan({ text: category });
-      }
+      if (category !== undefined) this.renderGroup(details, calendar, "category", category, event.icon);
     }
+    this.addActions(el, open, calendar, event);
+  }
+
+  /** The name of the category or of the campaign, with a warning when the calendar does not have it. */
+  private renderGroup(parent: HTMLElement, calendar: CalendarEntry, kind: GroupKind, name: string, icon?: string): void {
+    const label = parent.createSpan({ cls: "custom-calendars-event-category" });
+    if (isUnknownGroup(calendar.calendar, kind, name)) {
+      setIcon(label.createSpan({ cls: "custom-calendars-warning" }), "alert-triangle");
+      label.setAttr("aria-label", UNKNOWN_GROUP(kind, name));
+    }
+    drawIcon(label, icon);
+    label.createSpan({ text: name });
+  }
+
+  /** What an event and a session have in common: `open` opens the note, a pencil edits it, and there is a menu. */
+  private addActions(el: HTMLElement, open: HTMLElement, calendar: CalendarEntry, event: CalendarEvent): void {
     linkToNote(this.app, this, open, event.file, event.entry.heading);
 
     const edit = el.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Edit event" } });

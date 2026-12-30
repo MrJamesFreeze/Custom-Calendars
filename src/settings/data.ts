@@ -1,12 +1,13 @@
 import { validateCalendar } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
+import { usableGroups } from "../core/groups";
+import { sameName } from "../core/names";
 import { PHASE_NAMES, evenPhaseDays, totalDays } from "../core/phase-days";
 import type {
   CalDate,
   CalendarDef,
-  CategoryDef,
   EraDef,
-  EventEntry,
+  GroupDef,
   LeapCondition,
   MonthDef,
   MoonDef,
@@ -200,11 +201,11 @@ function parseWeather(v: unknown): WeatherDef | undefined {
   return { enabled: v.enabled === true, seed: Math.round(num(v.seed, 0)), overrides };
 }
 
-function parseCategory(v: Record<string, unknown>): CategoryDef {
-  const category: CategoryDef = { name: str(v.name, ""), color: str(v.color, "#888888") };
+function parseGroup(v: Record<string, unknown>): GroupDef {
+  const group: GroupDef = { name: str(v.name, ""), color: str(v.color, "#888888") };
   const icon = str(v.icon, "");
-  if (icon !== "") category.icon = icon;
-  return category;
+  if (icon !== "") group.icon = icon;
+  return group;
 }
 
 export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
@@ -215,7 +216,7 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
   });
   const seasons = records(raw.seasons).map(parseSeason);
   const moons = records(raw.moons).map(parseMoon);
-  const categories = usableCategories(records(raw.categories).map(parseCategory));
+  const groups = (list: unknown): GroupDef[] => usableGroups(records(list).map(parseGroup));
 
   const weather = parseWeather(raw.weather);
   return {
@@ -227,7 +228,8 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
     eras: records(raw.eras).map(parseEra),
     seasons,
     moons,
-    categories,
+    categories: groups(raw.categories),
+    campaigns: groups(raw.campaigns),
     current: parseDate(raw.current, { year: 1, month: 1, day: 1 }),
     ...(weather === undefined ? {} : { weather }),
   };
@@ -263,42 +265,6 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
 
 export function findEntry(settings: CustomCalendarsSettings, id: string | null): CalendarEntry | undefined {
   return settings.calendars.find((c) => c.id === id);
-}
-
-/** Names of calendars and categories are compared regardless of letter case and of spaces around them. */
-export const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-/** The category that an event names, if the calendar has it. */
-export function findCategory(cal: CalendarDef, name: string | undefined): CategoryDef | undefined {
-  return name === undefined || name.trim() === "" ? undefined : cal.categories.find((c) => sameName(c.name, name));
-}
-
-/** Does the event name a category that the calendar does not have? It may have been deleted, or written by hand. */
-export function hasUnknownCategory(cal: CalendarDef, category: string | undefined): category is string {
-  return category !== undefined && category.trim() !== "" && findCategory(cal, category) === undefined;
-}
-
-export interface UnknownCategory {
-  name: string;
-  /** How many events name it. */
-  count: number;
-}
-
-/** All categories that the events name and the calendar does not have, sorted by name. */
-export function unknownCategories(cal: CalendarDef, entries: readonly EventEntry[]): UnknownCategory[] {
-  const unknown: UnknownCategory[] = [];
-  for (const { category } of entries) {
-    if (!hasUnknownCategory(cal, category)) continue;
-    const known = unknown.find(({ name }) => sameName(name, category));
-    if (known === undefined) unknown.push({ name: category.trim(), count: 1 });
-    else known.count++;
-  }
-  return unknown.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** Categories that events can refer to: with a name, and only the first one of each name. */
-export function usableCategories(categories: readonly CategoryDef[]): CategoryDef[] {
-  return categories.filter((c, i) => c.name.trim() !== "" && categories.findIndex((other) => sameName(other.name, c.name)) === i);
 }
 
 /**

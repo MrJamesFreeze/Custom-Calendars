@@ -29,7 +29,7 @@ export default class CustomCalendarsPlugin extends Plugin {
   /** Events from all notes, for the calendar view and the day view. */
   readonly eventIndex = new EventIndex(this.app, () => this.settings);
 
-  /** Names of calendars and categories that the notes refer to right now (see src/settings/renames.ts). */
+  /** Names of calendars, categories and campaigns that the notes refer to right now (see src/settings/renames.ts). */
   private names: NameSnapshot = new Map();
 
   /** Can Obsidian show the event property as labels? */

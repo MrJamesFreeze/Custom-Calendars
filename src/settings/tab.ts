@@ -6,13 +6,14 @@ import {
   type SettingDefinitionItem,
   type SettingDefinitionRender,
 } from "obsidian";
+import { GROUP_KINDS, groupsOf, unknownGroups, withGroups } from "../core/groups";
 import type { CalendarDef } from "../core/types";
 import { isTemperatureUnit } from "../core/weather-format";
 import type CustomCalendarsPlugin from "../main";
 import { blankCalendar } from "../presets/blank";
 import { calendarFileName, calendarFromText, calendarToText } from "./calendar-file";
 import { calendarPage } from "./calendar-page";
-import { offerCategoryRemoval } from "../events/remove-category";
+import { offerGroupRemoval } from "../events/remove-group";
 import { EVENTS_PER_DAY_KEY, MOON_INFO_KEY, TEMPERATURE_KEY, moreOptionsPage } from "./more-options-page";
 import { type CalendarEditor, controlKey } from "./page-parts";
 import { PresetModal } from "./preset-modal";
@@ -24,7 +25,6 @@ import {
   newCalendarId,
   toEventsPerDay,
   uniqueCalendarName,
-  unknownCategories,
 } from "./data";
 import { displayName } from "../ui/fields";
 import { chooseFile, saveFile } from "../ui/files";
@@ -53,7 +53,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     private readonly customCalendars: CustomCalendarsPlugin,
   ) {
     super(app, customCalendars);
-    // Notes may change while the settings are open, for example by the buttons on the page of categories.
+    // Notes may change while the settings are open, for example by the buttons on the page of campaigns.
     customCalendars.registerEvent(
       customCalendars.eventIndex.onChange(() => {
         if (this.listeners.size > 0) this.refresh(); // otherwise nothing is on the screen
@@ -129,17 +129,21 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
 
   override hide(): void {
     super.hide();
-    this.removeUnnamedCategories();
+    this.removeUnnamedGroups();
     void this.customCalendars.saveNow();
     this.customCalendars.settingsClosed();
   }
 
-  /** A category that was added but never got a name. Events could not refer to it, so it would only be in the way. */
-  private removeUnnamedCategories(): void {
-    const calendars = this.customCalendars.settings.calendars.map((entry) => entry.calendar);
+  /** A category or a campaign that was added but never got a name. Events could not refer to it, so it would only be in the way. */
+  private removeUnnamedGroups(): void {
+    const { calendars } = this.customCalendars.settings;
     const isUnnamed = ({ name }: { name: string }): boolean => name.trim() === "";
-    if (!calendars.some((calendar) => calendar.categories.some(isUnnamed))) return;
-    for (const calendar of calendars) calendar.categories = calendar.categories.filter((category) => !isUnnamed(category));
+    if (!calendars.some(({ calendar }) => GROUP_KINDS.some((kind) => groupsOf(calendar, kind).some(isUnnamed)))) return;
+    for (const { calendar } of calendars) {
+      for (const kind of GROUP_KINDS) {
+        Object.assign(calendar, withGroups(calendar, kind, groupsOf(calendar, kind).filter((group) => !isUnnamed(group))));
+      }
+    }
     this.customCalendars.requestSave();
     this.update(); // Obsidian would show the old rows the next time
   }
@@ -232,12 +236,12 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       entry,
       temperatureUnit: () => this.customCalendars.settings.temperatureUnit,
       problems: () => calendarProblems(this.customCalendars.settings, entry),
-      unknownCategories: () => {
+      unknownGroups: (kind) => {
         const { settings, eventIndex } = this.customCalendars;
         if (calendarProblems(settings, entry).length > 0) return []; // events cannot be read with a broken calendar
-        return unknownCategories(entry.calendar, eventIndex.getAll(entry).map((event) => event.entry));
+        return unknownGroups(entry.calendar, kind, eventIndex.getAll(entry).map((event) => event.entry));
       },
-      removeFromNotes: (category) => offerCategoryRemoval(this.app, this.customCalendars.settings, entry, category),
+      removeFromNotes: (kind, name) => offerGroupRemoval(this.app, this.customCalendars.settings, entry, kind, name),
       changed: () => this.changed(),
       replace: (calendar, focus) => {
         entry.calendar = calendar;
