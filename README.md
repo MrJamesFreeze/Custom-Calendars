@@ -1,5 +1,6 @@
 # Custom Calendars
 
+[![Latest version](https://img.shields.io/github/v/release/MrJamesFreeze/Custom-Calendars?label=version)](https://github.com/MrJamesFreeze/Custom-Calendars/releases/latest)
 [![Build](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/build.yml)
 [![Release](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/release.yml/badge.svg)](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/release.yml)
 
