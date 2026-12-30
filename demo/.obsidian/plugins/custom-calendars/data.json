@@ -214,7 +214,19 @@
               }
             }
           ]
-        }
+        },
+        "campaigns": [
+          {
+            "name": "Shadows over Greyhawk",
+            "color": "#c792ea",
+            "icon": "moon-star"
+          },
+          {
+            "name": "Harbor Nights",
+            "color": "#f0a04b",
+            "icon": "ship"
+          }
+        ]
       }
     }
   ],

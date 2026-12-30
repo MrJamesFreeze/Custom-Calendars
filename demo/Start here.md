@@ -29,7 +29,7 @@ Every event is a property of a note. Select its label in the note to edit it.
 | [[Siege of the Old Mill]] | An event over several days, from Needfest to Fireseek. The day view says which day it is. |
 | [[The Mass of Knowledge]] | An event repeated every week, always on Godsday. |
 | [[Great Moons Glory]] | An event repeated every year, on Readying 11. |
-| [[2026-12-05 Session 1]] | Two events in one note. Each opens the note at its own **heading**. |
+| [[2026-12-05 Session 1]] | Two events in one note, here two parts of a session. Each opens the note at its own **heading**. |
 | [[Stolen caravan]] | A note with an alias. When you edit its event, the form suggests the alias as the name. |
 
 - **Add an event** with the plus button in the calendar, or right-click a day.
@@ -45,11 +45,21 @@ Every event is a property of a note. Select its label in the note to edit it.
 
 When you rename a category, the plugin offers to update the notes after you close the settings.
 
+## Sessions and campaigns
+
+An event with a campaign is a session. It says when in the story you played, so it is not among the events: it is an icon between the date and the weather, in the color of its campaign.
+
+1. Look at Needfest 4. One campaign ends its session there and another one begins.
+2. Hover over an icon to see the campaign and the session, and select it to open the note. On Needfest 1 there are two sessions of one campaign, so it asks which one.
+3. The day view has sessions above the weather, with their names.
+4. [[2026-12-19 Prequel]] was played after the other two, but takes place before them, on Sunsebb 10. Only the date in the story matters.
+5. The campaigns are in the settings of the calendar, on the page **Campaigns**. When you add an event, choose one of them in the form.
+
 ## Hidden tags
 
-1. Look at the calendar view. The notes in the folder *Sessions* are among the events.
-2. Open **Settings → Custom Calendars → More options**, type `session` in **Hidden tags** and press Enter.
-3. The sessions are gone from the calendar view and from the day view, also the one with the nested tag `session/one-shot`.
+1. Look at Needfest 1 in the calendar view. *Smugglers in the harbor* is among its events, and its note has the tag `rumor/harbor`.
+2. Open **Settings → Custom Calendars → More options**, type `rumor` in **Hidden tags** and press Enter.
+3. The event is gone from the calendar view and from the day view, because the tag is nested in `rumor`.
 4. The tag `secret` is already there, so [[The baron is a doppelganger]] is not in the views. [[Everything.base]] still shows it.
 
 ## Weather
