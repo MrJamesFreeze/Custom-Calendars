@@ -197,6 +197,13 @@ function parseWeather(v: unknown): WeatherDef | undefined {
   return { enabled: v.enabled === true, seed: Math.round(num(v.seed, 0)), overrides };
 }
 
+function parseCategory(v: Record<string, unknown>): CategoryDef {
+  const category: CategoryDef = { name: str(v.name, ""), color: str(v.color, "#888888") };
+  const icon = str(v.icon, "");
+  if (icon !== "") category.icon = icon;
+  return category;
+}
+
 export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
   if (!isRecord(raw)) return undefined;
   const weekdays: Weekday[] = records(raw.weekdays).map((w) => {
@@ -205,7 +212,7 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
   });
   const seasons = records(raw.seasons).map(parseSeason);
   const moons = records(raw.moons).map(parseMoon);
-  const categories = usableCategories(records(raw.categories).map((c) => ({ name: str(c.name, ""), color: str(c.color, "#888888") })));
+  const categories = usableCategories(records(raw.categories).map(parseCategory));
 
   const weather = parseWeather(raw.weather);
   return {

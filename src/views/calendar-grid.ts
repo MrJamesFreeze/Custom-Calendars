@@ -13,6 +13,7 @@ import { addEventMenuItems } from "../events/event-actions";
 import { openNote } from "../events/event-link";
 import type CustomCalendarsPlugin from "../main";
 import type { CalendarEntry } from "../settings/data";
+import { drawIcon } from "../ui/icons";
 import { weatherIcon } from "../ui/weather-icon";
 import { linkToNote } from "./shared";
 
@@ -208,6 +209,7 @@ export class CalendarGrid {
   private drawEvent(parent: HTMLElement, event: CalendarEvent, date: CalDate, span: number): HTMLElement {
     const { calendar } = this.entry;
     const el = parent.createDiv({ cls: "custom-calendars-event" });
+    drawIcon(el, event.icon);
     el.createSpan({ cls: "custom-calendars-event-name", text: event.name });
     const position = dayOfEvent(calendar, event.entry, date);
     if (position !== undefined) {

@@ -105,6 +105,12 @@ describe("loading settings", () => {
     expect(calendar.categories.map((c) => c.name)).toEqual(["Battles", "Travel"]);
   });
 
+  it("keeps the icon of a category and drops nonsense", () => {
+    const icons = ["swords", "", 5, undefined];
+    const categories = icons.map((icon, i) => ({ name: `Category ${i}`, color: "#112233", icon }));
+    expect(normalizeCalendar({ ...greyhawk, categories })?.categories.map((c) => c.icon)).toEqual(["swords", undefined, undefined, undefined]);
+  });
+
   it("recognizes a category that the calendar does not have", () => {
     expect(findCategory(greyhawk, "religious holidays ")?.name).toBe("Religious Holidays");
     expect(findCategory({ ...greyhawk, categories: [{ name: "", color: "#112233" }] }, undefined)).toBeUndefined();

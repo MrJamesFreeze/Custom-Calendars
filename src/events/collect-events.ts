@@ -10,6 +10,8 @@ export interface CalendarEvent {
   name: string;
   /** Color of the category, if the event has one. */
   color: string | undefined;
+  /** Icon of the category, if it has one. */
+  icon: string | undefined;
   file: TFile;
   /** Position of the entry in the note (from 0). */
   index: number;
@@ -53,8 +55,8 @@ export function collectEvents(
         for (const problem of invalid) issues.push({ file, problem });
         continue;
       }
-      const color = findCategory(calendar.calendar, entry.category)?.color;
-      events.push({ entry, name: entry.name ?? file.basename, color, file, index });
+      const category = findCategory(calendar.calendar, entry.category);
+      events.push({ entry, name: entry.name ?? file.basename, color: category?.color, icon: category?.icon, file, index });
     }
   }
   return { events, issues };

@@ -481,6 +481,21 @@ describe("lists", () => {
     expect(t.cal(0).categories.map((c) => c.name)).toEqual(before);
   });
 
+  it("gives a category an icon and takes it away", () => {
+    const t = open();
+    const { setting } = t.row(0, "Categories", 0);
+    const button = must(setting.controlEl.querySelector<HTMLElement>('[aria-label="Choose icon"]'));
+    const choose = (icon: string): void => {
+      button.click();
+      (must(openedModals.at(-1)) as unknown as { onChooseItem: (icon: string) => void }).onChooseItem(icon);
+    };
+    choose("swords");
+    expect(t.cal(0).categories[0]?.icon).toBe("swords");
+    expect(button.getAttribute("aria-label")).toBe("Change icon");
+    choose("");
+    expect(t.cal(0).categories[0]).not.toHaveProperty("icon");
+  });
+
   it("offers categories that only notes have", () => {
     const t = open();
     const list = (): Definition => must(t.page(0, "Categories").items?.find((d) => d.heading === "Used in notes, but not defined"));

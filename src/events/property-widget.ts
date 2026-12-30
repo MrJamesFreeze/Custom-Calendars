@@ -5,6 +5,7 @@ import { eventProblems } from "../core/events";
 import type CustomCalendarsPlugin from "../main";
 import { calendarOfEvent, calendarProblems, findCategory, hasUnknownCategory } from "../settings/data";
 import { displayName } from "../ui/fields";
+import { isKnownIcon } from "../ui/icons";
 import { MISSING_HEADING, hasHeading } from "./event-link";
 import { EventModal } from "./event-modal";
 import { UNKNOWN_CATEGORY } from "./unknown-category";
@@ -145,13 +146,13 @@ function renderChips(
   save: (changed: unknown[]) => void,
 ): void {
   events.forEach((raw, index) => {
-    const { text, tooltip, color, invalid, warning } = describe(plugin, raw, context.sourcePath);
+    const { text, tooltip, color, icon, invalid, warning } = describe(plugin, raw, context.sourcePath);
     const chip = list.createDiv({ cls: "custom-calendars-chip" });
     chip.toggleClass("is-invalid", invalid);
     if (color !== undefined) chip.setCssProps({ "--custom-calendars-event": color });
 
     const main = chip.createEl("button", { cls: "custom-calendars-chip-main", attr: { "aria-label": tooltip } });
-    setIcon(main.createSpan(), invalid || warning ? "alert-triangle" : "calendar-days");
+    setIcon(main.createSpan(), invalid || warning ? "alert-triangle" : isKnownIcon(icon) ? icon : "calendar-days");
     main.createSpan({ cls: "custom-calendars-chip-text", text });
     main.addEventListener("click", () =>
       openForm(plugin, context, raw, (changed) => save(events.map((e, i) => (i === index ? changed : e)))),
@@ -175,13 +176,13 @@ function missingHeading({ app }: CustomCalendarsPlugin, raw: unknown, path: stri
   return hasHeading(app, file, entry.heading) ? undefined : entry.heading;
 }
 
-/** Text and color of a label. An event with an error is shown with an explanation instead of disappearing. */
+/** Text, color and icon of a label. An event with an error is shown with an explanation instead of disappearing. */
 function describe(
   plugin: CustomCalendarsPlugin,
   raw: unknown,
   path: string,
-): { text: string; tooltip: string; color: string | undefined; invalid: boolean; warning: boolean } {
-  const broken = (text: string, tooltip: string) => ({ text, tooltip, color: undefined, invalid: true, warning: false });
+): { text: string; tooltip: string; color: string | undefined; icon: string | undefined; invalid: boolean; warning: boolean } {
+  const broken = (text: string, tooltip: string) => ({ text, tooltip, color: undefined, icon: undefined, invalid: true, warning: false });
   const entry = parseEntry(raw);
   if (typeof entry === "string") return broken("Invalid event", entry);
   const { settings } = plugin;
@@ -196,6 +197,7 @@ function describe(
   if (problems.length > 0) return broken(entry.name ?? cal.name, problems.join(" "));
 
   const date = formatEvent(cal, entry);
+  const category = findCategory(cal, entry.category);
   const unknownCategory = hasUnknownCategory(cal, entry.category);
   const missing = missingHeading(plugin, raw, path);
   const details = [
@@ -208,7 +210,8 @@ function describe(
   return {
     text: `${entry.name ?? displayName(cal.name)}: ${date}`,
     tooltip: details.filter((line) => line !== undefined).join("\n"),
-    color: findCategory(cal, entry.category)?.color,
+    color: category?.color,
+    icon: category?.icon,
     invalid: false,
     warning: unknownCategory || missing !== undefined,
   };

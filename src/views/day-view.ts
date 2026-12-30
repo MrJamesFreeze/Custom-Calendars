@@ -12,6 +12,7 @@ import type CustomCalendarsPlugin from "../main";
 import { type CalendarEntry, hasUnknownCategory } from "../settings/data";
 import { DateModal } from "../ui/date-modal";
 import { fitText } from "../ui/fit-text";
+import { drawIcon } from "../ui/icons";
 import { moonIcon } from "../ui/moon-icon";
 import { weatherIcon } from "../ui/weather-icon";
 import type { CalendarEvent } from "../events/collect-events";
@@ -222,6 +223,7 @@ export class DayView extends ItemView implements HoverParent {
           setIcon(label.createSpan({ cls: "custom-calendars-warning" }), "alert-triangle");
           label.setAttr("aria-label", UNKNOWN_CATEGORY(category));
         }
+        drawIcon(label, event.icon);
         label.createSpan({ text: category });
       }
     }

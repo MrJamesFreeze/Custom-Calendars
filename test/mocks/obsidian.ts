@@ -47,6 +47,11 @@ export class App {}
 
 export class MarkdownView {}
 
+/** Two icons of Obsidian and one that another plugin added. */
+export const getIconIds = (): string[] => ["lucide-swords", "other-plugin", "lucide-chef-hat"];
+export const getIcon = (id: string): Element | null =>
+  ["swords", "chef-hat"].includes(id.replace(/^lucide-/, "")) ? document.createElementNS("http://www.w3.org/2000/svg", "svg") : null;
+
 /** The real one also ignores letter case. */
 export const parseFrontMatterEntry = (frontmatter: Record<string, unknown> | null, key: string): unknown => frontmatter?.[key] ?? null;
 

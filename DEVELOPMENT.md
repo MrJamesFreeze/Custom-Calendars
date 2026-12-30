@@ -127,6 +127,7 @@ src/ui/                  shared elements
   fit-days.ts            shorter weekdays and weather when days are narrow
   fit-text.ts            makes the font smaller so that the text does not wrap
   note-suggest.ts        note suggestions
+  icons.ts               drawing and choosing of icons built into Obsidian
   text-suggest.ts        suggestions of texts, such as aliases or headings of a note
   files.ts               saving a file for the user, and choosing one
   confirm-modal.ts       confirmation

@@ -4,10 +4,11 @@ import { moveItem } from "../core/editing";
 import { sameName, type UnknownCategory } from "./data";
 import { type CalendarEditor, row, subpage, TABLE } from "./page-parts";
 import { colorField, uniqueNameField } from "../ui/fields";
+import { iconField } from "../ui/icons";
 
 export function categoriesPage(editor: CalendarEditor): SettingDefinitionPage {
   const cal = editor.entry.calendar;
-  return subpage(editor, "Categories", "Kinds of events and their colors.", () => cal.categories.length, [
+  return subpage(editor, "Categories", "Kinds of events, their colors and icons.", () => cal.categories.length, [
     {
       type: "list",
       cls: TABLE,
@@ -26,6 +27,11 @@ export function categoriesPage(editor: CalendarEditor): SettingDefinitionPage {
         row(`Category ${i + 1}`, (setting) => {
           colorField(setting, { label: "Color" }, category.color, (value) => {
             category.color = value;
+            editor.changed();
+          });
+          iconField(editor.app, setting, { label: "Icon" }, category.icon, (icon) => {
+            if (icon === undefined) delete category.icon;
+            else category.icon = icon;
             editor.changed();
           });
           const problemWith = (value: string): string | undefined => {

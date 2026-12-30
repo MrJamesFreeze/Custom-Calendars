@@ -166,6 +166,8 @@ export interface MoonDef {
 export interface CategoryDef {
   name: string;
   color: string;
+  /** Name of an icon that is built into Obsidian. */
+  icon?: string;
 }
 
 export interface CalendarDef {

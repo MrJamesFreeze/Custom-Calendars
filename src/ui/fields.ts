@@ -189,24 +189,26 @@ export function selectField(
   return dropdown.selectEl;
 }
 
-/** A switch. It is not in a <label> like the other fields: a click would then get to it twice. */
+/** The place for a field that cannot be in a <label>, because a click would then get to it twice. */
+export function createField(setting: Setting, options: FieldOptions): HTMLElement {
+  const el = setting.controlEl.createDiv({ cls: "custom-calendars-field" });
+  if (options.wide === true) el.addClass("mod-wide");
+  el.createSpan({ cls: "custom-calendars-caption", text: options.label });
+  return el;
+}
+
 export function toggleField(
   setting: Setting,
   options: FieldOptions,
   value: boolean,
   apply: (value: boolean) => void,
 ): ToggleComponent {
-  const el = setting.controlEl.createDiv({ cls: "custom-calendars-field" });
-  el.createSpan({ cls: "custom-calendars-caption", text: options.label });
-  return new ToggleComponent(el.createDiv({ cls: "custom-calendars-cell" })).setValue(value).onChange(apply);
+  return new ToggleComponent(createField(setting, options).createDiv({ cls: "custom-calendars-cell" })).setValue(value).onChange(apply);
 }
 
 /** A text in a table that cannot be edited there, with the same header as the fields have. */
 export function textCell(setting: Setting, options: FieldOptions, text: string): void {
-  const el = setting.controlEl.createDiv({ cls: "custom-calendars-field" });
-  if (options.wide === true) el.addClass("mod-wide");
-  el.createSpan({ cls: "custom-calendars-caption", text: options.label });
-  el.createSpan({ cls: "custom-calendars-cell", text });
+  createField(setting, options).createSpan({ cls: "custom-calendars-cell", text });
 }
 
 /** Short text between fields, for example a unit ("days"). */

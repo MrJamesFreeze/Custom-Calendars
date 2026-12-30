@@ -130,6 +130,38 @@ body > .custom-calendars-hidden {
   font-size: var(--font-ui-small);
 }
 
+/* Icons that the user chose, for example for categories */
+.custom-calendars-icon {
+  --icon-size: 1em;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Closer to the name of an event than other things in its line */
+.custom-calendars-event > .custom-calendars-icon {
+  margin-inline-end: calc(-1 * var(--size-4-1));
+}
+
+/* In a line of text, such as the category in the day view */
+.custom-calendars-event-category > .custom-calendars-icon {
+  margin-inline-end: var(--size-2-2);
+  vertical-align: -0.125em;
+}
+
+.custom-calendars-icon-suggestion {
+  --icon-size: var(--icon-m);
+
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+}
+
+.custom-calendars-no-icon {
+  color: var(--text-faint);
+}
+
 .custom-calendars-unit {
   align-self: center;
   color: var(--text-muted);

@@ -12,7 +12,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
 - **A day in detail.** Date, season, weather, moon phases and events of the selected day.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
-- **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition, and categories with their own colors.
+- **A form instead of typing.** Add and edit events in a form, with multi-day events, repetition, and categories with their own colors and icons.
 - **The current date of your world.** Move it as the story goes on.
 
 ## Installation
@@ -176,6 +176,10 @@ event:
 - Without `calendar`, the event is not shown in any calendar and its label in the note has a warning. Select the label to choose a calendar.
 - `heading` is a heading in the same note where the note opens. Without it, the note opens at the beginning.
 - `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
+
+### Categories
+
+Every calendar has its own, on the **Categories** page in its settings. A category has a color and can have an icon, which you choose from the ones built into Obsidian. The icon is shown before the name of an event in a calendar, next to the category in the day view, and on the label in the note.
 
 When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
 
