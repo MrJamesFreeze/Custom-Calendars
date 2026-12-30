@@ -158,6 +158,37 @@ body > .custom-calendars-hidden {
   gap: var(--size-4-3);
 }
 
+/* Tags in one field, in the colors that tags have in a note. In a narrow window, the field is below the description. */
+.custom-calendars-tags {
+  flex-wrap: wrap;
+}
+
+.custom-calendars-tags > .setting-item-info,
+.custom-calendars-tags > .setting-item-control {
+  flex: 1 1 40%;
+  min-width: min(14em, 100%);
+}
+
+.custom-calendars-tags .multi-select-container {
+  align-items: center;
+  min-width: 0;
+}
+
+.custom-calendars-tags .multi-select-pill {
+  --pill-color: var(--tag-color);
+  --pill-color-hover: var(--tag-color-hover);
+  --pill-color-remove: var(--tag-color);
+  --pill-color-remove-hover: var(--tag-color-hover);
+  --pill-background: var(--tag-background);
+  --pill-background-hover: var(--tag-background-hover);
+  --pill-border-color: var(--tag-border-color);
+  --pill-border-color-hover: var(--tag-border-color-hover);
+  --pill-border-width: var(--tag-border-width);
+  --pill-padding-x: var(--tag-padding-x);
+  --pill-padding-y: var(--tag-padding-y);
+  --pill-radius: var(--tag-radius);
+}
+
 .custom-calendars-no-icon {
   color: var(--text-faint);
 }

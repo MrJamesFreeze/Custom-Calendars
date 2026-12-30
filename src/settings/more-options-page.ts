@@ -1,17 +1,24 @@
-import type { SettingDefinitionPage } from "obsidian";
+import type { App, SettingDefinitionPage } from "obsidian";
 import { UNITS } from "../core/weather-format";
 import { EVENTS_PER_DAY, type MoonInfo } from "./data";
+import { tagField } from "../ui/tag-field";
 
 export const EVENTS_PER_DAY_KEY = "calendarView/eventsPerDay";
 export const MOON_INFO_KEY = "dayView/moonInfo";
 export const TEMPERATURE_KEY = "temperatureUnit";
 
+/** Hidden tags are not a control of Obsidian, so the page needs to read and save them by itself. */
+export interface HiddenTags {
+  get: () => readonly string[];
+  set: (tags: string[]) => void;
+}
+
 /** Options shared by all calendars that are changed once at most. On a page of their own they do not distract from the calendars. */
-export function moreOptionsPage(): SettingDefinitionPage {
+export function moreOptionsPage(app: App, hiddenTags: HiddenTags): SettingDefinitionPage {
   return {
     type: "page",
     name: "More options",
-    desc: "Events per day, moon phases and the temperature unit.",
+    desc: "Events per day, moon phases, the temperature unit and hidden tags.",
     items: [
       {
         type: "group",
@@ -51,6 +58,17 @@ export function moreOptionsPage(): SettingDefinitionPage {
               key: TEMPERATURE_KEY,
               options: Object.fromEntries(Object.entries(UNITS).map(([unit, { name, symbol }]) => [unit, `${name} (${symbol})`])),
             },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Events",
+        items: [
+          {
+            name: "Hidden tags",
+            desc: "Events from notes with these tags do not appear in the calendar view and in the day view. A tag hides the tags nested in it too. Calendars in bases still show these events.",
+            render: (setting) => tagField(app, setting, hiddenTags.get(), (tags) => hiddenTags.set(tags)),
           },
         ],
       },

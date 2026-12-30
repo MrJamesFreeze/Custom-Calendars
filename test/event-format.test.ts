@@ -86,6 +86,7 @@ describe("renames", () => {
     calendarView: { eventsPerDay: 3 },
     dayView: { moonInfo: "beside" },
     temperatureUnit: "celsius",
+    hiddenTags: [],
   });
 
   it("finds nothing when only case or order changed, or something was added or deleted", () => {

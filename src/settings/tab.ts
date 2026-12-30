@@ -94,7 +94,13 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
         desc: "Where the event form creates new notes. Leave empty for the same place as other new notes. Events added from a base ignore this and go where the filters of the base expect them.",
         control: { type: "folder", key: EVENT_FOLDER_KEY },
       },
-      moreOptionsPage(), // above the list, a long one would hide it
+      moreOptionsPage(this.app, {
+        get: () => this.customCalendars.settings.hiddenTags,
+        set: (tags) => {
+          this.customCalendars.settings.hiddenTags = tags;
+          this.changed();
+        },
+      }), // above the list, a long one would hide it
       {
         type: "list",
         heading: "Calendars",
@@ -229,7 +235,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
       unknownCategories: () => {
         const { settings, eventIndex } = this.customCalendars;
         if (calendarProblems(settings, entry).length > 0) return []; // events cannot be read with a broken calendar
-        return unknownCategories(entry.calendar, eventIndex.get(entry).map((event) => event.entry));
+        return unknownCategories(entry.calendar, eventIndex.getAll(entry).map((event) => event.entry));
       },
       removeFromNotes: (category) => offerCategoryRemoval(this.app, this.customCalendars.settings, entry, category),
       changed: () => this.changed(),

@@ -29,6 +29,7 @@ const withCalendars = (): CustomCalendarsSettings => ({
   calendarView: { eventsPerDay: 5 },
   dayView: { moonInfo: "tooltip" },
   temperatureUnit: "fahrenheit",
+  hiddenTags: ["session"],
 });
 
 describe("loading settings", () => {
@@ -109,6 +110,12 @@ describe("loading settings", () => {
     const icons = ["swords", "", 5, undefined];
     const categories = icons.map((icon, i) => ({ name: `Category ${i}`, color: "#112233", icon }));
     expect(normalizeCalendar({ ...greyhawk, categories })?.categories.map((c) => c.icon)).toEqual(["swords", undefined, undefined, undefined]);
+  });
+
+  it("reads hidden tags from an older or damaged file", () => {
+    expect(normalizeSettings({}).hiddenTags).toEqual([]);
+    expect(normalizeSettings({ hiddenTags: "session" }).hiddenTags).toEqual([]);
+    expect(normalizeSettings({ hiddenTags: ["session", "", 5] }).hiddenTags).toEqual(["session"]);
   });
 
   it("recognizes a category that the calendar does not have", () => {

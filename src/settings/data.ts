@@ -66,6 +66,8 @@ export interface CustomCalendarsSettings {
   calendarView: CalendarViewSettings;
   dayView: DayViewSettings;
   temperatureUnit: TemperatureUnit;
+  /** Events from notes with these tags are not in the calendar view and in the day view. Without "#". */
+  hiddenTags: string[];
 }
 
 const DEFAULT_EVENT_PROPERTY = "event";
@@ -80,6 +82,7 @@ export function defaultSettings(): CustomCalendarsSettings {
     calendarView: { eventsPerDay: EVENTS_PER_DAY.default },
     dayView: { moonInfo: "beside" },
     temperatureUnit: "celsius",
+    hiddenTags: [],
   };
 }
 
@@ -239,6 +242,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
   if (isRecord(raw.calendarView)) settings.calendarView.eventsPerDay = toEventsPerDay(raw.calendarView.eventsPerDay);
   if (isRecord(raw.dayView) && raw.dayView.moonInfo === "tooltip") settings.dayView.moonInfo = "tooltip";
   if (isTemperatureUnit(raw.temperatureUnit)) settings.temperatureUnit = raw.temperatureUnit;
+  if (Array.isArray(raw.hiddenTags)) settings.hiddenTags = raw.hiddenTags.filter((tag): tag is string => typeof tag === "string" && tag !== "");
   const usedIds = new Set<string>();
   for (const item of records(raw.calendars)) {
     const calendar = normalizeCalendar(item.calendar);

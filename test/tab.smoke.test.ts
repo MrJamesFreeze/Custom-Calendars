@@ -33,6 +33,7 @@ function twoCalendars(): CustomCalendarsSettings {
     calendarView: { eventsPerDay: 3 },
     dayView: { moonInfo: "beside" },
     temperatureUnit: "celsius",
+    hiddenTags: [],
   };
 }
 
@@ -43,7 +44,7 @@ function must<T>(value: T | undefined | null, what = "value"): T {
 
 function open(settings: CustomCalendarsSettings = twoCalendars()) {
   const events: { entry: { category?: string } }[] = [];
-  const plugin = { settings, eventIndex: { get: () => events, onChange: vi.fn() }, registerEvent: vi.fn(), requestSave: vi.fn(), saveNow: vi.fn(() => Promise.resolve()), settingsClosed: vi.fn() };
+  const plugin = { settings, eventIndex: { getAll: () => events, onChange: vi.fn() }, registerEvent: vi.fn(), requestSave: vi.fn(), saveNow: vi.fn(() => Promise.resolve()), settingsClosed: vi.fn() };
   const tab = new CustomCalendarsSettingTab(new App() as never, plugin as never);
   tab.update();
 
@@ -359,6 +360,54 @@ it("lets the day view show moon phases in tooltips", () => {
   expect(t.plugin.requestSave).toHaveBeenCalled();
 });
 
+describe("hidden tags", () => {
+  const draw = (hiddenTags: string[]) => {
+    const t = open({ ...twoCalendars(), hiddenTags });
+    const { setting } = render(must(t.moreOptions().find((d) => d.heading === "Events")?.items?.[0]));
+    const input = must(setting.controlEl.querySelector<HTMLElement>(".multi-select-input"));
+    const press = (key: string): boolean => input.dispatchEvent(new KeyboardEvent("keydown", { key }));
+    const type = (text: string): void => {
+      input.textContent = text;
+      input.dispatchEvent(new Event("input"));
+    };
+    const pills = (): string[] => [...setting.controlEl.querySelectorAll(".multi-select-pill")].map((el) => el.textContent);
+    return { t, setting, input, press, type, pills };
+  };
+
+  it("finishes a tag with Enter, a comma, a space or by leaving the field", () => {
+    const { t, input, press, type, pills } = draw([]);
+    type("#session");
+    expect(t.settings.hiddenTags).toEqual([]); // still being typed
+    press("Enter");
+    type("tabbed");
+    press("Tab");
+    type("secret,");
+    type("npc ");
+    type("lore/old");
+    input.dispatchEvent(new Event("blur"));
+    expect(t.settings.hiddenTags).toEqual(["session", "tabbed", "secret", "npc", "lore/old"]);
+    expect(pills()).toEqual(t.settings.hiddenTags);
+    expect(input.textContent).toBe("");
+    expect(t.plugin.requestSave).toHaveBeenCalledTimes(5);
+  });
+
+  it("takes several pasted tags and no tag twice", () => {
+    const { t, type } = draw(["session"]);
+    type("#Session, #secret #SECRET");
+    expect(t.settings.hiddenTags).toEqual(["session", "secret"]);
+  });
+
+  it("removes a tag with its cross, and the last one with Backspace", () => {
+    const { t, setting, press, type, pills } = draw(["session", "secret", "npc"]);
+    must(setting.controlEl.querySelector<HTMLElement>(".multi-select-pill-remove-button")).click();
+    expect(t.settings.hiddenTags).toEqual(["secret", "npc"]);
+    press("Backspace");
+    expect(pills()).toEqual(["secret"]);
+    type("n");
+    press("Backspace"); // deletes the letter, not a tag
+    expect(t.settings.hiddenTags).toEqual(["secret"]);
+  });
+});
 describe("calendar page", () => {
   it("shows the current date, era names and counts without opening the pages", () => {
     const t = open();

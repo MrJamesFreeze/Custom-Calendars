@@ -128,6 +128,7 @@ src/ui/                  shared elements
   fit-text.ts            makes the font smaller so that the text does not wrap
   note-suggest.ts        note suggestions
   icons.ts               drawing and choosing of icons built into Obsidian
+  tag-field.ts           several tags in one field, like the property with tags
   text-suggest.ts        suggestions of texts, such as aliases or headings of a note
   files.ts               saving a file for the user, and choosing one
   confirm-modal.ts       confirmation
@@ -135,7 +136,7 @@ src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
   calendar-page.ts       page of a calendar with its name, current date and links to subpages
   *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather, categories
-  more-options-page.ts   page with options for all calendars: events per day, moon phases, temperature unit
+  more-options-page.ts   page with options for all calendars: events per day, moon phases, temperature unit, hidden tags
   page-parts.ts          what the pages have in common
   month-years-modal.ts   window with the years in which a month exists, and its leap days
   phases-modal.ts        window with the uneven or custom phases of one moon
@@ -153,6 +154,7 @@ src/core/                pure calendar logic, without Obsidian
   weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2")
   heading-at.ts          the heading that a line of a note belongs to
+  tags.ts                comparing tags of notes, including nested ones
   editing.ts             adding, moving and deleting items, including rewriting the references to them
 src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Exandria, Tamriel); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian

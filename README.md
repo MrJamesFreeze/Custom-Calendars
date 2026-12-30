@@ -93,6 +93,7 @@ They are in **Settings → Custom Calendars → More options**.
 
 - **Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
 - **Moon phases** moves the names and phases of moons in the day view to tooltips, which helps when a world has many of them.
+- **Hidden tags** keep events of some notes out of the calendar view and the day view, for example session notes or secrets of the game master. A tag hides the tags nested in it too, so `session` also hides `session/greyhawk`. Calendars in bases still show these events, because a base has filters of its own.
 
 ## Weather
 

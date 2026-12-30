@@ -1,4 +1,5 @@
-import { type App, type CachedMetadata, Component, type EventRef, Events, debounce, parseFrontMatterEntry } from "obsidian";
+import { type App, type CachedMetadata, Component, type EventRef, Events, debounce, getAllTags, parseFrontMatterEntry } from "obsidian";
+import { hasTag } from "../core/tags";
 import type { CalendarEntry, CustomCalendarsSettings } from "../settings/data";
 import { type CalendarEvent, collectEvents } from "./collect-events";
 
@@ -10,9 +11,9 @@ import { type CalendarEvent, collectEvents } from "./collect-events";
  */
 export class EventIndex extends Component {
   private readonly events = new Events();
-  private readonly cache = new Map<string, CalendarEvent[]>();
+  private readonly cache = new Map<string, { all: CalendarEvent[]; visible: CalendarEvent[] }>();
 
-  /** What the event property contains in every note that has it, as text. Undefined until someone asks for events. */
+  /** What the event property contains in every note that has it, and whether the note is hidden, as text. Undefined until someone asks for events. */
   private contents: Map<string, string> | undefined;
 
   /** During bulk changes (sync, app start) the views are redrawn once, not after every note. */
@@ -60,12 +61,23 @@ export class EventIndex extends Component {
     this.contents = undefined;
   }
 
+  /** Events for the views, without those from notes with a hidden tag. */
   get(calendar: CalendarEntry): CalendarEvent[] {
+    return this.collect(calendar).visible;
+  }
+
+  /** The hidden ones too. */
+  getAll(calendar: CalendarEntry): CalendarEvent[] {
+    return this.collect(calendar).all;
+  }
+
+  private collect(calendar: CalendarEntry): { all: CalendarEvent[]; visible: CalendarEvent[] } {
     const cached = this.cache.get(calendar.id);
     if (cached !== undefined) return cached;
     this.contents ??= this.readContents();
-    const { events } = collectEvents(this.app, this.settings(), calendar, this.app.vault.getMarkdownFiles());
-    events.sort((a, b) => a.name.localeCompare(b.name));
+    const { events: all } = collectEvents(this.app, this.settings(), calendar, this.app.vault.getMarkdownFiles());
+    all.sort((a, b) => a.name.localeCompare(b.name));
+    const events = { all, visible: all.filter(({ file }) => !this.isHidden(this.app.metadataCache.getFileCache(file))) };
     this.cache.set(calendar.id, events);
     return events;
   }
@@ -94,6 +106,11 @@ export class EventIndex extends Component {
 
   private contentOf(metadata: CachedMetadata | null): string | undefined {
     const value: unknown = parseFrontMatterEntry(metadata?.frontmatter, this.settings().eventProperty);
-    return value === undefined || value === null ? undefined : JSON.stringify(value);
+    return value === undefined || value === null ? undefined : JSON.stringify([value, this.isHidden(metadata)]);
+  }
+
+  private isHidden(metadata: CachedMetadata | null): boolean {
+    const { hiddenTags } = this.settings();
+    return metadata !== null && hiddenTags.length > 0 && hasTag(getAllTags(metadata) ?? [], hiddenTags);
   }
 }

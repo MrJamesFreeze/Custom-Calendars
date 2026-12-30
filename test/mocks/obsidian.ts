@@ -47,10 +47,23 @@ export class App {}
 
 export class MarkdownView {}
 
+export class Component {
+  registerEvent(): void {}
+}
+
+/** Suggestions need a real window, so a test only types into the field. */
+export class AbstractInputSuggest {
+  constructor(_app: App, _inputEl: HTMLElement) {}
+}
+
+export const setIcon = (): void => {};
+
 /** Two icons of Obsidian and one that another plugin added. */
 export const getIconIds = (): string[] => ["lucide-swords", "other-plugin", "lucide-chef-hat"];
 export const getIcon = (id: string): Element | null =>
   ["swords", "chef-hat"].includes(id.replace(/^lucide-/, "")) ? document.createElementNS("http://www.w3.org/2000/svg", "svg") : null;
+
+export const getAllTags = ({ tags = [] }: { tags?: { tag: string }[] }): string[] => tags.map(({ tag }) => tag);
 
 /** The real one also ignores letter case. */
 export const parseFrontMatterEntry = (frontmatter: Record<string, unknown> | null, key: string): unknown => frontmatter?.[key] ?? null;
@@ -225,6 +238,7 @@ type Callback<T> = (component: T) => unknown;
 export class Setting {
   settingEl: HTMLElement;
   controlEl: HTMLElement;
+  nameEl = document.createElement("div");
   descEl: HTMLElement;
   nameText = "";
   descText = "";
