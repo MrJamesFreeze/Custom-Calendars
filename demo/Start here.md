@@ -70,6 +70,17 @@ Every day has its weather, generated from the season. The blizzard on Needfest 3
 2. Select the pencil on any day to set its weather, or to return a day to the generated one.
 3. The numbers of every season, and the seed that all the weather comes from, are in the settings of the calendar on the page **Weather**.
 
+## Trips to other landscapes
+
+The party of *Shadows over Greyhawk* sets out on Fireseek 13: three days up to the mountains, two days there, a teleport to a desert, and back home.
+
+1. Select Fireseek 13 and go on day by day. The day view says where the party is, and it gets colder on the way to the mountains.
+2. Select the map icon next to the weather and make the stay in the mountains longer. Everything after it moves.
+3. Select the name of the campaign above the weather and choose *Harbor Nights*. That party went to the coast and has no plans to leave. Its icon is now the first one on Fireseek 11, where both campaigns have a session.
+4. In the same menu, turn off **Show sessions of all campaigns**, and the day view leaves out sessions of the other one. Or choose **No campaign**, and the weather is the default one everywhere.
+5. Select the map icon on any other day to plan a trip of your own.
+6. The landscapes are on the page **Weather** in the settings of the calendar. Change them, or add your own.
+
 ## Seasons and moons
 
 - The colored lines above the days are seasons. Spring begins on Readying 4.

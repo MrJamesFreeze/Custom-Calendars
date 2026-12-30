@@ -219,12 +219,51 @@
           {
             "name": "Shadows over Greyhawk",
             "color": "#c792ea",
-            "icon": "moon-star"
+            "icon": "moon-star",
+            "current": true,
+            "trips": [
+              {
+                "start": {
+                  "year": 576,
+                  "month": 2,
+                  "day": 13
+                },
+                "legs": [
+                  {
+                    "landscape": "Mountains",
+                    "travel": 3,
+                    "stay": 2
+                  },
+                  {
+                    "landscape": "Desert",
+                    "travel": 0,
+                    "stay": 4
+                  }
+                ],
+                "back": 2
+              }
+            ]
           },
           {
             "name": "Harbor Nights",
             "color": "#f0a04b",
-            "icon": "ship"
+            "icon": "ship",
+            "trips": [
+              {
+                "start": {
+                  "year": 576,
+                  "month": 2,
+                  "day": 11
+                },
+                "legs": [
+                  {
+                    "landscape": "Coast",
+                    "travel": 1
+                  }
+                ],
+                "back": 0
+              }
+            ]
           }
         ]
       }
