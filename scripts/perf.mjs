@@ -10,6 +10,7 @@ import { join } from "node:path";
 const NOTES = 1500; // more would mostly measure how Obsidian reads them
 const EVENTS = 800; // half of them repeat
 const LEAP_EVENTS = 400; // all of them repeat, in a calendar with leap years, which takes the most computing
+const SESSIONS = 300; // of four campaigns, the rest of the notes
 const PORT = 9444;
 const PLUGIN = "custom-calendars";
 
@@ -48,13 +49,18 @@ function createVault(root) {
     const lines = [`tags: [t${i % 50}]`, `status: ${i % 3}`];
     if (i < EVENTS) {
       const date = { year: 990 + (i % 8), month: 1 + (i % 16), day: 1 + (i % 7) };
-      lines.push("event:", `  - date: { year: ${date.year}, month: ${date.month}, day: ${date.day} }`, "    calendar: Greyhawk");
+      lines.push("event:", `  - date: { year: ${date.year}, month: ${date.month}, day: ${date.day} }`, "    calendar: Greyhawk", `    category: Category ${i % 5}`);
       if (i % 5 === 0) lines.push(`    end: { year: ${date.year}, month: ${date.month}, day: 7 }`);
       else if (i % 2 === 0) lines.push(`    repeat: { every: ${1 + (i % 4)}, unit: ${["day", "week", "month", "year"][(i / 2) % 4]} }`);
     }
     if (i >= EVENTS && i < EVENTS + LEAP_EVENTS) {
       lines.push("event:", `  - date: { year: ${2018 + (i % 8)}, month: ${1 + (i % 12)}, day: ${1 + (i % 28)} }`, "    calendar: Gregorian");
       lines.push(`    repeat: { every: ${1 + (i % 3)}, unit: ${["day", "week", "month", "year"][i % 4]} }`);
+    }
+    if (i >= NOTES - SESSIONS) {
+      const date = { year: 990 + (i % 8), month: 1 + (i % 16), day: 1 + (i % 5) };
+      lines.push("event:", `  - date: { year: ${date.year}, month: ${date.month}, day: ${date.day} }`, "    calendar: Greyhawk");
+      lines.push(`    end: { year: ${date.year}, month: ${date.month}, day: ${date.day + 2} }`, `    campaign: Campaign ${i % 4}`);
     }
     writeFileSync(join(folder, `Note ${i}.md`), `---\n${lines.join("\n")}\n---\nText of note ${i} with a [[Note ${(i * 7) % NOTES}]].\n`);
   }
@@ -137,11 +143,15 @@ async function measure({ send, run }) {
     const plugin = app.plugins.plugins[id];
     const months = [7, 28, 28, 28, 7, 28, 28, 28, 7, 28, 28, 28, 7, 28, 28, 28].map((length, i) => ({ name: `Month ${i + 1}`, length }));
     const seasons = [3, 5, 9, 13, 16].map((month, i) => ({ name: `Season ${i}`, color: "#7dba84", month, day: 4 }));
+    const groups = (name, icons) => icons.map((icon, i) => ({ name: `${name} ${i}`, color: "#4c9fd1", icon }));
     const moon = { cycle: 28, offset: 3, faceColor: "#ffffff", shadowColor: "#000000" };
     plugin.settings.calendars.push({
       id: "g",
       calendar: {
-        name: "Greyhawk", months, seasons, categories: [], moons: [{ ...moon, name: "Luna" }, { ...moon, name: "Celene", cycle: 91 }],
+        name: "Greyhawk", months, seasons,
+        categories: groups("Category", ["swords", "church", "footprints", "store", "crown"]),
+        campaigns: groups("Campaign", ["dices", "ship", "moon-star", "scroll"]),
+        moons: [{ ...moon, name: "Luna" }, { ...moon, name: "Celene", cycle: 91 }],
         weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}`, abbr: "" })), weekRestartsEachMonth: true, firstWeekday: 0,
         eras: [{ name: "Common Year", format: "CY {{year}}" }], current: { year: 996, month: 2, day: 19 },
         weather: {
@@ -154,12 +164,13 @@ async function measure({ send, run }) {
     plugin.settings.calendars.push({
       id: "leap",
       calendar: {
-        name: "Gregorian", seasons: [], categories: [], moons: [], weekRestartsEachMonth: false, firstWeekday: 1,
+        name: "Gregorian", seasons: [], categories: [], campaigns: [], moons: [], weekRestartsEachMonth: false, firstWeekday: 1,
         months: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map((length, i) => ({ name: `Month ${i + 1}`, length, ...(i === 1 ? { leap } : {}) })),
         weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}`, abbr: "" })),
         eras: [{ name: "Anno Domini", format: "{{year}} AD" }], current: { year: 2024, month: 2, day: 29 },
       },
     });
+    plugin.settings.hiddenTags = ["t7", "secret"];
     plugin.settings.defaultCalendarId = "g";
     plugin.requestSave();
     app.workspace.leftSplit.collapse();
@@ -302,7 +313,7 @@ try {
   const isMain = (target) => target.type === "page" && target.url.startsWith("app://obsidian.md/index.html");
   const target = await until("the window of Obsidian", async () => (await json("list")).find(isMain));
   const results = await measure(await connect(target.webSocketDebuggerUrl));
-  console.log(`${NOTES} notes, ${EVENTS + LEAP_EVENTS} events`);
+  console.log(`${NOTES} notes, ${EVENTS + LEAP_EVENTS} events, ${SESSIONS} sessions`);
   for (const [name, limit] of Object.entries(LIMITS)) {
     const value = results[name];
     const ok = value <= limit;

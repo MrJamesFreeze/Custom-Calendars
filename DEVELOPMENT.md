@@ -63,7 +63,7 @@ After building, turn the plugin off and on in Obsidian to load the new version.
 
 ## Performance
 
-`npm run perf` starts a separate Obsidian with a temporary vault of 1500 notes and 1200 events and measures how long the views take to draw, whether writing in a note freezes anything, and what stays in the memory. It takes about a minute, needs a fresh `npm run build`, and does not touch your vaults. When something is over its limit, it ends with an error; the limits are at the top of `scripts/perf.mjs`.
+`npm run perf` starts a separate Obsidian with a temporary vault of 1500 notes with 1200 events and 300 sessions and measures how long the views take to draw, whether writing in a note freezes anything, and what stays in the memory. It takes about a minute, needs a fresh `npm run build`, and does not touch your vaults. When something is over its limit, it ends with an error; the limits are at the top of `scripts/perf.mjs`.
 
 Run it before every major or minor version, not before a patch. A limit should be raised only on purpose, with a reason in the commit.
 
