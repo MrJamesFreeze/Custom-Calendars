@@ -36,7 +36,7 @@
   overflow: hidden;
   width: 1px;
   height: 1px;
-  clip-path: inset(50%);
+  opacity: 0;
   white-space: nowrap;
 }
 
@@ -50,7 +50,7 @@
   position: static;
   width: auto;
   height: auto;
-  clip-path: none;
+  opacity: 1;
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
 }
@@ -74,7 +74,7 @@
 }
 
 /* Fixed column widths, so that columns line up even in rows where the label is not visible. */
-.custom-calendars-table .custom-calendars-field:has(> input[type="color"]) {
+.custom-calendars-table .custom-calendars-field.mod-color {
   flex: none;
   width: 3em;
 }
@@ -104,7 +104,7 @@
     position: static;
     width: auto;
     height: auto;
-    clip-path: none;
+    opacity: 1;
     color: var(--text-muted);
     font-size: var(--font-ui-smaller);
   }
@@ -713,7 +713,7 @@ body > .custom-calendars-hidden {
   }
 
   /* The bar belongs to its first day, which should not light up when the mouse is over the bar elsewhere. */
-  .mod-names .custom-calendars-day:has(.custom-calendars-event:hover) {
+  .mod-names .custom-calendars-day.is-under-event:hover {
     background-color: transparent;
   }
 }
@@ -772,7 +772,7 @@ body > .custom-calendars-hidden {
      texts in .custom-calendars-widest, which are the same in all weeks. */
   .mod-week .custom-calendars-week {
     grid-template-columns: 2px max-content minmax(0, 1fr);
-    column-gap: var(--size-4-2);
+    gap: var(--size-2-1) var(--size-4-2);
   }
 
   .mod-week .custom-calendars-week.mod-head,
@@ -786,12 +786,18 @@ body > .custom-calendars-hidden {
   .mod-week .custom-calendars-day {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: 2px 4em minmax(0, 1fr); /* for an older Obsidian installer without subgrid */
     grid-template-columns: subgrid;
     grid-template-rows: auto 1fr; /* many events stretch only the second row, so the weather stays below the number */
-    column-gap: var(--size-4-2);
+    gap: 0 var(--size-4-2);
     min-height: 2.4em;
     padding: var(--size-2-2);
+  }
+
+  /* An older installer of Obsidian */
+  @supports not (grid-template-columns: subgrid) {
+    .mod-week .custom-calendars-day {
+      grid-template-columns: 2px 4em minmax(0, 1fr);
+    }
   }
 
   .custom-calendars-grid.mod-week.mod-seasons .custom-calendars-day::before {
@@ -871,7 +877,7 @@ body > .custom-calendars-hidden {
   .mod-week .custom-calendars-day {
     display: grid;
     grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; /* the number, sessions and the weather */
-    column-gap: var(--size-2-2);
+    gap: 0 var(--size-2-2);
     align-content: start;
   }
 

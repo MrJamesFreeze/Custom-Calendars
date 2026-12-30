@@ -34,4 +34,9 @@ export default defineConfig(
     },
   },
   ...obsidianmd.configs.recommended,
+  {
+    // The review of the Obsidian directory checks this too, but the recommended rules leave it out.
+    files: ['src/**/*.ts'],
+    rules: { '@typescript-eslint/no-misused-promises': 'error' },
+  },
 );

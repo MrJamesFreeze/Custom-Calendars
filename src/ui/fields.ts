@@ -172,7 +172,9 @@ function numberHint({ integer, min, max }: NumberFieldOptions): string {
 }
 
 export function colorField(setting: Setting, options: FieldOptions, value: string, apply: (value: string) => void): void {
-  new ColorComponent(createFieldEl(setting, options)).setValue(value).onChange(apply);
+  const el = createFieldEl(setting, options);
+  el.addClass("mod-color");
+  new ColorComponent(el).setValue(value).onChange(apply);
 }
 
 /** Selection from a list. Works with the position of the item, from 0. */
@@ -184,7 +186,10 @@ export function selectField(
   apply: (index: number) => void,
 ): HTMLSelectElement {
   const dropdown = new DropdownComponent(createFieldEl(setting, options));
-  labels.forEach((label, i) => dropdown.addOption(String(i), displayName(label)));
+  // In braces, so that it returns nothing: components of Obsidian have a method "then" and look like promises.
+  labels.forEach((label, i) => {
+    dropdown.addOption(String(i), displayName(label));
+  });
   dropdown.setValue(String(selected)).onChange((value) => apply(Number(value)));
   return dropdown.selectEl;
 }

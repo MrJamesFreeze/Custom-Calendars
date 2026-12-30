@@ -196,12 +196,18 @@ export class CalendarGrid {
     this.drawMore(list, cell, hidden);
   }
 
-  /** With the mouse over one part of an event, all its parts light up, even in other weeks. */
+  /**
+   * With the mouse over one part of an event, all its parts light up, even in other weeks. The day under it must not:
+   * a bar belongs to its first day, but the mouse may be over another one.
+   */
   private hoverTogether(el: HTMLElement, occurrence: string): void {
     const parts = this.parts.get(occurrence) ?? [];
     parts.push(el);
     this.parts.set(occurrence, parts);
-    const light = (on: boolean) => (): void => parts.forEach((part) => part.toggleClass("is-hovered", on));
+    const light = (on: boolean) => (): void => {
+      for (const part of parts) part.toggleClass("is-hovered", on);
+      el.closest<HTMLElement>(".custom-calendars-day")?.toggleClass("is-under-event", on);
+    };
     el.addEventListener("mouseenter", light(true));
     el.addEventListener("mouseleave", light(false));
   }
