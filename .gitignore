@@ -18,5 +18,13 @@ build
 # obsidian
 data.json
 
+# The demo vault: only its notes and settings, npm run build puts the plugin there
+!demo/.obsidian/plugins/custom-calendars/data.json
+demo/.obsidian/plugins/custom-calendars/main.js
+demo/.obsidian/plugins/custom-calendars/manifest.json
+demo/.obsidian/plugins/custom-calendars/styles.css
+demo/.obsidian/workspace*.json
+demo/.trash
+
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

@@ -41,6 +41,8 @@ TypeScript, esbuild, ESLint, Vitest and the Obsidian types are not installed sep
 4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (for example Gregorian or Greyhawk).
 5. Create a new base. Click the name of the view in it, choose to configure the view and select Custom calendar as the Layout. Add an event with the plus button at the top right.
 
+The repository also has a vault with a sample campaign in the `demo` folder. `npm run build` and `npm run dev` put the plugin into it, so after a build, open the folder as a vault and trust its author. Its settings are in the repository, so check what you commit after playing with them.
+
 ## Changing the code
 
 In the folder of the plugin:
@@ -159,6 +161,7 @@ src/core/                pure calendar logic, without Obsidian
 src/presets/             blank calendar and presets (Gregorian, Greyhawk, Faerûn, Eberron, Krynn, Exandria, Tamriel); the list of presets is in index.ts
 scripts/perf.mjs         performance check in a real Obsidian
 scripts/release-notes.mjs   checks the version of a release and takes its description from the changelog
+demo/                    vault with a sample campaign, the built plugin in it is not in the repository
 test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidian,
                          test/greyhawk-campaign.ts is the Greyhawk preset in a running campaign
 ```

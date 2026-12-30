@@ -14,9 +14,19 @@ const prod = process.argv[2] === 'production';
 // The build folder contains everything that Obsidian needs, so it can be copied to a vault as it is.
 // Nothing is ever deleted from it: a vault may link to the folder, and then the plugin keeps its data.json there.
 const outDir = 'build';
-const copyStaticFile = (file) => copyFileSync(file, `${outDir}/${file}`);
+// The demo vault gets the same files, so that it always has the plugin from the last build.
+const demoDir = 'demo/.obsidian/plugins/custom-calendars';
+const outDirs = [outDir, demoDir];
+const copyStaticFile = (file) => outDirs.forEach((dir) => copyFileSync(file, `${dir}/${file}`));
+const copyToDemo = {
+  name: 'copy-to-demo',
+  setup: (build) =>
+    build.onEnd(({ errors }) => {
+      if (errors.length === 0) copyFileSync(`${outDir}/main.js`, `${demoDir}/main.js`);
+    }),
+};
 
-mkdirSync(outDir, { recursive: true });
+for (const dir of outDirs) mkdirSync(dir, { recursive: true });
 for (const file of ['manifest.json', 'styles.css']) {
   copyStaticFile(file);
   // esbuild only watches the source code, these two files have to be watched separately.
@@ -52,6 +62,7 @@ const context = await esbuild.context({
   treeShaking: true,
   outfile: `${outDir}/main.js`,
   minify: prod,
+  plugins: [copyToDemo],
 });
 
 if (prod) {

@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "calendars": [
+    {
+      "id": "10641827-4f7a-44a4-baab-025afd14f10c",
+      "calendar": {
+        "name": "Greyhawk",
+        "weekdays": [
+          {
+            "name": "Starday",
+            "abbr": ""
+          },
+          {
+            "name": "Sunday",
+            "abbr": ""
+          },
+          {
+            "name": "Moonday",
+            "abbr": ""
+          },
+          {
+            "name": "Godsday",
+            "abbr": ""
+          },
+          {
+            "name": "Waterday",
+            "abbr": ""
+          },
+          {
+            "name": "Earthday",
+            "abbr": ""
+          },
+          {
+            "name": "Freeday",
+            "abbr": ""
+          }
+        ],
+        "weekRestartsEachMonth": true,
+        "firstWeekday": 0,
+        "months": [
+          {
+            "name": "Needfest",
+            "length": 7
+          },
+          {
+            "name": "Fireseek",
+            "length": 28
+          },
+          {
+            "name": "Readying",
+            "length": 28
+          },
+          {
+            "name": "Coldeven",
+            "length": 28
+          },
+          {
+            "name": "Growfest",
+            "length": 7
+          },
+          {
+            "name": "Planting",
+            "length": 28
+          },
+          {
+            "name": "Flocktime",
+            "length": 28
+          },
+          {
+            "name": "Wealsun",
+            "length": 28
+          },
+          {
+            "name": "Richfest",
+            "length": 7
+          },
+          {
+            "name": "Reaping",
+            "length": 28
+          },
+          {
+            "name": "Goodmonth",
+            "length": 28
+          },
+          {
+            "name": "Harvester",
+            "length": 28
+          },
+          {
+            "name": "Brewfest",
+            "length": 7
+          },
+          {
+            "name": "Patchwall",
+            "length": 28
+          },
+          {
+            "name": "Ready'reat",
+            "length": 28
+          },
+          {
+            "name": "Sunsebb",
+            "length": 28
+          }
+        ],
+        "eras": [
+          {
+            "name": "Common Year",
+            "format": "CY {{year}}"
+          }
+        ],
+        "seasons": [
+          {
+            "name": "Spring",
+            "color": "#7dba84",
+            "month": 3,
+            "day": 4
+          },
+          {
+            "name": "Low Summer",
+            "color": "#e8cf72",
+            "month": 5,
+            "day": 4
+          },
+          {
+            "name": "High Summer",
+            "color": "#e0894f",
+            "month": 9,
+            "day": 4
+          },
+          {
+            "name": "Autumn",
+            "color": "#a65a4e",
+            "month": 13,
+            "day": 4
+          },
+          {
+            "name": "Winter",
+            "color": "#6ea6d0",
+            "month": 16,
+            "day": 4
+          }
+        ],
+        "moons": [
+          {
+            "name": "Luna",
+            "cycle": 28,
+            "offset": 3,
+            "faceColor": "#ffffff",
+            "shadowColor": "#000000"
+          },
+          {
+            "name": "Celene",
+            "cycle": 91,
+            "offset": 45,
+            "faceColor": "#41d9e2",
+            "shadowColor": "#000000",
+            "phaseDays": {
+              "firstQuarter": 21,
+              "full": 49,
+              "lastQuarter": 71
+            }
+          }
+        ],
+        "categories": [
+          {
+            "name": "Religious Holidays",
+            "color": "#d7c133",
+            "icon": "church"
+          },
+          {
+            "name": "Travel",
+            "color": "#7dba84",
+            "icon": "footprints"
+          },
+          {
+            "name": "Battles",
+            "color": "#dd5f6c",
+            "icon": "swords"
+          },
+          {
+            "name": "Town Life",
+            "color": "#4c9fd1",
+            "icon": "store"
+          },
+          {
+            "name": "Rumors",
+            "color": "#9b6fd1"
+          }
+        ],
+        "current": {
+          "year": 576,
+          "month": 1,
+          "day": 1
+        },
+        "weather": {
+          "enabled": true,
+          "seed": 996,
+          "overrides": [
+            {
+              "date": {
+                "year": 576,
+                "month": 1,
+                "day": 3
+              },
+              "temperature": -9,
+              "sky": "blizzard",
+              "wind": "strong",
+              "reach": 2,
+              "from": {
+                "year": 576,
+                "month": 1,
+                "day": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "defaultCalendarId": "10641827-4f7a-44a4-baab-025afd14f10c",
+  "eventProperty": "event",
+  "eventFolder": "",
+  "calendarView": {
+    "eventsPerDay": 3
+  },
+  "dayView": {
+    "moonInfo": "beside"
+  },
+  "temperatureUnit": "celsius",
+  "hiddenTags": [
+    "secret"
+  ]
+}

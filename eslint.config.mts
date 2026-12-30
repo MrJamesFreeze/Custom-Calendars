@@ -14,6 +14,7 @@ export default defineConfig(
     'version-bump.mjs',
     'versions.json',
     'build',
+    'demo',
     'package.json',
     'package-lock.json',
     'tsconfig.json',

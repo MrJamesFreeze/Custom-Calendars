@@ -1,0 +1,11 @@
+views:
+  - type: custom-calendars
+    name: Everything
+    period: year
+    yearLayout: months
+  - type: table
+    name: Notes
+    order:
+      - file.name
+      - event
+      - file.tags
