@@ -82,6 +82,8 @@ Views redraw only when something they show has changed. Obsidian announces every
 - **`dev`** is for everyday work. Changes are committed and pushed here, without raising the version every time.
 - **`main`** has only finished versions. It is the default branch on GitHub, and the Obsidian directory reads `manifest.json` from it.
 
+After every push to either of them, GitHub runs lint, tests and build (`.github/workflows/build.yml`). The Build badge in `README.md` shows the result for `main`; the one for `dev` is in the Actions tab.
+
 To finish a version:
 
 1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests and build. For a major or minor version, also run the performance check (`npm run perf`). Add the version to the top of the Changelog in `README.md`: a few points about what users will notice, not a list of commits.

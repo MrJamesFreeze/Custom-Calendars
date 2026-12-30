@@ -1,5 +1,8 @@
 # Custom Calendars
 
+[![Build](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/build.yml)
+[![Release](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/release.yml/badge.svg)](https://github.com/MrJamesFreeze/Custom-Calendars/actions/workflows/release.yml)
+
 Build your own calendar for a fantasy world, or use the real one, and see events from your notes in it. Made for tabletop campaigns and worldbuilding.
 
 ![A month in a base, with the calendar view and the day view in the sidebar. Two campaigns have their sessions on the selected day.](docs/calendar.png)
