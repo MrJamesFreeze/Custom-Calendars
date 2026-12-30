@@ -34,6 +34,13 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      # The build has put the plugin into the demo vault, so it works right after unpacking.
+      - name: Pack the demo vault
+        run: |
+          cp -r demo "$RUNNER_TEMP/Custom Calendars demo"
+          cd "$RUNNER_TEMP"
+          zip -r custom-calendars-demo.zip "Custom Calendars demo"
+
       # Proves that the files were built here from this commit. Recommended for the Obsidian directory.
       - uses: actions/attest@v4
         with:
@@ -41,6 +48,7 @@ jobs:
             build/main.js
             build/manifest.json
             build/styles.css
+            ${{ runner.temp }}/custom-calendars-demo.zip
 
       - name: Publish the release
         env:
@@ -50,3 +58,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --verify-tag
           --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
           build/main.js build/manifest.json build/styles.css
+          "$RUNNER_TEMP/custom-calendars-demo.zip"

@@ -9,4 +9,5 @@
 - Popis struktury, konvence, plán a postup vydání jsou v `DEVELOPMENT.md`.
 - **Pracuje se na větvi `dev`**, commity i pushe jdou tam. Do `main` patří jen hotové verze: jakmile verze dostane tag, hned se `dev` sloučí do `main` a obojí se pushne. Postup je v `DEVELOPMENT.md`, část Branches and versions.
 - **Hlídat rychlost.** Před každou major a minor verzí spustit `npm run build` a `npm run perf` a výsledek nahlásit. Zároveň projít kód a hledat optimalizace (postup je v `DEVELOPMENT.md`, část Performance), navrhnout je s naměřenými čísly a provést až po odsouhlasení. U patch verze ne. Limity se nezvedají jen proto, aby měření prošlo.
+- **Obrázky do README tvořit z demo vaultu** ve složce `demo`, ne z jiného.
 - **Udržovat changelog.** Každá verze dostane před vydáním pár bodů na začátek části Changelog v `README.md`, anglicky a jen to, co pozná uživatel.

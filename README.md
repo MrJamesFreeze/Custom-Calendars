@@ -25,6 +25,8 @@ The plugin is not in the Obsidian community directory yet. Until then:
 
 When you update it, replace these files but keep `data.json`, which holds your calendars. The plugin [BRAT](https://github.com/TfTHacker/obsidian42-brat) can install and update it for you: add `MrJamesFreeze/Custom-Calendars` in it as a beta plugin.
 
+To look around first, download `custom-calendars-demo.zip` from the same release, unpack it and open the folder in Obsidian as a vault. It is a sample campaign with the plugin already in it, and the note **Start here** shows what you can try.
+
 ## Getting started
 
 1. Open **Settings → Custom Calendars** and select the plus button to add a blank calendar. The buttons next to it add a calendar [from a file](#export-and-import) or a [ready-made one](#ready-made-calendars).

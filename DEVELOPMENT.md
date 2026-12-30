@@ -41,7 +41,7 @@ TypeScript, esbuild, ESLint, Vitest and the Obsidian types are not installed sep
 4. In the settings, open the Custom Calendars tab. The plus button adds a blank calendar, the button next to it adds a ready-made one (for example Gregorian or Greyhawk).
 5. Create a new base. Click the name of the view in it, choose to configure the view and select Custom calendar as the Layout. Add an event with the plus button at the top right.
 
-The repository also has a vault with a sample campaign in the `demo` folder. `npm run build` and `npm run dev` put the plugin into it, so after a build, open the folder as a vault and trust its author. Its settings are in the repository, so check what you commit after playing with them.
+The repository also has a vault with a sample campaign in the `demo` folder. `npm run build` and `npm run dev` put the plugin into it, so after a build, open the folder as a vault and trust its author. Its settings are in the repository, so check what you commit after playing with them. The pictures in `README.md` are taken in this vault, so that everyone can see the same thing in it.
 
 ## Changing the code
 
@@ -87,7 +87,7 @@ To finish a version:
 1. On `dev`, raise the version in `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, and run lint, tests and build. For a major or minor version, also run the performance check (`npm run perf`). Add the version to the top of the Changelog in `README.md`: a few points about what users will notice, not a list of commits.
 2. Merge `dev` into `main` right away. `main` has no commits of its own, so the merge only moves it forward (`git merge --ff-only dev`).
 3. Tag that commit with exactly the number of the version (`0.10.0`, without `v`) and push `dev`, `main` and the tag together.
-4. GitHub does the rest (`.github/workflows/release.yml`): it checks that the tag matches the version in all files, runs lint, tests and build, and publishes a release with `main.js`, `manifest.json` and `styles.css`. Its description is the part of the Changelog about the version. When something fails, no release is made and the reason is in the Actions tab of the repository. Fix it in a new patch version; a tag that is already published does not move.
+4. GitHub does the rest (`.github/workflows/release.yml`): it checks that the tag matches the version in all files, runs lint, tests and build, and publishes a release with `main.js`, `manifest.json`, `styles.css` and the demo vault in `custom-calendars-demo.zip`. Obsidian downloads only the first three. Its description is the part of the Changelog about the version. When something fails, no release is made and the reason is in the Actions tab of the repository. Fix it in a new patch version; a tag that is already published does not move.
 
 ## Structure
 
