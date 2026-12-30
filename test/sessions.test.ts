@@ -48,6 +48,13 @@ describe("sessions of campaigns", () => {
     ]);
   });
 
+  it("has the current campaign first, wherever it is in the settings", () => {
+    const [shadows, harbor] = cal.campaigns;
+    const current = { ...cal, campaigns: [shadows!, { ...harbor!, current: true }] };
+    const names = (sessions: typeof events): string[] => byCampaign(current, sessions).map(({ name }) => name);
+    expect(names([event("ghost", 1, 1, "Ghosts"), ...events.filter(({ entry }) => isSession(entry))])).toEqual(["Harbor", "Shadows", "Ghosts"]);
+  });
+
   it("looks like its campaign, not like its category", () => {
     const date = { year: 996, month: 2, day: 1 };
     expect(lookOf(cal, { date, category: "Religious Holidays", campaign: "shadows" })).toBe(cal.campaigns[0]);

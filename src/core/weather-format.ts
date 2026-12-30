@@ -40,6 +40,10 @@ export function toCelsius(value: number, unit: TemperatureUnit): number {
   return (value - zero) / scale;
 }
 
+/** A difference of two temperatures, such as "10 degrees warmer". It has the same size in degrees Celsius and in kelvins. */
+export const differenceToUnit = (celsius: number, unit: TemperatureUnit): number => Math.round(celsius * UNITS[unit].scale);
+export const differenceToCelsius = (value: number, unit: TemperatureUnit): number => value / UNITS[unit].scale;
+
 const wholeNumber = (celsius: number, unit: TemperatureUnit): string => String(toUnit(celsius, unit)).replace("-", "\u2212");
 
 /** "−14 °C" */

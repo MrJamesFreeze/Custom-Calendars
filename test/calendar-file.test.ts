@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { presets } from "../src/presets";
 import { calendarFileName, calendarFromText, calendarToText } from "../src/settings/calendar-file";
+import { usualLandscapes } from "../src/core/landscapes";
 import { greyhawk } from "./greyhawk-campaign";
 
 describe("a calendar in a file", () => {
   it("comes back the same, with everything that it has", () => {
     const override = { date: { year: 996, month: 2, day: 22 }, temperature: -14, sky: "blizzard", wind: "gale", reach: 3 } as const;
-    const full = { ...structuredClone(greyhawk), weather: { enabled: true, seed: 7, overrides: [{ ...override }] } };
+    const full = { ...structuredClone(greyhawk), weather: { enabled: true, seed: 7, overrides: [{ ...override }], landscapes: usualLandscapes(), trips: [] } };
     for (const calendar of [full, ...presets.map(({ create }) => create())]) expect(calendarFromText(calendarToText(calendar))).toEqual(calendar);
   });
 

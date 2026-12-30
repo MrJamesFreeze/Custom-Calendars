@@ -2,6 +2,7 @@ import { type Editor, Notice, debounce } from "obsidian";
 import { addDays, formatDate } from "./core/calendar";
 import type { CalDate } from "./core/types";
 import type CustomCalendarsPlugin from "./main";
+import { partyActions } from "./party-commands";
 import { type CalendarEntry, findEntry } from "./settings/data";
 import { CalendarModal } from "./ui/calendar-modal";
 import { DateModal } from "./ui/date-modal";
@@ -12,8 +13,8 @@ import { usableCalendar } from "./usable-calendar";
 const NOTICE_TIME = 4000;
 
 /**
- * Commands for the current date. Each of them exists twice: for the default calendar it runs right away, the other one asks
- * for a calendar first. None of them depends on the calendar that happens to be open, so it is always clear what will change.
+ * Commands for the current date, and for the current campaign and its trips. Each of them exists twice: for the default
+ * calendar it runs right away, the other one asks for a calendar first. None of them depends on the calendar that happens to be open, so it is always clear what will change.
  *
  * They have no hotkeys on purpose: the user chooses them in the settings of Obsidian, so they cannot clash with others.
  */
@@ -35,6 +36,7 @@ export function addCurrentDateCommands(plugin: CustomCalendarsPlugin): void {
     const texts = { title: `Set current date of ${displayName(cal.name)}`, button: "Set" };
     new DateModal(app, cal, cal.current, (date) => setCurrent(entry, date), texts).open();
   };
+  const { changeCampaign, changeLandscape, planTrip } = partyActions(plugin, announce);
   const insert = ({ calendar }: CalendarEntry, editor: Editor): void =>
     editor.replaceSelection(formatDate(calendar, calendar.current));
 
@@ -72,6 +74,9 @@ export function addCurrentDateCommands(plugin: CustomCalendarsPlugin): void {
     add("next-day", "Move current date to the next day", (entry) => move(entry, 1));
     add("previous-day", "Move current date to the previous day", (entry) => move(entry, -1));
     add("set-current-date", "Set current date", askForDate);
+    add("change-landscape", "Change landscape on the current date", changeLandscape);
+    add("plan-trip", "Plan or edit trip on the current date", planTrip);
+    add("change-current-campaign", "Change current campaign", changeCampaign);
     plugin.addCommand({
       id: `insert-current-date-${id}`,
       name: `Insert current date (${label})`,
@@ -82,6 +87,21 @@ export function addCurrentDateCommands(plugin: CustomCalendarsPlugin): void {
       },
     });
   }
+
+  plugin.addCommand({
+    id: "toggle-other-campaigns",
+    name: "Show or hide sessions of other campaigns in the day view",
+    checkCallback: (checking) => {
+      const { dayView, calendars } = plugin.settings;
+      if (!calendars.some(({ calendar }) => calendar.campaigns.length > 0)) return false;
+      if (!checking) {
+        dayView.sessions = dayView.sessions === "all" ? "current" : "all";
+        plugin.requestSave();
+        announce(`Day view: ${dayView.sessions === "all" ? "sessions of all campaigns" : "only sessions of the current campaign"}`);
+      }
+      return true;
+    },
+  });
 
   plugin.addCommand({
     id: "change-default-calendar",

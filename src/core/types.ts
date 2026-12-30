@@ -116,6 +116,40 @@ export interface WeatherOverride {
   reach: number;
   /** Days before this one do not change, because they have already been played. Without it, days on both sides do. */
   from?: CalDate;
+  /** The landscape where the party was. The day has this weather only there. Without it, only in the default weather. */
+  landscape?: string;
+}
+
+/** How the weather differs from the weather of the seasons. */
+export interface WeatherChange {
+  /** By how many degrees Celsius. */
+  warmer: number;
+  /** In percent of the usual precipitation and clouds, so 100 = no change. */
+  rain: number;
+  /** In percent of the usual days with strong wind. */
+  wind: number;
+}
+
+/** A kind of country with a different weather, such as a desert. Trips lead through it (src/core/trips.ts). */
+export interface LandscapeDef extends WeatherChange {
+  name: string;
+}
+
+/** A part of a trip: the way to a landscape and the days spent there. */
+export interface TripLeg {
+  /** Without it, the party has the default weather. */
+  landscape?: string;
+  /** Days on the way. The weather changes little by little, and on the last of them the party is there. 0 = at once. */
+  travel: number;
+  /** Days there after the arrival. Only the last leg can be without it: the party stays until its next trip. */
+  stay?: number;
+}
+
+export interface Trip {
+  start: CalDate;
+  legs: TripLeg[];
+  /** Days on the way back to the default weather, the same as `travel`. */
+  back: number;
 }
 
 /** Generated weather. Only this is saved, the weather itself is computed (src/core/weather.ts). */
@@ -124,6 +158,9 @@ export interface WeatherDef {
   /** The number that all the weather is computed from. */
   seed: number;
   overrides: WeatherOverride[];
+  landscapes: LandscapeDef[];
+  /** Trips that do not belong to any campaign, see CampaignDef. */
+  trips: Trip[];
 }
 
 /** How many days after the new moon the other main phases happen. They must follow one another and fit into the cycle. */
@@ -171,6 +208,13 @@ export interface GroupDef {
   icon?: string;
 }
 
+export interface CampaignDef extends GroupDef {
+  /** At most one campaign has it: the one whose trips decide about the weather. */
+  current?: boolean;
+  /** Sorted by the first day. */
+  trips?: Trip[];
+}
+
 export interface CalendarDef {
   name: string;
   weekdays: Weekday[];
@@ -184,7 +228,7 @@ export interface CalendarDef {
   moons: MoonDef[];
   categories: GroupDef[];
   /** An event that names one is a session of it. */
-  campaigns: GroupDef[];
+  campaigns: CampaignDef[];
   /** The current date of the world. */
   current: CalDate;
   /** Missing until the weather is turned on for the first time. */

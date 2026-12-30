@@ -1,8 +1,9 @@
-import type { SettingDefinition, SettingDefinitionPage } from "obsidian";
+import type { SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { distinctColor } from "../core/colors";
 import { moveItem } from "../core/editing";
-import { type GroupKind, type UnknownGroup, groupsOf, withGroups } from "../core/groups";
+import { type GroupKind, NO_CAMPAIGN, type UnknownGroup, groupsOf, usableGroups, withGroups } from "../core/groups";
 import { capitalize, sameName } from "../core/names";
+import { currentCampaign, setCurrentCampaign } from "../core/trips";
 import type { GroupDef } from "../core/types";
 import { type CalendarEditor, row, subpage, TABLE } from "./page-parts";
 import { colorField, uniqueNameField } from "../ui/fields";
@@ -31,6 +32,7 @@ export function groupsPage(editor: CalendarEditor, kind: GroupKind): SettingDefi
   const texts = TEXTS[kind];
   const replace = (changed: GroupDef[], focus?: GroupDef): void => editor.replace(withGroups(cal, kind, changed), focus);
   return subpage(editor, texts.page, texts.desc, () => groups.length, [
+    ...(kind === "campaign" ? [currentCampaignRow(editor)] : []),
     {
       type: "list",
       cls: TABLE,
@@ -80,6 +82,36 @@ export function groupsPage(editor: CalendarEditor, kind: GroupKind): SettingDefi
       },
     },
   ]);
+}
+
+function currentCampaignRow(editor: CalendarEditor): SettingDefinitionItem {
+  const cal = editor.entry.calendar;
+  return {
+    name: "Current campaign",
+    desc: "The weather follows its trips, and its sessions come first in calendars. You can also change it in the day view.",
+    visible: () => usableGroups(cal.campaigns).length > 0,
+    render: (setting) => {
+      setting.addDropdown((dropdown) => {
+        dropdown.onChange((value) => {
+          setCurrentCampaign(cal, usableGroups(cal.campaigns)[Number(value)]);
+          editor.changed();
+        });
+      });
+      const select = setting.controlEl.querySelector("select");
+      const refresh = (): void => {
+        if (select === null) return;
+        const campaigns = usableGroups(cal.campaigns);
+        select.empty();
+        for (const [i, name] of [[-1, NO_CAMPAIGN] as const, ...campaigns.map(({ name }, index) => [index, name] as const)]) {
+          select.createEl("option", { text: name, value: String(i) });
+        }
+        const current = currentCampaign(cal);
+        select.value = String(current === undefined ? -1 : campaigns.indexOf(current));
+      };
+      refresh();
+      return editor.onChanged(refresh); // names below may change
+    },
+  };
 }
 
 function newGroup(kind: GroupKind, name: string, others: readonly GroupDef[]): GroupDef {

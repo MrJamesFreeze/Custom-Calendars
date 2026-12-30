@@ -1,7 +1,8 @@
-import type { CalDate, CalendarDef, MonthDef, WeatherOverride } from "./types";
+import { compareDates } from "./calendar";
+import type { CalDate, CalendarDef, MonthDef, Trip, WeatherOverride } from "./types";
 
 // Calendar edits that change the order or the number of items. Other parts of the calendar refer to those items
-// (a season, the current date and the weather set by hand have a month number, the first weekday is a day number),
+// (a season, the current date, trips and the weather set by hand have a month number, the first weekday is a day number),
 // so these references have to be rewritten after a move or a removal. All functions return a new calendar
 // and leave the original unchanged.
 
@@ -71,12 +72,21 @@ export function moveMonth(cal: CalendarDef, from: number, to: number): CalendarD
     months: moveItem(cal.months, from, to),
     seasons: cal.seasons.map((s) => ({ ...s, month: remap(s.month) })),
     current: { ...cal.current, month: remap(cal.current.month) },
-    ...changeOverrides(cal, (date) => ({ ...date, month: remap(date.month) })),
+    ...changeDates(cal, (date) => ({ ...date, month: remap(date.month) })),
   };
 }
 
-/** Rewrites the dates of the weather set by hand. A day for which `change` returns undefined is left out. */
-function changeOverrides(cal: CalendarDef, change: (date: CalDate) => CalDate | undefined): Pick<CalendarDef, "weather"> {
+/** Rewrites the dates of trips and of the weather set by hand. What has a date for which `change` returns undefined is left out. */
+function changeDates(cal: CalendarDef, change: (date: CalDate) => CalDate | undefined): Pick<CalendarDef, "weather"> {
+  const changeTrips = (trips: readonly Trip[]): Trip[] =>
+    trips
+      .flatMap((trip): Trip[] => {
+        const start = change(trip.start);
+        return start === undefined ? [] : [{ ...trip, start }];
+      })
+      .sort((a, b) => compareDates(a.start, b.start));
+  // The only thing changed in place: a renamed campaign is recognized by its object (src/settings/renames.ts), so a copy will not do.
+  for (const campaign of cal.campaigns) if (campaign.trips !== undefined) campaign.trips = changeTrips(campaign.trips);
   if (cal.weather === undefined) return {};
   const overrides = cal.weather.overrides.flatMap((override): WeatherOverride[] => {
     const date = change(override.date);
@@ -85,7 +95,7 @@ function changeOverrides(cal: CalendarDef, change: (date: CalDate) => CalDate | 
     const changedFrom = from === undefined ? undefined : (change(from) ?? date);
     return [{ ...rest, date, ...(changedFrom === undefined ? {} : { from: changedFrom }) }];
   });
-  return { weather: { ...cal.weather, overrides } };
+  return { weather: { ...cal.weather, overrides, trips: changeTrips(cal.weather.trips) } };
 }
 
 /**
@@ -112,7 +122,7 @@ export function removeMonth(cal: CalendarDef, index: number): CalendarDef {
     months,
     seasons: cal.seasons.map((s) => ({ ...s, ...remap(s.month, s.day) })),
     current: { ...cal.current, ...remap(cal.current.month, cal.current.day) },
-    // The weather of a day that no longer exists has nowhere to go.
-    ...changeOverrides(cal, (date) => (date.month - 1 === index ? undefined : { ...date, ...remap(date.month, date.day) })),
+    // The weather of a day that no longer exists has nowhere to go, and neither has a trip that starts on it.
+    ...changeDates(cal, (date) => (date.month - 1 === index ? undefined : { ...date, ...remap(date.month, date.day) })),
   };
 }

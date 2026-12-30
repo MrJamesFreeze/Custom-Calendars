@@ -365,6 +365,56 @@ body > .custom-calendars-hidden {
   }
 }
 
+/* The landscapes of one trip: the same rows, with labels above the first one and dates below every one */
+.custom-calendars-trip .setting-item-control {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.custom-calendars-trip .custom-calendars-field.mod-wide {
+  flex-basis: 8em;
+}
+
+.custom-calendars-trip > .custom-calendars-row:first-child .custom-calendars-caption {
+  position: static;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.custom-calendars-trip .custom-calendars-field > input.custom-calendars-number {
+  width: 7em;
+}
+
+.custom-calendars-trip .setting-item-control > .clickable-icon {
+  height: var(--input-height);
+}
+
+.custom-calendars-trip-days {
+  flex: 1 0 100%;
+  color: var(--text-muted);
+  text-align: start;
+  font-size: var(--font-ui-smaller);
+}
+
+/* The numbers do not fit next to the landscape, so they are below it and every row has its labels. */
+@media (max-width: 500px) {
+  .custom-calendars-trip .custom-calendars-field.mod-wide {
+    flex-basis: 100%;
+  }
+
+  .custom-calendars-trip > .custom-calendars-row .custom-calendars-caption {
+    position: static;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+  }
+}
+
 .custom-calendars-drag {
   cursor: grab;
   touch-action: none; /* a finger moves the row instead of scrolling the window */
@@ -1054,6 +1104,17 @@ body > .custom-calendars-hidden {
   line-height: var(--line-height-tight);
 }
 
+/* Belongs to the sessions and the weather below it */
+.custom-calendars-campaign {
+  display: flex;
+  margin-top: var(--size-4-3);
+}
+
+.custom-calendars-campaign + .custom-calendars-sessions,
+.custom-calendars-campaign + .custom-calendars-weather {
+  margin-top: 0;
+}
+
 /* Sessions in the day view, aligned with the weather below them */
 .custom-calendars-sessions {
   display: flex;
@@ -1114,7 +1175,11 @@ body > .custom-calendars-hidden {
   min-width: 0;
 }
 
+/* The wind, and where the party is */
 .custom-calendars-weather-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-2);
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
 }

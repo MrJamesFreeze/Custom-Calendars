@@ -78,14 +78,20 @@ export function calendarSwitch(parent: HTMLElement, { settings, state }: CustomC
 /**
  * A choice from several things without the background of a dropdown: the chosen one and arrows, a click opens a menu.
  * It has no aria-label, because Obsidian would make a tooltip of it and the text says enough.
+ * `addMore` can add other items below the options.
  */
-export function menuButton(parent: HTMLElement, options: { title: string; isChosen: boolean; choose: () => void }[]): void {
+export function menuButton(
+  parent: HTMLElement,
+  options: { title: string; isChosen: boolean; choose: () => void }[],
+  addMore?: (menu: Menu) => void,
+): void {
   const el = parent.createEl("button", { cls: "custom-calendars-switch clickable-icon", attr: { "aria-haspopup": "menu" } });
   el.createSpan({ text: options.find(({ isChosen }) => isChosen)?.title ?? "" });
   setIcon(el.createSpan(), "chevrons-up-down");
   el.addEventListener("click", (evt) => {
     const menu = new Menu();
     for (const { title, isChosen, choose } of options) menu.addItem((item) => item.setTitle(title).setChecked(isChosen).onClick(choose));
+    addMore?.(menu);
     menu.showAtMouseEvent(evt);
   });
 }

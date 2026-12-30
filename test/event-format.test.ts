@@ -84,7 +84,7 @@ describe("renames", () => {
     eventProperty: "event",
     eventFolder: "",
     calendarView: { eventsPerDay: 3 },
-    dayView: { moonInfo: "beside" },
+    dayView: { moonInfo: "beside", sessions: "all" },
     temperatureUnit: "celsius",
     hiddenTags: [],
   });

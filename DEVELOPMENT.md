@@ -107,7 +107,8 @@ src/events/
   property-widget.ts     labels in the event property (internal Obsidian API)
   apply-renames.ts       updating notes after a renaming
 src/state.ts             the selected day shared by the calendar view and the day view, change notifications
-src/current-date.ts      commands for the current date and for the default calendar
+src/current-date.ts      commands for the current date, the current campaign and the default calendar
+src/party-commands.ts    what commands do with the current campaign and its trips
 src/usable-calendar.ts   checks the calendar for a command, or tells what is wrong
 src/views/
   calendar-view.ts       calendar view: a week, a month or a year with events from the whole vault
@@ -118,6 +119,7 @@ src/views/
   day-view.ts            day view
   view-types.ts          opening the calendar view and the day view (only one instance)
   weather-modal.ts       setting the weather of a day by hand
+  trip-modal.ts          planning a trip through landscapes with another weather
   stale-views.ts         reopens calendars after the plugin is turned off or updated
   shared.ts              buttons, choice of a calendar, link to a note and messages shared by the views
 src/ui/                  shared elements
@@ -125,6 +127,7 @@ src/ui/                  shared elements
   date-fields.ts         date: day, month, year and era
   date-modal.ts          window that asks for a date
   calendar-modal.ts      window with a list of calendars to choose from
+  choice-modal.ts        window with a short list to choose from, such as campaigns
   moon-icon.ts           drawing of a moon in the given phase
   weather-icon.ts        icon of the weather
   drag-rows.ts           moving rows in a window, with a mouse, a finger or arrows
@@ -155,7 +158,7 @@ src/core/                pure calendar logic, without Obsidian
   colors.ts              colors of seasons, a new color different from the ones in use
   month.ts               layout of a month and of a week, turning to the next one
   week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
-  weather.ts noise.ts climate.ts weather-format.ts   weather, see How the weather works
+  weather.ts noise.ts climate.ts landscapes.ts trips.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2"), comparing names
   groups.ts              categories and campaigns, which events name, and sessions of campaigns
   heading-at.ts          the heading that a line of a note belongs to
@@ -205,10 +208,14 @@ The labels in the `event` property use a list of types that is not in the public
 - `climate.ts` blends seasons between their middles. Seasons without their own numbers get the usual ones by a word in their name.
 - A day set by hand pulls the days around it towards its own weather. They end up between the generated weather and the set one, so none of them is more extreme than both. `from` is the current date at the time of saving; days before it do not change, not even after the current date moves on.
 - Fog and a gale are never generated, only set by hand.
+- `landscapes.ts` changes the climate: degrees are added, precipitation, clouds and strong wind are multiplied. The noise stays the same, so all landscapes share their storms.
+- `trips.ts` finds where the party is (`placeOn`). Only the last trip that has started by that day counts. On the way, the numbers of two landscapes are blended. The first way of a trip starts from wherever the party was the day before.
+- Trips are saved in their campaign, so that they are renamed, deleted and exported with it. Trips without a campaign are in `weather.trips`. Trips and days set by hand refer to a landscape by its name, and renaming it changes them right away.
 
 ## Backlog
 
 - **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
+- **A current date for every campaign.** Now all campaigns of a calendar share one. It would change the commands and which days count as already played.
 - **Movable holidays**, see below.
 - **A week of its own for a month.** A month could have a different number of weekdays with their own names, as in Fantasy Calendar. Weeks would have to restart in such a month. To decide: what repeating by weeks means when the event started in a month with another week. Low priority, nobody needs it yet.
 - **Non-months**, see below. Low priority.
@@ -218,10 +225,6 @@ The labels in the `event` property use a list of types that is not in the public
 
 Found in its changelog on December 26, 2026, so the list may not be complete.
 
-- **Locations with their own weather.** For example a desert and a mountain in the same world, each with its own numbers for the seasons, and a choice of the current one.
-  - *Moving.* Days already played keep the weather of the place where the party was. So the calendar has to remember from which day the party is where, not only the current place.
-  - *One seed for all places.* A storm then comes everywhere on the same day, only as snow in the mountains, and places near each other make sense together.
-  - *Days set by hand* belong to a place. A blizzard in the mountains does not change the desert.
 - **API for other plugins.** Reading calendars, the current date and events, and converting dates to text.
 - **Undo and redo in the settings of a calendar.** Now every change is saved right away and only the deletion of a calendar asks first.
 

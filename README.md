@@ -12,7 +12,7 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 
 - **Any calendar you can think of.** Weeks of any length, months of any length, festivals between months, leap days with exceptions, months that exist only in some years, festivals outside the week, several eras including years that count down, such as 44 BC.
 - **Seasons and moons.** Seasons are colored lines above the days and carry over the end of the year. Every moon has its own cycle and colors, and its phases do not have to be evenly spread. You can also list the phases yourself, for example for a moon that is always full.
-- **Weather.** Generated for every day from its season, with rain and cold that last several days. Set any day by hand, and the days around it follow.
+- **Weather.** Generated for every day from its season, with rain and cold that last several days. Set any day by hand, and the days around it follow. Plan a trip through mountains or a desert, and the weather changes on the way.
 - **A week, a month or a year.** In the sidebar, in a wide tab, or as a view in Bases. An event over several days is one bar, even across weeks and months.
 - **A day in detail.** Date, season, weather, moon phases and events of the selected day.
 - **Events are your notes.** An event is a property of a note. One note can hold several events, even in different calendars.
@@ -86,9 +86,13 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 | **Move current date to the next day**, **Move current date to the previous day** | moves the current date by one day |
 | **Set current date** | asks for a date, useful when the party travels for weeks |
 | **Insert current date** | writes the date at the cursor, for example *Fireseek 19, CY 996* |
+| **Change landscape on the current date** | moves the party to another [landscape](#trips-and-landscapes), or back to the default weather |
+| **Plan or edit trip on the current date** | opens the window of a trip |
+| **Change current campaign** | chooses the [current campaign](#the-current-campaign), or none |
+| **Show or hide sessions of other campaigns in the day view** | leaves only sessions of the current campaign there, or shows all of them again |
 | **Change default calendar** | chooses another default calendar from a list |
 
-The first four exist twice. With *(default calendar)* at the end of the name, they work with your default calendar right away. With *(choose calendar)*, they ask which calendar to use. These, and the change of the default calendar, are offered only when you have more than one.
+All but the last two exist twice. With *(default calendar)* at the end of the name, they work with your default calendar right away. With *(choose calendar)*, they ask which calendar to use. These, and the change of the default calendar, are offered only when you have more than one.
 
 - No calendar has to be open. The ones that are turn to the new day.
 - The default calendar is the one that views show until you pick another. Changing it does not move any events.
@@ -99,6 +103,7 @@ The first four exist twice. With *(default calendar)* at the end of the name, th
 They are in **Settings → Custom Calendars → More options**.
 
 - **Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
+- **Sessions** shows only sessions of the [current campaign](#the-current-campaign) in the day view.
 - **Moon phases** moves the names and phases of moons in the day view to tooltips, which helps when a world has many of them.
 - **Hidden tags** keep events of some notes out of the calendar view and the day view, for example secrets of the game master. A tag hides the tags nested in it too, so `secret` also hides `secret/npc`. Calendars in bases still show these events, because a base has filters of its own.
 
@@ -152,6 +157,33 @@ Select the pencil in the day view to set the weather of a day. The pencil is fil
 - When the reach of two such days overlaps, the days between them are a mix of both. The days you set stay exactly as you set them.
 - Fog counts as overcast for the days around it, and a gale as strong wind.
 - **Back to generated** in the form removes the change, and the days around return to what they were.
+
+### Trips and landscapes
+
+The seasons of a calendar are its default weather. When the party goes elsewhere, plan a trip:
+
+1. Select the day when it sets out, and then the map icon next to the weather in the day view.
+2. Choose a landscape, and how many days the party is on the way and how many it stays there.
+3. Add more landscapes with the plus button. Dates are computed for you, so when the party is delayed, you change one number and the rest moves.
+
+For example, a trip from Coldeven 20 through mountains, with a teleport to a desert and two days back:
+
+| Landscape | Days on the way | Days there | Dates |
+| --- | --- | --- | --- |
+| Mountains | 3 | 2 | on the way Coldeven 20 – 22, there 23 – 24 |
+| Desert | 0 | 4 | there Coldeven 25 – 28 |
+| *Way back* | 2 | | Growfest 1 – 2, then the default weather |
+
+- **On the way, the weather changes little by little.** After a third of the way to the mountains, it is colder by a third. With 0 days, it changes at once.
+- **The last landscape can have no end.** Leave its days empty, and the party stays there until its next trip.
+- Hover over the weather in the day view to see the default weather of that day. It works on days set by hand too.
+- A new trip ends the one before it. On a day of a trip, the map icon offers both to edit the trip and to plan a new one.
+- All landscapes share the seed, so a storm comes everywhere on the same day, only as snow to the mountains, and seldom to the desert.
+- A day set by hand belongs to the landscape where it was set. A blizzard in the mountains does not change the desert.
+
+There are six landscapes to begin with: Desert, Mountains, Coast, Forest, Swamp and Arctic. Their numbers are a guess, and you can change them, rename them or add your own on the **Weather** page of the calendar. They only say how the weather differs from the seasons, so they fit any calendar.
+
+**Every campaign has its own trips**, and the weather follows those of the [current campaign](#the-current-campaign). Without one, the calendar has trips of its own.
 
 ## Events
 
@@ -211,6 +243,14 @@ event:
 - The date is always the one in the story. A prequel played last can be years before everything else.
 - One note can have several sessions, for example the main story and a flashback.
 - In a narrow month, sessions are only dots, and a tooltip of the day has their names. A narrow week shows the names right away.
+
+#### The current campaign
+
+Choose the campaign that you are playing now at the top of the day view, on the **Campaigns** page, or with the command **Change current campaign**. **No campaign** is a choice too, and a calendar starts with it.
+
+- The weather follows its [trips](#trips-and-landscapes).
+- Its icon is the first one in a day, in all calendars and in bases. You see it even when there is no room for the others.
+- The day view can show only its sessions. Turn off **Show sessions of all campaigns** in the same menu.
 
 When you rename a calendar, a category or a campaign, the plugin offers to update the notes that use the old name after you close the settings.
 

@@ -1,10 +1,22 @@
 import type { SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { formatDate, isValidDate } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
-import { seasonName } from "../core/names";
-import type { CalendarDef, SeasonWeather, WeatherDef } from "../core/types";
-import { UNITS, WIND_NAMES, formatTemperature, formatWeather, toCelsius, toUnit } from "../core/weather-format";
-import { numberField, textCell } from "../ui/fields";
+import { moveItem } from "../core/editing";
+import { NO_CHANGE, isLandscapeUsed, newWeather, removeLandscape, renameLandscape } from "../core/landscapes";
+import { sameName, seasonName } from "../core/names";
+import type { CalendarDef, LandscapeDef, SeasonWeather, WeatherDef } from "../core/types";
+import {
+  UNITS,
+  WIND_NAMES,
+  differenceToCelsius,
+  differenceToUnit,
+  formatTemperature,
+  formatWeather,
+  toCelsius,
+  toUnit,
+} from "../core/weather-format";
+import { ConfirmModal } from "../ui/confirm-modal";
+import { numberField, textCell, uniqueNameField } from "../ui/fields";
 import { type CalendarEditor, TABLE, row, subpage } from "./page-parts";
 
 /** The page about the weather of one calendar: turning it on, the seed, what seasons are like, and days set by hand. */
@@ -20,7 +32,7 @@ export function weatherPage(editor: CalendarEditor): SettingDefinitionPage {
           setting.addToggle((toggle) =>
             toggle.setValue(weather?.enabled === true).onChange((enabled) => {
               // Turning it off keeps the seed and the days set by hand, so that turning it on again returns the same weather.
-              const kept = cal.weather ?? { seed: randomSeed(), overrides: [] };
+              const kept = cal.weather ?? newWeather(randomSeed());
               editor.replace({ ...cal, weather: { ...kept, enabled } });
             }),
           );
@@ -76,6 +88,12 @@ function details(editor: CalendarEditor, cal: CalendarDef, weather: WeatherDef):
       items: cal.seasons.map((_, i) => seasonRow(editor, cal, i)),
     },
     {
+      name: "Landscapes for trips",
+      searchable: false,
+      desc: "The seasons above are the default weather. A landscape says how it differs there: by how many degrees it is warmer (a negative number is colder), and how much rain and strong wind it has, where 100 % is as much as usual. Plan a trip with the map icon next to the weather in the day view.",
+    },
+    landscapeList(editor, cal, weather),
+    {
       type: "list",
       heading: "Days set by hand",
       emptyState: "None yet. Select the pencil next to the weather in the day view.",
@@ -87,7 +105,7 @@ function details(editor: CalendarEditor, cal: CalendarDef, weather: WeatherDef):
         const around = override.reach === 0 ? "" : ` · reach ${override.reach} ${override.reach === 1 ? "day" : "days"}`;
         return {
           name: isValidDate(cal, override.date) ? formatDate(cal, override.date) : "This date does not exist",
-          desc: `${formatWeather(override, editor.temperatureUnit())}, ${WIND_NAMES[override.wind].toLowerCase()}${around}`,
+          desc: `${formatWeather(override, editor.temperatureUnit())}, ${WIND_NAMES[override.wind].toLowerCase()}${around}${override.landscape === undefined ? "" : ` · ${override.landscape}`}`,
           searchable: false,
         };
       }),
@@ -114,6 +132,67 @@ function seasonRow(editor: CalendarEditor, cal: CalendarDef, index: number): Set
     }
     for (const [key, label] of [["precipitation", "Rain %"], ["overcast", "Overcast %"], ["strongWind", "Wind %"]] as const) {
       numberField(setting, { label, min: 0, max: 100 }, Math.round(current[key]), (n) => change(key, n));
+    }
+  });
+}
+
+function landscapeList(editor: CalendarEditor, cal: CalendarDef, weather: WeatherDef): SettingDefinitionItem {
+  const { landscapes } = weather;
+  const replace = (changed: LandscapeDef[], focus?: LandscapeDef): void =>
+    editor.replace({ ...cal, weather: { ...weather, landscapes: changed } }, focus);
+  return {
+    type: "list",
+    cls: TABLE,
+    heading: "Landscapes",
+    emptyState: "No landscapes yet.",
+    addItem: {
+      name: "Add landscape",
+      action: () => {
+        const landscape: LandscapeDef = { name: "", ...NO_CHANGE };
+        replace([...landscapes, landscape], landscape);
+      },
+    },
+    onReorder: (from, to) => replace(moveItem(landscapes, from, to)),
+    onDelete: (index) => {
+      const name = landscapes[index]?.name ?? "";
+      if (!isLandscapeUsed(cal, name)) return replace(landscapes.filter((_, i) => i !== index));
+      new ConfirmModal(
+        editor.app,
+        "Delete landscape",
+        `Trips lead through "${name}", or it has weather set by hand. Without it, those days will have the default weather.`,
+        "Delete",
+        () => {
+          removeLandscape(cal, name);
+          editor.replace({ ...cal });
+        },
+      ).open();
+    },
+    items: landscapes.map((landscape, i) => landscapeRow(editor, cal, landscape, i)),
+  };
+}
+
+function landscapeRow(editor: CalendarEditor, cal: CalendarDef, landscape: LandscapeDef, index: number): SettingDefinition {
+  return row(`Landscape ${index + 1}`, (setting) => {
+    const unit = editor.temperatureUnit();
+    const problemWith = (value: string): string | undefined => {
+      if (value.trim() === "") return "A name is required";
+      const isTaken = cal.weather?.landscapes.some((other) => other !== landscape && sameName(other.name, value)) === true;
+      return isTaken ? "Another landscape already uses this name" : undefined;
+    };
+    const name = uniqueNameField(setting, { label: "Name", placeholder: "Landscape name", wide: true }, landscape.name, problemWith, (value) => {
+      renameLandscape(cal, landscape, value);
+      editor.changed();
+    });
+    editor.focusIfNew(landscape, name);
+    numberField(setting, { label: `Warmer ${UNITS[unit].symbol}` }, differenceToUnit(landscape.warmer, unit), (n) => {
+      landscape.warmer = differenceToCelsius(n, unit);
+      editor.changed();
+    });
+    for (const [key, label] of [["rain", "Rain %"], ["wind", "Wind %"]] as const) {
+      numberField(setting, { label, min: 0 }, landscape[key], (n) => {
+        landscape[key] = n;
+        editor.changed();
+      });
     }
   });
 }

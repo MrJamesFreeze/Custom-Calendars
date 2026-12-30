@@ -13,6 +13,7 @@ import { blankCalendar } from "../src/presets/blank";
 import { formatDate, validateCalendar } from "../src/core/calendar";
 import { moonName, seasonName, weekdayName } from "../src/core/names";
 import { gregorian } from "../src/presets/gregorian";
+import { usualLandscapes } from "../src/core/landscapes";
 import { findGroup, isUnknownGroup } from "../src/core/groups";
 import { greyhawk } from "./greyhawk-campaign";
 
@@ -26,7 +27,7 @@ const withCalendars = (): CustomCalendarsSettings => ({
   eventProperty: "event",
   eventFolder: "",
   calendarView: { eventsPerDay: 5 },
-  dayView: { moonInfo: "tooltip" },
+  dayView: { moonInfo: "tooltip", sessions: "current" },
   temperatureUnit: "fahrenheit",
   hiddenTags: ["session"],
 });
@@ -88,14 +89,14 @@ describe("loading settings", () => {
   it("keeps the weather and drops days set by hand that make no sense", () => {
     const settings = withCalendars();
     const day = { date: { year: 996, month: 2, day: 22 }, temperature: -14, sky: "blizzard", wind: "gale", reach: 3 } as const;
-    const weather = { enabled: true, seed: 7, overrides: [day, { ...day, date: { year: 996, month: 3, day: 1 }, from: day.date }] };
+    const weather = { enabled: true, seed: 7, overrides: [day, { ...day, date: { year: 996, month: 3, day: 1 }, from: day.date }], landscapes: [], trips: [] };
     const calendar = settings.calendars[0]!.calendar;
     calendar.weather = weather;
     calendar.seasons[0]!.weather = { low: 1, high: 9, precipitation: 50, overcast: 20, strongWind: 5 };
     expect(normalizeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
 
     const broken = { ...calendar, weather: { enabled: 1, overrides: [day, { ...day, sky: "toString" }, { ...day, date: "today" }, 5] } };
-    expect(normalizeCalendar(broken)?.weather).toEqual({ enabled: false, seed: 0, overrides: [day] });
+    expect(normalizeCalendar(broken)?.weather).toEqual({ enabled: false, seed: 0, overrides: [day], landscapes: usualLandscapes(), trips: [] });
     expect(normalizeCalendar(gregorian)).not.toHaveProperty("weather");
   });
 

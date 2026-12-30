@@ -26,6 +26,9 @@ export function isUnknownGroup(cal: CalendarDef, kind: GroupKind, name: string |
 /** Shown wherever an event names something that its calendar does not have. */
 export const UNKNOWN_GROUP = (kind: GroupKind, name: string): string => `The ${kind} "${name}" does not exist in this calendar`;
 
+/** What a calendar without a current campaign shows in place of its name. */
+export const NO_CAMPAIGN = "No campaign";
+
 export interface UnknownGroup {
   name: string;
   /** How many events name it. */
@@ -45,7 +48,7 @@ export function unknownGroups(cal: CalendarDef, kind: GroupKind, entries: readon
 }
 
 /** The ones that events can refer to: with a name, and only the first one of each name. */
-export function usableGroups(groups: readonly GroupDef[]): GroupDef[] {
+export function usableGroups<T extends GroupDef>(groups: readonly T[]): T[] {
   return groups.filter((g, i) => g.name.trim() !== "" && groups.findIndex((other) => sameName(other.name, g.name)) === i);
 }
 
@@ -64,7 +67,10 @@ export interface CampaignSessions<T> {
   sessions: T[];
 }
 
-/** Divides sessions by campaigns, in the order that campaigns have in the settings. The unknown ones are at the end. */
+/**
+ * Divides sessions by campaigns. The current campaign is first, so that its icon is visible even in a day with no room for all
+ * of them. The others are in the order that they have in the settings, and the unknown ones are at the end.
+ */
 export function byCampaign<T extends { entry: EventEntry }>(cal: CalendarDef, sessions: readonly T[]): CampaignSessions<T>[] {
   const campaigns: CampaignSessions<T>[] = [];
   for (const session of sessions) {
@@ -75,7 +81,8 @@ export function byCampaign<T extends { entry: EventEntry }>(cal: CalendarDef, se
   }
   const position = ({ name }: CampaignSessions<T>): number => {
     const index = cal.campaigns.findIndex((campaign) => sameName(campaign.name, name));
-    return index === -1 ? cal.campaigns.length : index;
+    if (index === -1) return cal.campaigns.length;
+    return cal.campaigns[index]?.current === true ? -1 : index;
   };
   return campaigns.sort((a, b) => position(a) - position(b));
 }

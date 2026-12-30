@@ -1,12 +1,13 @@
 import { Component, type HoverParent, type HoverPopover, ItemView, Menu, type WorkspaceLeaf, setIcon } from "obsidian";
 import { addDays, compareDates, dayOfYear, monthName, weekdayIndex } from "../core/calendar";
 import { dayOfEvent, eventsByDay } from "../core/events";
-import { type GroupKind, UNKNOWN_GROUP, byCampaign, isSession, isUnknownGroup } from "../core/groups";
+import { type GroupKind, UNKNOWN_GROUP, NO_CAMPAIGN, byCampaign, isSession, isUnknownGroup, usableGroups } from "../core/groups";
 import { moonPhases } from "../core/moons";
-import { capitalize, moonName, seasonName, weekdayName } from "../core/names";
+import { capitalize, moonName, sameName, seasonName, weekdayName } from "../core/names";
 import { seasonAt } from "../core/seasons";
-import type { CalDate } from "../core/types";
-import { removeOverride, setOverride, weatherOn } from "../core/weather";
+import type { CalDate, Trip } from "../core/types";
+import { type Place, currentCampaign, placeText, setCurrentCampaign } from "../core/trips";
+import { removeOverride, setOverride, unchangedWeather, weatherOn } from "../core/weather";
 import { WIND_NAMES, formatWeather } from "../core/weather-format";
 import { formatYear } from "../core/years";
 import type CustomCalendarsPlugin from "../main";
@@ -19,9 +20,10 @@ import { weatherIcon } from "../ui/weather-icon";
 import type { CalendarEvent } from "../events/collect-events";
 import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-actions";
 import { sessionDay, sessionIcon } from "./session-marks";
+import { openTrip } from "./trip-modal";
 import { DAY_VIEW_TYPE } from "./view-types";
 import { WeatherModal } from "./weather-modal";
-import { calendarSwitch, iconButton, isUsable, linkToNote, redraw } from "./shared";
+import { calendarSwitch, iconButton, isUsable, linkToNote, menuButton, redraw } from "./shared";
 
 /**
  * The day view in the sidebar: date, season, sessions, weather, moon phases and events of the day.
@@ -88,7 +90,8 @@ export class DayView extends ItemView implements HoverParent {
     calendarSwitch(pinned, this.plugin, entry);
     this.renderHeader(pinned, entry, date);
     const events = eventsByDay(entry.calendar, this.plugin.eventIndex.get(entry), date.year, date.month)[date.day - 1] ?? [];
-    this.renderSessions(entry, events.filter((event) => isSession(event.entry)), date);
+    this.renderCampaign(entry);
+    this.renderSessions(entry, events.filter((event) => this.isShownSession(entry, event)), date);
     this.renderWeather(entry, date);
     this.renderMoons(entry, date);
     this.renderEvents(entry, events.filter((event) => !isSession(event.entry)), date);
@@ -168,7 +171,14 @@ export class DayView extends ItemView implements HoverParent {
     weatherIcon(el, weather.sky);
     const text = el.createDiv({ cls: "custom-calendars-weather-text" });
     text.createDiv({ text: formatWeather(weather, unit) });
-    text.createDiv({ cls: "custom-calendars-weather-details", text: WIND_NAMES[weather.wind] });
+    const details = text.createDiv({ cls: "custom-calendars-weather-details" });
+    details.createSpan({ text: WIND_NAMES[weather.wind] });
+    if (weather.place !== undefined) details.createSpan({ text: placeText(weather.place) });
+    const unchanged = unchangedWeather(cal, date, weather);
+    if (unchanged !== undefined) {
+      text.setAttr("aria-label", `Default weather of this day\n${formatWeather(unchanged, unit)}\n${WIND_NAMES[unchanged.wind]}`);
+    }
+    this.renderTripButton(el, entry, date, weather.place);
 
     // The pencil tells where the weather comes from: filled = set by hand, colored = influenced by a day set by hand.
     const source = weather.override?.date;
@@ -184,13 +194,76 @@ export class DayView extends ItemView implements HoverParent {
         onSubmit: (override) => {
           if (cal.weather === undefined) return;
           const { overrides } = cal.weather;
-          cal.weather.overrides = override === undefined ? removeOverride(overrides, date) : setOverride(overrides, override);
+          const landscape = weather.place?.landscape;
+          cal.weather.overrides =
+            override === undefined
+              ? removeOverride(overrides, date, landscape)
+              : setOverride(overrides, { ...override, ...(landscape === undefined ? {} : { landscape }) });
           this.plugin.requestSave();
         },
       }).open(),
     );
     edit.toggleClass("mod-set", isOwn);
     edit.toggleClass("mod-influenced", isInfluenced);
+  }
+
+  private isShownSession({ calendar }: CalendarEntry, { entry }: CalendarEvent): boolean {
+    if (!isSession(entry)) return false;
+    const current = this.plugin.settings.dayView.sessions === "all" ? undefined : currentCampaign(calendar);
+    return current === undefined || sameName(current.name, entry.campaign ?? "");
+  }
+
+  /** Whose trips the weather follows, and whether sessions of the others are shown too. */
+  private renderCampaign(entry: CalendarEntry): void {
+    const cal = entry.calendar;
+    const campaigns = usableGroups(cal.campaigns);
+    if (campaigns.length === 0) return;
+    const current = currentCampaign(cal);
+    menuButton(
+      this.contentEl.createDiv({ cls: "custom-calendars-campaign" }),
+      [...campaigns, undefined].map((campaign) => ({
+        title: campaign?.name ?? NO_CAMPAIGN,
+        isChosen: campaign === current,
+        choose: () => {
+          setCurrentCampaign(cal, campaign);
+          this.plugin.requestSave();
+        },
+      })),
+      (menu) => {
+        if (current === undefined) return; // all sessions are shown
+        const { dayView } = this.plugin.settings;
+        const isAll = dayView.sessions === "all";
+        menu.addSeparator();
+        menu.addItem((item) =>
+          item
+            .setTitle("Show sessions of all campaigns")
+            .setChecked(isAll)
+            .onClick(() => {
+              dayView.sessions = isAll ? "current" : "all";
+              this.plugin.requestSave();
+            }),
+        );
+      },
+    );
+  }
+
+  /** Like the pencil next to it, the button is filled on the first day of a trip and colored on the others. */
+  private renderTripButton(parent: HTMLElement, entry: CalendarEntry, date: CalDate, place: Place | undefined): void {
+    const cal = entry.calendar;
+    if (place === undefined && cal.weather?.landscapes.length === 0) return; // there is nowhere to go
+    const open = (trip?: Trip): void => openTrip(this.plugin, cal, date, trip);
+    const isFirstDay = place !== undefined && compareDates(place.trip.start, date) === 0;
+    const button = iconButton(parent, "map", place === undefined ? "Plan a trip" : "Edit trip", () => {
+      if (place === undefined || isFirstDay) return open(place?.trip);
+      // The party may set out again before this trip ends, above all when it has no end.
+      const menu = new Menu();
+      menu.addItem((item) => item.setTitle("Edit this trip").setIcon("pencil").onClick(() => open(place.trip)));
+      menu.addItem((item) => item.setTitle("Plan a new trip from this day").setIcon("plus").onClick(() => open()));
+      const { left, bottom } = button.getBoundingClientRect();
+      menu.showAtPosition({ x: left, y: bottom });
+    });
+    button.toggleClass("mod-set", isFirstDay);
+    button.toggleClass("mod-influenced", place !== undefined && !isFirstDay);
   }
 
   private renderMoons(entry: CalendarEntry, date: CalDate): void {

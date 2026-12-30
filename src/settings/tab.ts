@@ -14,7 +14,7 @@ import { blankCalendar } from "../presets/blank";
 import { calendarFileName, calendarFromText, calendarToText } from "./calendar-file";
 import { calendarPage } from "./calendar-page";
 import { offerGroupRemoval } from "../events/remove-group";
-import { EVENTS_PER_DAY_KEY, MOON_INFO_KEY, TEMPERATURE_KEY, moreOptionsPage } from "./more-options-page";
+import { EVENTS_PER_DAY_KEY, MOON_INFO_KEY, SESSIONS_KEY, TEMPERATURE_KEY, moreOptionsPage } from "./more-options-page";
 import { type CalendarEditor, controlKey } from "./page-parts";
 import { PresetModal } from "./preset-modal";
 import { ConfirmModal } from "../ui/confirm-modal";
@@ -157,6 +157,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     if (key === EVENT_FOLDER_KEY) return settings.eventFolder;
     if (key === EVENTS_PER_DAY_KEY) return settings.calendarView.eventsPerDay;
     if (key === MOON_INFO_KEY) return settings.dayView.moonInfo;
+    if (key === SESSIONS_KEY) return settings.dayView.sessions;
     if (key === TEMPERATURE_KEY) return settings.temperatureUnit;
     for (const entry of settings.calendars) {
       if (key === controlKey(entry, "name")) return entry.calendar.name;
@@ -195,6 +196,11 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     }
     if (key === MOON_INFO_KEY && (value === "beside" || value === "tooltip")) {
       settings.dayView.moonInfo = value;
+      this.changed();
+      return;
+    }
+    if (key === SESSIONS_KEY && (value === "all" || value === "current")) {
+      settings.dayView.sessions = value;
       this.changed();
       return;
     }

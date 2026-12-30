@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CalDate, CalendarDef } from "../src/core/types";
+import { newWeather } from "../src/core/landscapes";
 import { addCurrentDateCommands } from "../src/current-date";
 import { gregorian } from "../src/presets/gregorian";
 import { type CalendarEntry, defaultSettings } from "../src/settings/data";
@@ -138,6 +139,62 @@ describe("commands for the current date", () => {
     expect(entry.calendar.current.day).toBe(19);
   });
 
+  it("changes the current campaign, or says that there is none", () => {
+    const entry = greyhawkOn(996, 2, 19);
+    const { plugin, run } = setUp(entry);
+    run("change-current-campaign-default-calendar");
+    expect(openedModals).toHaveLength(0);
+    expect(notices()).toEqual(["Greyhawk has no campaigns yet"]);
+
+    entry.calendar.campaigns = [{ name: "Shadows", color: "#111111" }, { name: "Harbor", color: "#222222" }];
+    const window = () => openedModals.at(-1) as unknown as FuzzySuggestModal<object>;
+    const choose = (index: number): void => {
+      run("change-current-campaign-default-calendar");
+      window().onChooseItem(window().getItems()[index]!);
+    };
+    choose(1);
+    expect(window().getItems().map((item) => window().getItemText(item))).toEqual(["Shadows", "Harbor", "No campaign"]);
+    expect(entry.calendar.campaigns.map(({ current }) => current)).toEqual([undefined, true]);
+    expect(notices()).toEqual(["Greyhawk: Harbor"]);
+    choose(2);
+    expect(entry.calendar.campaigns.map(({ current }) => current)).toEqual([undefined, undefined]);
+    expect(plugin.requestSave).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves the party on the current date, once the weather is on", () => {
+    const entry = greyhawkOn(996, 2, 19);
+    const { plugin, run } = setUp(entry);
+    for (const id of ["change-landscape-default-calendar", "plan-trip-default-calendar"]) run(id);
+    expect(openedModals).toHaveLength(0);
+    expect(notices()).toEqual(["Turn on the weather of Greyhawk in the settings first"]);
+
+    const weather = newWeather(1);
+    entry.calendar.weather = weather;
+    run("change-landscape-default-calendar");
+    const window = openedModals.at(-1) as unknown as FuzzySuggestModal<object>;
+    const items = window.getItems();
+    expect(items.slice(0, 2).map((item) => window.getItemText(item))).toEqual(["Default weather", "Desert"]);
+    window.onChooseItem(items[1]!);
+    expect(weather.trips).toEqual([{ start: entry.calendar.current, legs: [{ landscape: "Desert", travel: 0 }], back: 0 }]);
+    expect(plugin.requestSave).toHaveBeenCalledExactlyOnceWith({ entry, date: entry.calendar.current });
+    expect(notices()).toEqual(["Greyhawk: Desert from Fireseek 19, CY 996"]);
+
+    run("plan-trip-default-calendar"); // the party is already on a trip, so this is the window for changing it
+    expect(created.flatMap((s) => s.components).some((c) => c instanceof ButtonComponent && c.text === "Delete trip")).toBe(true);
+  });
+
+  it("shows or hides sessions of other campaigns in the day view", () => {
+    const entry = greyhawkOn(996, 2, 19);
+    const { plugin, run, isOffered } = setUp(entry);
+    expect(isOffered("toggle-other-campaigns")).toBe(false);
+    entry.calendar.campaigns = [{ name: "Shadows", color: "#111111" }];
+    run("toggle-other-campaigns");
+    expect(plugin.settings.dayView.sessions).toBe("current");
+    run("toggle-other-campaigns");
+    expect(plugin.settings.dayView.sessions).toBe("all");
+    expect(notices()).toEqual(["Day view: sessions of all campaigns"]);
+  });
+
   it("offers a choice of a calendar only when there is more than one", () => {
     const one = setUp(greyhawkOn(996, 2, 19));
     const offered = [...one.commands.keys()].filter(one.isOffered);
@@ -145,11 +202,15 @@ describe("commands for the current date", () => {
       "next-day-default-calendar",
       "previous-day-default-calendar",
       "set-current-date-default-calendar",
+      "change-landscape-default-calendar",
+      "plan-trip-default-calendar",
+      "change-current-campaign-default-calendar",
       "insert-current-date-default-calendar",
     ]);
-    const two = setUp(greyhawkOn(996, 2, 19), gregorianOn(2026, 1, 1));
+    const campaigns = [{ name: "Shadows", color: "#111111" }];
+    const two = setUp(calendar("greyhawk", { ...greyhawk, campaigns }, { year: 996, month: 2, day: 19 }), gregorianOn(2026, 1, 1));
     expect([...two.commands.keys()].every(two.isOffered)).toBe(true);
-    expect(two.commands.size).toBe(9);
+    expect(two.commands.size).toBe(16);
     expect(two.plugin.requestSave).not.toHaveBeenCalled();
   });
 

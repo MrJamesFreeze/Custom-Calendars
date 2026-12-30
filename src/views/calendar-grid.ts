@@ -4,6 +4,7 @@ import { shortName } from "../core/editing";
 import { dayOfEvent, occurrenceOn } from "../core/events";
 import type { DayCell } from "../core/month";
 import { weekdayName } from "../core/names";
+import { placeText } from "../core/trips";
 import type { CalDate, CalendarDef, TemperatureUnit } from "../core/types";
 import { weatherOn } from "../core/weather";
 import { WIND_NAMES, formatDegrees, formatWeather } from "../core/weather-format";
@@ -154,7 +155,8 @@ export class CalendarGrid {
     if (weather === undefined) return;
     const unit = this.plugin.settings.temperatureUnit;
     const el = day.createDiv({ cls: "custom-calendars-day-weather" });
-    el.setAttrs({ role: "img", "aria-label": `${formatWeather(weather, unit)}\n${WIND_NAMES[weather.wind]}` });
+    const place = weather.place === undefined ? "" : `\n${placeText(weather.place)}`;
+    el.setAttrs({ role: "img", "aria-label": `${formatWeather(weather, unit)}\n${WIND_NAMES[weather.wind]}${place}` });
     weatherIcon(el, weather.sky);
     el.createSpan({ text: formatDegrees(weather.temperature, unit) });
   }

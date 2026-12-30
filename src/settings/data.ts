@@ -1,11 +1,13 @@
-import { validateCalendar } from "../core/calendar";
+import { compareDates, validateCalendar } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
 import { usableGroups } from "../core/groups";
+import { NO_CHANGE, usableLandscapes, usualLandscapes } from "../core/landscapes";
 import { sameName } from "../core/names";
 import { PHASE_NAMES, evenPhaseDays, totalDays } from "../core/phase-days";
 import type {
   CalDate,
   CalendarDef,
+  CampaignDef,
   EraDef,
   GroupDef,
   LeapCondition,
@@ -15,6 +17,8 @@ import type {
   SeasonDef,
   SeasonWeather,
   TemperatureUnit,
+  Trip,
+  TripLeg,
   WeatherDef,
   WeatherOverride,
   Weekday,
@@ -38,8 +42,12 @@ export interface CalendarEntry {
 /** Where the day view shows the name and the phase of a moon: next to its picture, or in a tooltip. */
 export type MoonInfo = "beside" | "tooltip";
 
+/** Which sessions the day view shows. Without a current campaign, it always shows all of them. */
+export type ShownSessions = "all" | "current";
+
 export interface DayViewSettings {
   moonInfo: MoonInfo;
+  sessions: ShownSessions;
 }
 
 /** How many events a day of a wide week or month shows by their names. It decides how tall the days are. */
@@ -81,7 +89,7 @@ export function defaultSettings(): CustomCalendarsSettings {
     eventProperty: DEFAULT_EVENT_PROPERTY,
     eventFolder: "",
     calendarView: { eventsPerDay: EVENTS_PER_DAY.default },
-    dayView: { moonInfo: "beside" },
+    dayView: { moonInfo: "beside", sessions: "all" },
     temperatureUnit: "celsius",
     hiddenTags: [],
   };
@@ -183,9 +191,11 @@ function parseSeason(v: Record<string, unknown>): SeasonDef {
 /** Is `key` one of the keys of the object? Used for values that must be from a list. */
 const isKeyOf = <T extends object>(object: T, key: unknown): key is keyof T => typeof key === "string" && Object.hasOwn(object, key);
 
+/** For a date without some of its numbers. No calendar has such a day. */
+const nowhere: CalDate = { year: 0, month: 0, day: 0 };
+
 function parseWeather(v: unknown): WeatherDef | undefined {
   if (!isRecord(v)) return undefined;
-  const nowhere: CalDate = { year: 0, month: 0, day: 0 };
   const overrides = records(v.overrides).flatMap((o): WeatherOverride[] => {
     if (!isRecord(o.date) || !isKeyOf(SKY_NAMES, o.sky) || !isKeyOf(WIND_NAMES, o.wind)) return [];
     const override: WeatherOverride = {
@@ -196,9 +206,36 @@ function parseWeather(v: unknown): WeatherDef | undefined {
       reach: Math.max(0, Math.round(num(o.reach, 0))),
     };
     if (isRecord(o.from)) override.from = parseDate(o.from, override.date);
+    if (typeof o.landscape === "string" && o.landscape.trim() !== "") override.landscape = o.landscape;
     return [override];
   });
-  return { enabled: v.enabled === true, seed: Math.round(num(v.seed, 0)), overrides };
+  // Versions before 0.24.0 had no landscapes. An empty list means that the user has deleted them.
+  const landscapes = Array.isArray(v.landscapes)
+    ? usableLandscapes(
+        records(v.landscapes).map((l) => ({
+          name: str(l.name, ""),
+          warmer: num(l.warmer, NO_CHANGE.warmer),
+          rain: Math.max(0, num(l.rain, NO_CHANGE.rain)),
+          wind: Math.max(0, num(l.wind, NO_CHANGE.wind)),
+        })),
+      )
+    : usualLandscapes();
+  return { enabled: v.enabled === true, seed: Math.round(num(v.seed, 0)), overrides, landscapes, trips: parseTrips(v.trips) };
+}
+
+function parseTrips(v: unknown): Trip[] {
+  const days = (value: unknown): number => Math.max(0, Math.round(num(value, 0)));
+  return records(v)
+    .flatMap((t): Trip[] => {
+      const legs = records(t.legs).map((l): TripLeg => {
+        const leg: TripLeg = { travel: days(l.travel) };
+        if (typeof l.landscape === "string" && l.landscape.trim() !== "") leg.landscape = l.landscape;
+        if (typeof l.stay === "number") leg.stay = days(l.stay);
+        return leg;
+      });
+      return isRecord(t.start) && legs.length > 0 ? [{ start: parseDate(t.start, nowhere), legs, back: days(t.back) }] : [];
+    })
+    .sort((a, b) => compareDates(a.start, b.start));
 }
 
 function parseGroup(v: Record<string, unknown>): GroupDef {
@@ -206,6 +243,18 @@ function parseGroup(v: Record<string, unknown>): GroupDef {
   const icon = str(v.icon, "");
   if (icon !== "") group.icon = icon;
   return group;
+}
+
+function parseCampaigns(v: unknown): CampaignDef[] {
+  const campaigns = usableGroups(
+    records(v).map((c): CampaignDef => {
+      const trips = parseTrips(c.trips);
+      return { ...parseGroup(c), ...(c.current === true ? { current: true } : {}), ...(trips.length > 0 ? { trips } : {}) };
+    }),
+  );
+  const current = campaigns.find((campaign) => campaign.current === true);
+  for (const campaign of campaigns) if (campaign !== current) delete campaign.current;
+  return campaigns;
 }
 
 export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
@@ -216,7 +265,6 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
   });
   const seasons = records(raw.seasons).map(parseSeason);
   const moons = records(raw.moons).map(parseMoon);
-  const groups = (list: unknown): GroupDef[] => usableGroups(records(list).map(parseGroup));
 
   const weather = parseWeather(raw.weather);
   return {
@@ -228,8 +276,8 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
     eras: records(raw.eras).map(parseEra),
     seasons,
     moons,
-    categories: groups(raw.categories),
-    campaigns: groups(raw.campaigns),
+    categories: usableGroups(records(raw.categories).map(parseGroup)),
+    campaigns: parseCampaigns(raw.campaigns),
     current: parseDate(raw.current, { year: 1, month: 1, day: 1 }),
     ...(weather === undefined ? {} : { weather }),
   };
@@ -243,6 +291,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
   settings.eventFolder = str(raw.eventFolder, "");
   if (isRecord(raw.calendarView)) settings.calendarView.eventsPerDay = toEventsPerDay(raw.calendarView.eventsPerDay);
   if (isRecord(raw.dayView) && raw.dayView.moonInfo === "tooltip") settings.dayView.moonInfo = "tooltip";
+  if (isRecord(raw.dayView) && raw.dayView.sessions === "current") settings.dayView.sessions = "current";
   if (isTemperatureUnit(raw.temperatureUnit)) settings.temperatureUnit = raw.temperatureUnit;
   if (Array.isArray(raw.hiddenTags)) settings.hiddenTags = raw.hiddenTags.filter((tag): tag is string => typeof tag === "string" && tag !== "");
   const usedIds = new Set<string>();

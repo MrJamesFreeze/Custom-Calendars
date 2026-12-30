@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { greyhawk } from "./greyhawk-campaign";
+import { newWeather } from "../src/core/landscapes";
+import type { Trip } from "../src/core/types";
 import { gregorian } from "../src/presets/gregorian";
 import { type CustomCalendarsSettings, defaultSettings } from "../src/settings/data";
 import { calendarToText } from "../src/settings/calendar-file";
 import { CustomCalendarsSettingTab } from "../src/settings/tab";
+import { TripModal } from "../src/views/trip-modal";
 import {
   App,
   ButtonComponent,
@@ -31,7 +34,7 @@ function twoCalendars(): CustomCalendarsSettings {
     eventProperty: "event",
     eventFolder: "",
     calendarView: { eventsPerDay: 3 },
-    dayView: { moonInfo: "beside" },
+    dayView: { moonInfo: "beside", sessions: "all" },
     temperatureUnit: "celsius",
     hiddenTags: [],
   };
@@ -202,7 +205,8 @@ describe("list of calendars", () => {
       name.value = t.cal(index).name;
       name.setSelectionRange(0, 0);
       must(t.page(index, "Current date").render)(new Setting(pageEl), { listEl: pageEl });
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      // One timer of the plugin starts another one. A single wait could end between them on a busy computer.
+      for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve, 5));
       return document.activeElement === name ? name.value.slice(name.selectionStart ?? 0, name.selectionEnd ?? 0) : "";
     };
     const blank = open(defaultSettings());
@@ -334,6 +338,102 @@ describe("weather page", () => {
     t.cal(0).seasons.length = 0;
     t.tab.update();
     expect(names(t)).toContain("Add seasons first");
+  });
+
+  it("edits landscapes in the chosen unit, and trips follow their names", () => {
+    const t = open();
+    flip(t, true);
+    const landscapes = () => must(t.page(0, "Weather").items?.find((d) => d.heading === "Landscapes"));
+    const field = (index: number, label: string) => render(must(landscapes().items?.[index])).field(label);
+    const weather = () => must(t.cal(0).weather);
+    weather().trips = [{ start: { year: 996, month: 2, day: 1 }, legs: [{ landscape: "Desert", travel: 0, stay: 2 }], back: 0 }];
+
+    expect([field(0, "Name").value, field(0, "Warmer °C").value]).toEqual(["Desert", "14"]);
+    typeInto(field(0, "Name"), "Bright Desert");
+    expect(weather().trips[0]?.legs[0]?.landscape).toBe("Bright Desert");
+    typeInto(field(0, "Name"), "coast"); // taken by another one
+    expect(weather().landscapes[0]?.name).toBe("Bright Desert");
+    t.tab.setControlValue("temperatureUnit", "fahrenheit");
+    typeInto(field(0, "Warmer °F"), "-18");
+    typeInto(field(0, "Rain %"), "50");
+    expect(weather().landscapes[0]).toEqual({ name: "Bright Desert", warmer: -10, rain: 50, wind: 130 });
+
+    landscapes().onDelete?.(1); // nothing refers to it
+    expect(weather().landscapes.map(({ name }) => name)).not.toContain("Mountains");
+    landscapes().onDelete?.(0);
+    expect(weather().landscapes[0]?.name).toBe("Bright Desert");
+    must(modalButtons().find((b) => b.text === "Delete")).click();
+    expect([weather().landscapes[0]?.name, weather().trips[0]?.legs]).toEqual(["Coast", [{ travel: 0, stay: 2 }]]);
+  });
+});
+
+it("chooses the current campaign, or none, and follows their names", () => {
+  const t = open();
+  t.cal(0).campaigns = [{ name: "Shadows", color: "#111111" }, { name: "Harbor", color: "#222222" }];
+  t.tab.update();
+  const definition = must(t.page(0, "Campaigns").items?.find((d) => d.name === "Current campaign"));
+  const select = must(render(definition).setting.controlEl.querySelector("select"));
+  const shown = () => [[...select.options].map(({ text }) => text), select.selectedOptions[0]?.text];
+  expect(shown()).toEqual([["No campaign", "Shadows", "Harbor"], "No campaign"]);
+  typeInto(select, "1");
+  expect(t.cal(0).campaigns.map(({ current }) => current)).toEqual([undefined, true]);
+  typeInto(t.row(0, "Campaigns", 1).field("Name"), "Harbor Nights");
+  expect(shown()).toEqual([["No campaign", "Shadows", "Harbor Nights"], "Harbor Nights"]);
+  typeInto(select, "-1");
+  expect(t.cal(0).campaigns.map(({ current }) => current)).toEqual([undefined, undefined]);
+  expect(t.page(0, "Categories").items?.map((d) => d.name)).not.toContain("Current campaign");
+});
+
+describe("window of a trip", () => {
+  const start = { year: 996, month: 4, day: 20 };
+  const openTrip = (trip?: Trip) => {
+    const saved: (Trip | undefined)[] = [];
+    const calendar = { ...structuredClone(greyhawk), weather: newWeather(1) };
+    const modal = new TripModal(new App() as never, { calendar, date: start, ...(trip === undefined ? {} : { trip }), onSubmit: (t) => saved.push(t) });
+    modal.open();
+    const { contentEl } = must(openedModals.at(-1));
+    const field = (label: string, index = 0) => must(fieldsIn(contentEl, label)[index], label);
+    const dates = (): (string | null)[] => [...contentEl.querySelectorAll(".custom-calendars-trip-days")].map((el) => el.textContent);
+    const press = (text: string): void => must(modalButtons().find((b) => b.text === text), text).click();
+    const icon = (label: string, index = 0): void => must(contentEl.querySelectorAll<HTMLElement>(`[aria-label="${label}"]`)[index], label).click();
+    return { saved, contentEl, field, dates, press, icon };
+  };
+
+  it("computes dates from numbers of days and saves the trip", () => {
+    const t = openTrip();
+    expect(t.dates()).toEqual(["There Coldeven 20 – 22"]);
+    typeInto(t.field("Landscape"), "2");
+    typeInto(t.field("Days on the way"), "3");
+    typeInto(t.field("Days there"), "2");
+    t.icon("Add landscape");
+    typeInto(t.field("Days there", 1), "6");
+    typeInto(t.field("Days on the way back"), "1");
+    expect(t.dates()).toEqual(["On the way Coldeven 20 – 22 · There Coldeven 23 – 24", "There Coldeven 25 – Growfest 2"]);
+    expect(descriptions(t.contentEl)).toContain("Default weather again from Growfest 4, CY 996.");
+    t.press("Save");
+    expect(t.saved).toEqual([
+      { start, legs: [{ landscape: "Mountains", travel: 3, stay: 2 }, { landscape: "Coast", travel: 0, stay: 6 }], back: 1 },
+    ]);
+  });
+
+  it("lets only the last landscape have no end, and does not change the trip until it is saved", () => {
+    const trip: Trip = { start, legs: [{ landscape: "Desert", travel: 0, stay: 4 }, { landscape: "Coast", travel: 0, stay: 1 }], back: 0 };
+    const t = openTrip(trip);
+    typeInto(t.field("Days there"), "");
+    expect(t.contentEl.textContent).toContain("Only the last one can have no end");
+    t.press("Save");
+    expect(t.saved).toEqual([]);
+    t.icon("Delete landscape", 1);
+    expect(t.dates()).toEqual(["There from Coldeven 20"]);
+    t.press("Save");
+    expect(t.saved).toEqual([{ start, legs: [{ landscape: "Desert", travel: 0 }], back: 0 }]);
+    expect(trip.legs).toHaveLength(2);
+  });
+
+  it("deletes a trip", () => {
+    const t = openTrip({ start, legs: [{ travel: 0, stay: 1 }], back: 0 });
+    t.press("Delete trip");
+    expect(t.saved).toEqual([undefined]);
   });
 });
 

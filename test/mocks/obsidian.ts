@@ -33,6 +33,12 @@ function installDomHelpers(): void {
   proto.addClass = function (this: HTMLElement, ...classes: string[]) {
     this.classList.add(...classes);
   };
+  proto.addClasses = function (this: HTMLElement, classes: string[]) {
+    this.classList.add(...classes);
+  };
+  proto.toggle = function (this: HTMLElement, show: boolean) {
+    this.style.display = show ? "" : "none";
+  };
   proto.toggleClass = function (this: HTMLElement, cls: string, on: boolean) {
     this.classList.toggle(cls, on);
   };

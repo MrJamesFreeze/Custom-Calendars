@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays, fromOrdinal, toOrdinal } from "../src/core/calendar";
 import { climateOn, seasonWeather } from "../src/core/climate";
 import { moveMonth, removeMonth } from "../src/core/editing";
+import { newWeather } from "../src/core/landscapes";
 import type { CalDate, CalendarDef, SeasonWeather, Sky, TemperatureUnit, WeatherOverride } from "../src/core/types";
 import { type Weather, removeOverride, setOverride, weatherOn } from "../src/core/weather";
 import { formatDegrees, formatWeather, toCelsius, toUnit } from "../src/core/weather-format";
@@ -12,7 +13,7 @@ import { makeCalendar } from "./helpers";
 const d = (year: number, month: number, day: number): CalDate => ({ year, month, day });
 const withWeather = (cal: CalendarDef, overrides: WeatherOverride[] = [], seed = 996): CalendarDef => ({
   ...cal,
-  weather: { enabled: true, seed, overrides },
+  weather: { ...newWeather(seed), overrides },
 });
 
 /** A year with a single season, so that the climate is the same every day. */
@@ -76,7 +77,7 @@ describe("generated weather", () => {
 
   it("exists only when it is turned on and the calendar has seasons", () => {
     expect(weatherOn(greyhawk, d(996, 2, 1))).toBeUndefined();
-    expect(weatherOn({ ...greyhawk, weather: { enabled: false, seed: 1, overrides: [] } }, d(996, 2, 1))).toBeUndefined();
+    expect(weatherOn({ ...greyhawk, weather: { ...newWeather(1), enabled: false } }, d(996, 2, 1))).toBeUndefined();
     expect(weatherOn(withWeather(makeCalendar()), d(1, 1, 1))).toBeUndefined();
   });
 });

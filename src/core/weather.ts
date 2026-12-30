@@ -1,7 +1,9 @@
 import { compareDates, isValidDate, toOrdinal } from "./calendar";
 import { climateOn, seasonWeather } from "./climate";
-import { seasonName } from "./names";
+import { changeWeather } from "./landscapes";
+import { sameName, seasonName } from "./names";
 import { smoothNoise, toUniform } from "./noise";
+import { type Place, placeOn } from "./trips";
 import type { CalDate, CalendarDef, SeasonWeather, Sky, WeatherOverride, Wind } from "./types";
 
 // The weather of a day is computed from the seed of the calendar, the number of the day and its climate. Only days set by
@@ -15,6 +17,8 @@ export interface Weather {
   wind: Wind;
   /** The day set by hand that decides about this weather, or at least influences it. */
   override?: WeatherOverride;
+  /** Where the party is, when it is on a trip. */
+  place?: Place;
 }
 
 /** The weather in numbers, so that it can change little by little. Texts are made from it at the end. */
@@ -44,19 +48,24 @@ const WIND_SCALE: Record<Wind, number> = { calm: 0.5, breeze: 1.5, strong: 2.5, 
 /** Undefined when the calendar does not generate weather, or has no seasons to tell what it should be like. */
 export function weatherOn(cal: CalendarDef, date: CalDate): Weather | undefined {
   if (cal.weather?.enabled !== true) return undefined;
-  const generated = generate(cal, date);
+  const place = placeOn(cal, date);
+  const generated = generate(cal, date, place);
   if (generated === undefined) return undefined;
+  const here = place === undefined ? {} : { place };
 
-  const overrides = cal.weather.overrides.filter((override) => isValidDate(cal, override.date));
+  // A blizzard set by hand in the mountains does not change the desert.
+  const overrides = cal.weather.overrides.filter(
+    (override) => isSamePlace(override.landscape, place?.landscape) && isValidDate(cal, override.date),
+  );
   const own = overrides.find((override) => compareDates(override.date, date) === 0);
-  if (own !== undefined) return { temperature: own.temperature, sky: own.sky, wind: own.wind, override: own };
+  if (own !== undefined) return { temperature: own.temperature, sky: own.sky, wind: own.wind, override: own, ...here };
 
   const influences = overrides
     .map((override) => ({ override, weight: influence(cal, override, date) }))
     .filter(({ weight }) => weight > 0)
     .sort((a, b) => b.weight - a.weight);
   const strongest = influences[0];
-  if (strongest === undefined) return describe(generated);
+  if (strongest === undefined) return { ...describe(generated), ...here };
 
   const result = { ...generated };
   // Several anchors close to each other share the day.
@@ -67,7 +76,14 @@ export function weatherOn(cal: CalendarDef, date: CalDate): Weather | undefined 
     result.sky += share * (SKY_SCALE[override.sky] - generated.sky);
     result.wind += share * (WIND_SCALE[override.wind] - generated.wind);
   }
-  return { ...describe(result), override: strongest.override };
+  return { ...describe(result), override: strongest.override, ...here };
+}
+
+/** What a day would have without any trip and any day set by hand. Undefined when neither of them changes it. */
+export function unchangedWeather(cal: CalendarDef, date: CalDate, weather: Weather): Weather | undefined {
+  if (weather.override === undefined && weather.place === undefined) return undefined;
+  const generated = generate(cal, date, undefined);
+  return generated === undefined ? undefined : describe(generated);
 }
 
 /** How much a day set by hand changes another day: 1 = completely, 0 = not at all. */
@@ -78,9 +94,11 @@ function influence(cal: CalendarDef, override: WeatherOverride, date: CalDate): 
   return (1 + Math.cos((Math.PI * distance) / (override.reach + 1))) / 2;
 }
 
-function generate(cal: CalendarDef, date: CalDate): Conditions | undefined {
-  const climate = climateOn(cal, date);
-  if (climate === undefined) return undefined;
+function generate(cal: CalendarDef, date: CalDate, place: Place | undefined): Conditions | undefined {
+  const usual = climateOn(cal, date);
+  if (usual === undefined) return undefined;
+  // The seed is the same everywhere, so a storm comes to all landscapes on the same day, only as snow to the mountains.
+  const climate = place === undefined ? usual : changeWeather(usual, place.change);
   const seed = cal.weather?.seed ?? 0;
   const day = toOrdinal(cal, date);
   // 90 % of days are between the lowest and the highest temperature of the season (1.64 is that part of the normal distribution).
@@ -129,13 +147,16 @@ function skyName(temperature: number, sky: number, wind: number): Sky {
 
 // ---------- Days set by hand ----------
 
-/** Adds a day set by hand, or replaces the one with the same date. */
+/** Undefined is the default weather, without any landscape. */
+const isSamePlace = (a: string | undefined, b: string | undefined): boolean => sameName(a ?? "", b ?? "");
+
+/** Adds a day set by hand, or replaces the one with the same date in the same landscape. */
 export function setOverride(overrides: readonly WeatherOverride[], override: WeatherOverride): WeatherOverride[] {
-  return [...removeOverride(overrides, override.date), override].sort((a, b) => compareDates(a.date, b.date));
+  return [...removeOverride(overrides, override.date, override.landscape), override].sort((a, b) => compareDates(a.date, b.date));
 }
 
-export function removeOverride(overrides: readonly WeatherOverride[], date: CalDate): WeatherOverride[] {
-  return overrides.filter((other) => compareDates(other.date, date) !== 0);
+export function removeOverride(overrides: readonly WeatherOverride[], date: CalDate, landscape?: string): WeatherOverride[] {
+  return overrides.filter((other) => compareDates(other.date, date) !== 0 || !isSamePlace(other.landscape, landscape));
 }
 
 /** Problems of the weather, in addition to those of the calendar (see validateCalendar). */
@@ -144,9 +165,9 @@ export function weatherProblems(cal: CalendarDef): string[] {
   const problems = cal.seasons
     .filter((season) => seasonWeather(season).low > seasonWeather(season).high)
     .map((season) => `Season "${seasonName(cal, season)}": the lowest temperature must not be above the highest.`);
-  const dates = cal.weather.overrides.map((override) => override.date);
-  if (dates.some((date) => !isValidDate(cal, date))) problems.push("Weather is set by hand for a day that does not exist.");
-  if (dates.some((date, i) => dates.findIndex((other) => compareDates(other, date) === 0) !== i)) {
+  const { overrides } = cal.weather;
+  if (overrides.some(({ date }) => !isValidDate(cal, date))) problems.push("Weather is set by hand for a day that does not exist.");
+  if (overrides.some(({ date, landscape }) => overrides.length - removeOverride(overrides, date, landscape).length > 1)) {
     problems.push("Weather is set by hand twice for the same day.");
   }
   return problems;
