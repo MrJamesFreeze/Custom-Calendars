@@ -86,6 +86,7 @@ The first four exist twice. With *(default calendar)* at the end of the name, th
 - No calendar has to be open. The ones that are turn to the new day.
 - The default calendar is the one that views show until you pick another. Changing it does not move any events.
 - The commands have no hotkeys at first. To set your own, open **Settings → Hotkeys** and search for **Custom Calendars**.
+
 ### Settings of the views
 
 They are in **Settings → Custom Calendars → More options**.
@@ -173,7 +174,8 @@ event:
 - A yearly event on a leap day, such as February 29, is left out in the other years. With `missing: lastDay` in `repeat`, it moves to the last day of the month instead. The form offers the same choice.
 - In notes, the year before year 1 is always 0, even in an era without a year 0. So 44 BC is `-43` and CY -1 is `0`. The form converts this for you.
 - Without `calendar`, the event is not shown in any calendar and its label in the note has a warning. Select the label to choose a calendar.
-- `heading` is a heading in the same note where the note opens. Without it, the note opens at the beginning. of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
+- `heading` is a heading in the same note where the note opens. Without it, the note opens at the beginning.
+- `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
 
 When you rename a calendar or a category, the plugin offers to update the notes that use the old name after you close the settings.
 
