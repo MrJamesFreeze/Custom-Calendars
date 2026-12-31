@@ -82,7 +82,7 @@ export class EventModal extends Modal {
     this.end = entry?.end;
     this.name = entry?.name ?? "";
     this.heading = entry?.heading ?? options.heading ?? "";
-    this.groups = { category: entry?.category, campaign: entry?.campaign };
+    this.groups = { category: entry?.category, story: entry?.story };
     this.unit = entry?.repeat?.unit;
     this.every = entry?.repeat?.every ?? 1;
     this.until = entry?.repeat?.until;
@@ -164,7 +164,7 @@ export class EventModal extends Modal {
     );
 
     this.renderGroup("category", "");
-    this.renderGroup("campaign", "Makes the event a session. Calendars show it as an icon next to the date.");
+    this.renderGroup("story", "Makes the event a session. Calendars show it as an icon next to the date.");
 
     this.renderRepeat();
 
@@ -282,7 +282,7 @@ export class EventModal extends Modal {
     return [toggleRow, dateRow];
   }
 
-  /** The choice of a category or of a campaign. It is not there when the calendar has none. */
+  /** The choice of a category or of a story. It is not there when the calendar has none. */
   private renderGroup(kind: GroupKind, desc: string): void {
     const cal = this.calendar.calendar;
     const names = usableGroups(groupsOf(cal, kind)).map((group) => group.name);

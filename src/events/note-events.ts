@@ -1,6 +1,7 @@
 import { type App, TFile, normalizePath, parseFrontMatterEntry } from "obsidian";
 import { eventToYaml } from "../core/event-format";
 import { parseEntry, rawEvents } from "../core/event-parsing";
+import { convertOldEvent } from "../core/old-events";
 import type { EventEntry } from "../core/types";
 import type { CustomCalendarsSettings } from "../settings/data";
 
@@ -69,6 +70,15 @@ export async function replaceEvents(
 ): Promise<void> {
   await editEvents(app, file, property, (events) => {
     for (const { index, entry } of find(events)) events[index] = eventToYaml(entry, events[index]);
+  });
+}
+
+/** Converts events written by an older version of the plugin. */
+export async function convertOldEvents(app: App, file: TFile, property: string): Promise<void> {
+  await editEvents(app, file, property, (events) => {
+    events.forEach((raw, index) => {
+      events[index] = convertOldEvent(raw) ?? raw;
+    });
   });
 }
 

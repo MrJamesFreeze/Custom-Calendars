@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { moveMonth, removeMonth } from "../src/core/editing";
-import { isLandscapeUsed, newWeather, removeLandscape, renameLandscape, usualLandscapes } from "../src/core/landscapes";
-import { currentCampaign, moveParty, placeOn, replaceTrip, setCurrentCampaign, tripDays } from "../src/core/trips";
+import { isLandscapeUsed, newWeather, removeLandscape, renameLandscape } from "../src/core/landscapes";
+import { currentStory, moveParty, placeOn, replaceTrip, setCurrentStory, tripDays } from "../src/core/trips";
 import type { CalDate, CalendarDef, Trip, WeatherDef, WeatherOverride } from "../src/core/types";
 import { removeOverride, setOverride, unchangedWeather, weatherOn, weatherProblems } from "../src/core/weather";
 import { normalizeCalendar } from "../src/settings/data";
@@ -12,7 +12,7 @@ const d = (day: number): CalDate => (day > 28 ? { year: 996, month: 5, day: day 
 
 const withTrips = (trips: Trip[], weather: Partial<WeatherDef> = {}): CalendarDef => ({
   ...structuredClone(greyhawk),
-  campaigns: [],
+  stories: [],
   weather: { ...newWeather(996), trips, ...weather },
 });
 const at = (cal: CalendarDef, day: number) => weatherOn(cal, d(day))!;
@@ -140,53 +140,52 @@ describe("moving the party on one day", () => {
   });
 });
 
-describe("campaigns and their trips", () => {
+describe("stories and their trips", () => {
   const cal = (): CalendarDef => ({
     ...withTrips([{ start: d(1), legs: [{ landscape: "Swamp", travel: 0 }], back: 0 }]),
-    campaigns: [
+    stories: [
       { name: "Shadows", color: "#111111", trips: [trip] },
       { name: "Harbor", color: "#222222" },
     ],
   });
   const choose = (c: CalendarDef, index: number): CalendarDef => {
-    setCurrentCampaign(c, c.campaigns[index]);
+    setCurrentStory(c, c.stories[index]);
     return c;
   };
 
-  it("counts only trips of the current campaign", () => {
+  it("counts only trips of the current story", () => {
     const c = cal();
     expect(placeOn(c, d(25))?.landscape).toBe("Swamp");
     expect(placeOn(choose(c, 0), d(25))?.landscape).toBe("Desert");
     expect(placeOn(choose(c, 1), d(25))).toBeUndefined();
-    expect(c.campaigns.map(({ current }) => current)).toEqual([undefined, true]);
-    expect(currentCampaign(choose(c, -1))).toBeUndefined();
+    expect(c.stories.map(({ current }) => current)).toEqual([undefined, true]);
+    expect(currentStory(choose(c, -1))).toBeUndefined();
   });
 
-  it("adds, replaces and deletes a trip of the current campaign only", () => {
+  it("adds, replaces and deletes a trip of the current story only", () => {
     const c = choose(cal(), 1);
     const later = { ...trip, start: d(27) };
     replaceTrip(c, undefined, later);
     replaceTrip(c, undefined, trip);
-    expect(c.campaigns[1]?.trips).toEqual([trip, later]);
+    expect(c.stories[1]?.trips).toEqual([trip, later]);
     replaceTrip(c, later, { ...later, start: d(5) });
-    expect(c.campaigns[1]?.trips?.map(({ start }) => start.day)).toEqual([5, 20]);
+    expect(c.stories[1]?.trips?.map(({ start }) => start.day)).toEqual([5, 20]);
     replaceTrip(c, undefined, { ...trip, back: 7 }); // the same first day
-    expect(c.campaigns[1]?.trips?.map(({ back }) => back)).toEqual([2, 7]);
-    replaceTrip(c, c.campaigns[1]?.trips?.[0], undefined);
-    expect(c.campaigns[1]?.trips).toHaveLength(1);
-    expect([c.campaigns[0]?.trips, c.weather?.trips.length]).toEqual([[trip], 1]);
+    expect(c.stories[1]?.trips?.map(({ back }) => back)).toEqual([2, 7]);
+    replaceTrip(c, c.stories[1]?.trips?.[0], undefined);
+    expect(c.stories[1]?.trips).toHaveLength(1);
+    expect([c.stories[0]?.trips, c.weather?.trips.length]).toEqual([[trip], 1]);
   });
 
-  it("survives saving, and at most one campaign is the current one", () => {
+  it("survives saving, and at most one story is the current one", () => {
     const c = choose(cal(), 0);
     expect(normalizeCalendar(JSON.parse(JSON.stringify(c)))).toEqual(c);
-    const both = { ...c, campaigns: c.campaigns.map((campaign) => ({ ...campaign, current: true })) };
-    expect(normalizeCalendar(both)?.campaigns.map(({ current }) => current)).toEqual([true, undefined]);
+    const both = { ...c, stories: c.stories.map((story) => ({ ...story, current: true })) };
+    expect(normalizeCalendar(both)?.stories.map(({ current }) => current)).toEqual([true, undefined]);
   });
 
-  it("loads the usual landscapes for an older calendar, keeps a deleted list and repairs nonsense", () => {
+  it("keeps a list without landscapes and repairs nonsense", () => {
     const load = (weather: object) => normalizeCalendar({ ...greyhawk, weather })?.weather;
-    expect(load({ enabled: true })).toMatchObject({ landscapes: usualLandscapes(), trips: [] });
     expect(load({ landscapes: [] })?.landscapes).toEqual([]);
     expect(load({ landscapes: [{ name: "Moor", rain: -5 }, { name: "moor" }, { name: " " }, 5] })?.landscapes).toEqual([{ name: "Moor", warmer: 0, rain: 0, wind: 100 }]);
     const trips = [{ start: d(2), legs: [{ landscape: "Moor", travel: -1, stay: 1.6 }], back: "x" }, { start: d(1), legs: [{}] }, { legs: [{}] }, { start: d(1), legs: [] }];
@@ -196,14 +195,14 @@ describe("campaigns and their trips", () => {
     ]);
   });
 
-  it("follows its month, and the campaign stays the same object", () => {
+  it("follows its month, and the story stays the same object", () => {
     const c = cal();
-    const [campaign] = c.campaigns;
+    const [story] = c.stories;
     const moved = moveMonth(c, 3, 0);
-    expect(moved.campaigns[0]).toBe(campaign);
-    expect([moved.campaigns[0]?.trips?.[0]?.start.month, moved.weather?.trips[0]?.start.month]).toEqual([1, 1]);
+    expect(moved.stories[0]).toBe(story);
+    expect([moved.stories[0]?.trips?.[0]?.start.month, moved.weather?.trips[0]?.start.month]).toEqual([1, 1]);
     const removed = removeMonth(moved, 0);
-    expect([removed.campaigns[0]?.trips, removed.weather?.trips]).toEqual([[], []]);
+    expect([removed.stories[0]?.trips, removed.weather?.trips]).toEqual([[], []]);
   });
 });
 

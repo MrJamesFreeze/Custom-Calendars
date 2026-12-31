@@ -1,6 +1,6 @@
 import { type App, FuzzySuggestModal } from "obsidian";
 
-/** `value` may be undefined, for example for "No campaign". */
+/** `value` may be undefined, for example for "No story". */
 export interface Choice<T> {
   text: string;
   value: T;

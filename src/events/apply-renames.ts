@@ -5,7 +5,7 @@ import { ConfirmModal } from "../ui/confirm-modal";
 import { readEventProperty, replaceEvents } from "./note-events";
 import { updateNotes } from "./update-notes";
 
-/** After the settings close: when a calendar, a category or a campaign was renamed, offers to update the notes. */
+/** After the settings close: when a calendar, a category or a story was renamed, offers to update the notes. */
 export function offerRenames(app: App, settings: CustomCalendarsSettings, before: NameSnapshot): void {
   const renames = findRenames(before, settings);
   const all = allRenames(renames);
@@ -22,7 +22,7 @@ export function offerRenames(app: App, settings: CustomCalendarsSettings, before
   new ConfirmModal(
     app,
     "Update event notes",
-    `${list} ${notes} ${names}. Without an update, those events lose their calendar, category or campaign.`,
+    `${list} ${notes} ${names}. Without an update, those events lose their calendar, category or story.`,
     "Update notes",
     () => void updateNotes(app, files, (file) =>
       replaceEvents(app, file, eventProperty, (raw) => renamedEntries(settings, renames, raw)),

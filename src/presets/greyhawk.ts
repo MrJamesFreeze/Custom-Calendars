@@ -11,13 +11,13 @@ import type { CalendarDef } from "../core/types";
 export const greyhawk: CalendarDef = {
   name: "Greyhawk",
   weekdays: [
-    { name: "Starday", abbr: "" },
-    { name: "Sunday", abbr: "" },
-    { name: "Moonday", abbr: "" },
-    { name: "Godsday", abbr: "" },
-    { name: "Waterday", abbr: "" },
-    { name: "Earthday", abbr: "" },
-    { name: "Freeday", abbr: "" },
+    { name: "Starday" },
+    { name: "Sunday" },
+    { name: "Moonday" },
+    { name: "Godsday" },
+    { name: "Waterday" },
+    { name: "Earthday" },
+    { name: "Freeday" },
   ],
   weekRestartsEachMonth: true,
   firstWeekday: 0,
@@ -62,7 +62,7 @@ export const greyhawk: CalendarDef = {
     },
   ],
   categories: [],
-  campaigns: [],
+  stories: [],
   // The year in which the world was set when it was first published.
   current: { year: 576, month: 1, day: 1 },
 };

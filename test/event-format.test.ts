@@ -75,7 +75,7 @@ describe("formatting", () => {
 
 describe("renames", () => {
   const settings = (): CustomCalendarsSettings => ({
-    version: 1,
+    version: 2,
     calendars: [
       { id: "a", calendar: structuredClone(greyhawk) },
       { id: "b", calendar: structuredClone(gregorian) },
@@ -87,6 +87,7 @@ describe("renames", () => {
     dayView: { moonInfo: "beside", sessions: "all" },
     temperatureUnit: "celsius",
     hiddenTags: [],
+    oldNotes: false,
   });
 
   it("finds nothing when only case or order changed, or something was added or deleted", () => {
@@ -117,17 +118,17 @@ describe("renames", () => {
     ]);
   });
 
-  it("rewrites a campaign together with a category, and removes it", () => {
+  it("rewrites a story together with a category, and removes it", () => {
     const s = settings();
     const cal = s.calendars[0]!.calendar;
-    cal.campaigns = [{ name: "Shadows", color: "#112233" }];
+    cal.stories = [{ name: "Shadows", color: "#112233" }];
     const before = takeNames(s);
-    cal.campaigns[0]!.name = "Long shadows";
+    cal.stories[0]!.name = "Long shadows";
     cal.categories[1]!.name = "Holy days";
-    const session = { date: d(996, 1, 1), calendar: "Greyhawk", category: "Religious Holidays", campaign: "shadows" };
+    const session = { date: d(996, 1, 1), calendar: "Greyhawk", category: "Religious Holidays", story: "shadows" };
     const [renamed] = renamedEntries(s, findRenames(before, s), [session]);
-    expect(renamed?.entry).toEqual({ ...session, category: "Holy days", campaign: "Long shadows" });
-    const [removed] = withoutGroup(s, s.calendars[0]!, "campaign", "Shadows", [session]);
+    expect(renamed?.entry).toEqual({ ...session, category: "Holy days", story: "Long shadows" });
+    const [removed] = withoutGroup(s, s.calendars[0]!, "story", "Shadows", [session]);
     expect(removed?.entry).toEqual({ date: session.date, calendar: "Greyhawk", category: "Religious Holidays" });
   });
 

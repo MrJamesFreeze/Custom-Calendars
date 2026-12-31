@@ -53,7 +53,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     private readonly customCalendars: CustomCalendarsPlugin,
   ) {
     super(app, customCalendars);
-    // Notes may change while the settings are open, for example by the buttons on the page of campaigns.
+    // Notes may change while the settings are open, for example by the buttons on the page of stories.
     customCalendars.registerEvent(
       customCalendars.eventIndex.onChange(() => {
         if (this.listeners.size > 0) this.refresh(); // otherwise nothing is on the screen
@@ -134,7 +134,7 @@ export class CustomCalendarsSettingTab extends PluginSettingTab {
     this.customCalendars.settingsClosed();
   }
 
-  /** A category or a campaign that was added but never got a name. Events could not refer to it, so it would only be in the way. */
+  /** A category or a story that was added but never got a name. Events could not refer to it, so it would only be in the way. */
   private removeUnnamedGroups(): void {
     const { calendars } = this.customCalendars.settings;
     const isUnnamed = ({ name }: { name: string }): boolean => name.trim() === "";

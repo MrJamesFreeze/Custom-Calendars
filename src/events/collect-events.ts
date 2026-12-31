@@ -9,7 +9,7 @@ import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent } fro
 export interface CalendarEvent {
   entry: EventEntry;
   name: string;
-  /** Color of the category, or of the campaign for a session. */
+  /** Color of the category, or of the story for a session. */
   color: string | undefined;
   /** Icon of the same, if it has one. */
   icon: string | undefined;

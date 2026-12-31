@@ -1,13 +1,13 @@
 import { compareDates, validateCalendar } from "../core/calendar";
 import { seasonWeather } from "../core/climate";
 import { usableGroups } from "../core/groups";
-import { NO_CHANGE, usableLandscapes, usualLandscapes } from "../core/landscapes";
+import { NO_CHANGE, usableLandscapes } from "../core/landscapes";
 import { sameName } from "../core/names";
 import { PHASE_NAMES, evenPhaseDays, totalDays } from "../core/phase-days";
 import type {
   CalDate,
   CalendarDef,
-  CampaignDef,
+  StoryDef,
   EraDef,
   GroupDef,
   LeapCondition,
@@ -25,13 +25,14 @@ import type {
 } from "../core/types";
 import { SKY_NAMES, WIND_NAMES, isTemperatureUnit } from "../core/weather-format";
 import { weatherProblems } from "../core/weather";
+import { FORMAT } from "./migrate";
+import { isRecord, num, records, str } from "./raw";
 
 // The data that the plugin saves to data.json, and loading it safely.
-// The file may be from an older version, edited by hand or damaged, so every field is checked
+// The file may be edited by hand or damaged, so every field is checked
 // when it is loaded and missing values are filled in. Whether the calendar itself makes sense
 // (existing dates, lengths of months...) is checked by validateCalendar and shown in the settings as a list of problems.
-
-const SETTINGS_VERSION = 1;
+// Data of older versions are converted before that (migrate.ts), so only the current format is here.
 
 export interface CalendarEntry {
   /** A stable identifier for the selection in the settings. The name of a calendar may change, its id does not. */
@@ -42,7 +43,7 @@ export interface CalendarEntry {
 /** Where the day view shows the name and the phase of a moon: next to its picture, or in a tooltip. */
 export type MoonInfo = "beside" | "tooltip";
 
-/** Which sessions the day view shows. Without a current campaign, it always shows all of them. */
+/** Which sessions the day view shows. Without a current story, it always shows all of them. */
 export type ShownSessions = "all" | "current";
 
 export interface DayViewSettings {
@@ -77,13 +78,15 @@ export interface CustomCalendarsSettings {
   temperatureUnit: TemperatureUnit;
   /** Events from notes with these tags are not in the calendar view and in the day view. Without "#". */
   hiddenTags: string[];
+  /** Notes may still have events from an older version of the plugin (src/events/old-notes.ts). */
+  oldNotes: boolean;
 }
 
 const DEFAULT_EVENT_PROPERTY = "event";
 
 export function defaultSettings(): CustomCalendarsSettings {
   return {
-    version: SETTINGS_VERSION,
+    version: FORMAT,
     calendars: [],
     defaultCalendarId: null,
     eventProperty: DEFAULT_EVENT_PROPERTY,
@@ -92,6 +95,7 @@ export function defaultSettings(): CustomCalendarsSettings {
     dayView: { moonInfo: "beside", sessions: "all" },
     temperatureUnit: "celsius",
     hiddenTags: [],
+    oldNotes: false,
   };
 }
 
@@ -100,11 +104,6 @@ export function newCalendarId(): string {
 }
 
 // ---------- Loading ----------
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);
-const num = (v: unknown, fallback: number): number => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
-const records = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isRecord) : []);
 
 function parseDate(v: unknown, fallback: CalDate): CalDate {
   if (!isRecord(v)) return { ...fallback };
@@ -123,12 +122,6 @@ function parseMonth(v: Record<string, unknown>): MonthDef {
   const month: MonthDef = { name: str(v.name, ""), length: num(v.length, 30) };
   if (isRecord(v.appears)) month.appears = { conditions: parseConditions(v.appears.conditions) };
   if (isRecord(v.leap)) month.leap = { extraDays: num(v.leap.extraDays, 1), conditions: parseConditions(v.leap.conditions) };
-  // Version 0.16.0 had a month of some years as a month with 0 days and leap days.
-  if (month.length === 0 && month.leap !== undefined) {
-    month.length = month.leap.extraDays;
-    month.appears = { conditions: month.leap.conditions };
-    delete month.leap;
-  }
   if (v.outsideWeek === true) month.outsideWeek = true;
   return month;
 }
@@ -161,8 +154,6 @@ function parseMoon(v: Record<string, unknown>): MoonDef {
     const name = PHASE_NAMES.find((n) => n === phase.name);
     return name === undefined ? [] : [{ name, days: num(phase.days, 1) }];
   });
-  // Versions 0.17.1 and 0.17.2 had a switch for a moon that is always full.
-  if (v.alwaysFull === true) phases.push({ name: "full", days: Math.max(1, Math.round(moon.cycle)) });
   if (phases.length > 0) {
     moon.phases = phases;
     moon.cycle = totalDays(phases);
@@ -209,17 +200,14 @@ function parseWeather(v: unknown): WeatherDef | undefined {
     if (typeof o.landscape === "string" && o.landscape.trim() !== "") override.landscape = o.landscape;
     return [override];
   });
-  // Versions before 0.24.0 had no landscapes. An empty list means that the user has deleted them.
-  const landscapes = Array.isArray(v.landscapes)
-    ? usableLandscapes(
-        records(v.landscapes).map((l) => ({
-          name: str(l.name, ""),
-          warmer: num(l.warmer, NO_CHANGE.warmer),
-          rain: Math.max(0, num(l.rain, NO_CHANGE.rain)),
-          wind: Math.max(0, num(l.wind, NO_CHANGE.wind)),
-        })),
-      )
-    : usualLandscapes();
+  const landscapes = usableLandscapes(
+    records(v.landscapes).map((l) => ({
+      name: str(l.name, ""),
+      warmer: num(l.warmer, NO_CHANGE.warmer),
+      rain: Math.max(0, num(l.rain, NO_CHANGE.rain)),
+      wind: Math.max(0, num(l.wind, NO_CHANGE.wind)),
+    })),
+  );
   return { enabled: v.enabled === true, seed: Math.round(num(v.seed, 0)), overrides, landscapes, trips: parseTrips(v.trips) };
 }
 
@@ -245,23 +233,24 @@ function parseGroup(v: Record<string, unknown>): GroupDef {
   return group;
 }
 
-function parseCampaigns(v: unknown): CampaignDef[] {
-  const campaigns = usableGroups(
-    records(v).map((c): CampaignDef => {
+function parseStories(v: unknown): StoryDef[] {
+  const stories = usableGroups(
+    records(v).map((c): StoryDef => {
       const trips = parseTrips(c.trips);
       return { ...parseGroup(c), ...(c.current === true ? { current: true } : {}), ...(trips.length > 0 ? { trips } : {}) };
     }),
   );
-  const current = campaigns.find((campaign) => campaign.current === true);
-  for (const campaign of campaigns) if (campaign !== current) delete campaign.current;
-  return campaigns;
+  const current = stories.find((story) => story.current === true);
+  for (const story of stories) if (story !== current) delete story.current;
+  return stories;
 }
 
 export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
   if (!isRecord(raw)) return undefined;
   const weekdays: Weekday[] = records(raw.weekdays).map((w) => {
     const name = str(w.name, "");
-    return { name, abbr: str(w.abbr, "") };
+    const abbr = str(w.abbr, "").trim();
+    return abbr === "" ? { name } : { name, abbr };
   });
   const seasons = records(raw.seasons).map(parseSeason);
   const moons = records(raw.moons).map(parseMoon);
@@ -277,7 +266,7 @@ export function normalizeCalendar(raw: unknown): CalendarDef | undefined {
     seasons,
     moons,
     categories: usableGroups(records(raw.categories).map(parseGroup)),
-    campaigns: parseCampaigns(raw.campaigns),
+    stories: parseStories(raw.stories),
     current: parseDate(raw.current, { year: 1, month: 1, day: 1 }),
     ...(weather === undefined ? {} : { weather }),
   };
@@ -294,6 +283,7 @@ export function normalizeSettings(raw: unknown): CustomCalendarsSettings {
   if (isRecord(raw.dayView) && raw.dayView.sessions === "current") settings.dayView.sessions = "current";
   if (isTemperatureUnit(raw.temperatureUnit)) settings.temperatureUnit = raw.temperatureUnit;
   if (Array.isArray(raw.hiddenTags)) settings.hiddenTags = raw.hiddenTags.filter((tag): tag is string => typeof tag === "string" && tag !== "");
+  settings.oldNotes = raw.oldNotes === true;
   const usedIds = new Set<string>();
   for (const item of records(raw.calendars)) {
     const calendar = normalizeCalendar(item.calendar);

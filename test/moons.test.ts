@@ -116,7 +116,7 @@ describe("moonLitPath", () => {
   });
 });
 
-// The table of phases that the Greyhawk campaign uses: month, day, phase.
+// The table of phases that the Greyhawk story uses: month, day, phase.
 describe("moons of the Greyhawk preset", () => {
   const phase = (moon: number, month: number, day: number) => moonPhase(preset, preset.moons[moon]!, { year: 576, month, day });
   const expectExactly = (moon: number, month: number, day: number, name: string): void => {

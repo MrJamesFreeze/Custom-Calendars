@@ -1,8 +1,9 @@
 import { type App, Modal, Setting } from "obsidian";
 import { compareDates, formatDate } from "../core/calendar";
 import type { CalDate, CalendarDef, Sky, TemperatureUnit, WeatherOverride, Wind } from "../core/types";
-import type { Weather } from "../core/weather";
+import { type Weather, removeOverride, setOverride, weatherOn } from "../core/weather";
 import { SKY_NAMES, UNITS, WIND_NAMES, toCelsius, toUnit } from "../core/weather-format";
+import type CustomCalendarsPlugin from "../main";
 import { FORM_CLASS, invalidField, numberField, selectField } from "../ui/fields";
 
 const LONGEST_REACH = 7;
@@ -133,4 +134,26 @@ export class WeatherModal extends Modal {
     this.close();
     this.options.onSubmit(override);
   }
+}
+
+/** Lets the user set the weather of the day by hand, and saves it. Only for a day that has some weather. */
+export function openWeather(plugin: CustomCalendarsPlugin, calendar: CalendarDef, date: CalDate): void {
+  const weather = weatherOn(calendar, date);
+  if (weather === undefined) return;
+  new WeatherModal(plugin.app, {
+    calendar,
+    date,
+    weather,
+    unit: plugin.settings.temperatureUnit,
+    onSubmit: (override) => {
+      if (calendar.weather === undefined) return;
+      const { overrides } = calendar.weather;
+      const landscape = weather.place?.landscape;
+      calendar.weather.overrides =
+        override === undefined
+          ? removeOverride(overrides, date, landscape)
+          : setOverride(overrides, { ...override, ...(landscape === undefined ? {} : { landscape }) });
+      plugin.requestSave();
+    },
+  }).open();
 }

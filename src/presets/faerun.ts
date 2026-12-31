@@ -58,7 +58,7 @@ export const faerun: CalendarDef = {
   // so the offset is shifted by half a day to make the phase match noon.
   moons: [{ name: "Selûne", cycle: 30.4375, offset: 13.96875, faceColor: "#ffffff", shadowColor: "#000000" }],
   categories: [],
-  campaigns: [],
+  stories: [],
   // The year of many adventures for the fifth edition.
   current: { year: 1492, month: 1, day: 1 },
 };

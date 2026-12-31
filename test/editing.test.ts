@@ -104,7 +104,7 @@ describe("weekdays", () => {
   });
 
   it("addWeekday appends a weekday waiting for its name", () => {
-    expect(addWeekday(makeCalendar()).weekdays.at(-1)).toEqual({ name: "", abbr: "" });
+    expect(addWeekday(makeCalendar()).weekdays.at(-1)).toEqual({ name: "" });
   });
 
   it("suggests a short name", () => {

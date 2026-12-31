@@ -3,7 +3,7 @@ import { addDays, compareDates, formatDate, monthName } from "../core/calendar";
 import { moveItem } from "../core/editing";
 import { usableLandscapes } from "../core/landscapes";
 import { sameName } from "../core/names";
-import { DEFAULT_WEATHER, type DaySpan, currentCampaign, replaceTrip, tripDays, tripLength } from "../core/trips";
+import { DEFAULT_WEATHER, type DaySpan, currentStory, replaceTrip, tripDays, tripLength } from "../core/trips";
 import type { CalDate, CalendarDef, Trip, TripLeg } from "../core/types";
 import type CustomCalendarsPlugin from "../main";
 import { dateFields } from "../ui/date-fields";
@@ -58,8 +58,8 @@ export class TripModal extends Modal {
     });
 
     const start = new Setting(contentEl).setName("First day");
-    const campaign = currentCampaign(calendar);
-    if (campaign !== undefined) start.setDesc(`A trip of ${campaign.name}.`);
+    const story = currentStory(calendar);
+    if (story !== undefined) start.setDesc(`A trip of ${story.name}.`);
     dateFields(start, calendar, trip.start, (date) => {
       trip.start = date;
       this.refresh();

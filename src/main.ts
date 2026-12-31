@@ -4,8 +4,10 @@ import { offerRenames } from "./events/apply-renames";
 import { openAddEvent } from "./events/event-actions";
 import { EventIndex } from "./events/event-index";
 import { headingAtCursor } from "./events/event-link";
+import { addOldNotesCommand, offerAfterUpdate } from "./events/old-notes";
 import { EVENT_PROPERTY_TYPE, registerEventWidget } from "./events/property-widget";
 import { type CustomCalendarsSettings, defaultSettings, normalizeSettings } from "./settings/data";
+import { isOldFormat, migrateSettings } from "./settings/migrate";
 import { type NameSnapshot, takeNames } from "./settings/renames";
 import { CustomCalendarsSettingTab } from "./settings/tab";
 import { CalendarState, type Selection } from "./state";
@@ -29,7 +31,7 @@ export default class CustomCalendarsPlugin extends Plugin {
   /** Events from all notes, for the calendar view and the day view. */
   readonly eventIndex = new EventIndex(this.app, () => this.settings);
 
-  /** Names of calendars, categories and campaigns that the notes refer to right now (see src/settings/renames.ts). */
+  /** Names of calendars, categories and stories that the notes refer to right now (see src/settings/renames.ts). */
   private names: NameSnapshot = new Map();
 
   /** Can Obsidian show the event property as labels? */
@@ -45,8 +47,7 @@ export default class CustomCalendarsPlugin extends Plugin {
   private readonly debouncedSave = debounce(() => void this.saveNow(), 500, true);
 
   override async onload(): Promise<void> {
-    this.settings = normalizeSettings(await this.loadData());
-    this.names = takeNames(this.settings);
+    await this.loadSettings();
     this.hasWidget = registerEventWidget(this);
     this.assignPropertyType();
     this.settingTab = new CustomCalendarsSettingTab(this.app, this);
@@ -62,7 +63,10 @@ export default class CustomCalendarsPlugin extends Plugin {
     this.registerView(CALENDAR_VIEW_TYPE, (leaf) => new CalendarView(leaf, this));
     this.registerView(DAY_VIEW_TYPE, (leaf) => new DayView(leaf, this));
     this.registerHoverLinkSource(HOVER_SOURCE, { display: "Custom Calendars", defaultMod: true });
-    this.app.workspace.onLayoutReady(() => void reopenStaleViews(this.app));
+    this.app.workspace.onLayoutReady(() => {
+      void reopenStaleViews(this.app);
+      offerAfterUpdate(this);
+    });
     this.addRibbonIcon("calendar-days", "Open calendar view", () => void openCalendarView(this.app));
     this.addRibbonIcon("calendar-1", "Open day view", () => void openDayView(this.app));
     this.addCommand({
@@ -87,12 +91,21 @@ export default class CustomCalendarsPlugin extends Plugin {
       },
     });
     addCurrentDateCommands(this);
+    addOldNotesCommand(this);
+  }
+
+  private async loadSettings(): Promise<void> {
+    const raw: unknown = await this.loadData();
+    this.settings = normalizeSettings(migrateSettings(raw));
+    this.names = takeNames(this.settings);
+    if (!isOldFormat(raw)) return;
+    this.unsaved = true; // so that they are converted only once
+    await this.saveNow();
   }
 
   /** The settings file was changed by someone else, typically by sync from another device. */
   override async onExternalSettingsChange(): Promise<void> {
-    this.settings = normalizeSettings(await this.loadData());
-    this.names = takeNames(this.settings);
+    await this.loadSettings();
     this.assignPropertyType();
     this.settingTab?.update();
     this.eventIndex.reset();

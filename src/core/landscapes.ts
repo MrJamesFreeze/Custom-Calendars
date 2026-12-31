@@ -52,7 +52,7 @@ export function changeWeather(weather: SeasonWeather, { warmer, rain, wind }: We
 // ---------- Changes of the list ----------
 // Trips and days set by hand refer to a landscape by its name, and all of them are in the calendar. They change right away.
 
-const allTrips = (cal: CalendarDef): Trip[] => [...(cal.weather?.trips ?? []), ...cal.campaigns.flatMap(({ trips }) => trips ?? [])];
+const allTrips = (cal: CalendarDef): Trip[] => [...(cal.weather?.trips ?? []), ...cal.stories.flatMap(({ trips }) => trips ?? [])];
 
 /** Does anything refer to the landscape? */
 export function isLandscapeUsed(cal: CalendarDef, name: string): boolean {

@@ -97,8 +97,9 @@ To finish a version:
 src/main.ts              life cycle of the plugin, loading and saving the settings
 src/events/
   collect-events.ts      collects events from notes and records what cannot be displayed
-  remove-group.ts        removing a category or a campaign from all notes
+  remove-group.ts        removing a category or a story from all notes
   update-notes.ts        changing several notes at once
+  old-notes.ts           offers to convert notes with events from older versions
   event-index.ts         events from all notes for the calendar view and the day view, with a cache
   event-modal.ts         event form
   event-actions.ts       add, edit, delete; menu of an event
@@ -107,15 +108,15 @@ src/events/
   property-widget.ts     labels in the event property (internal Obsidian API)
   apply-renames.ts       updating notes after a renaming
 src/state.ts             the selected day shared by the calendar view and the day view, change notifications
-src/current-date.ts      commands for the current date, the current campaign and the default calendar
-src/party-commands.ts    what commands do with the current campaign and its trips
+src/current-date.ts      commands for the current date, the current story and the default calendar
+src/party-commands.ts    what commands do with the current story, its trips and the weather
 src/usable-calendar.ts   checks the calendar for a command, or tells what is wrong
 src/views/
   calendar-view.ts       calendar view: a week, a month or a year with events from the whole vault
   bases-view.ts          calendar in Bases: the same with events from the notes of the base
   period-calendar.ts     week, month or year with buttons and turning, shared by both calendars
   calendar-grid.ts       drawing of weekdays and days, shared by both calendars
-  session-marks.ts       sessions of campaigns in the days of a calendar
+  session-marks.ts       sessions of stories in the days of a calendar
   day-view.ts            day view
   view-types.ts          opening the calendar view and the day view (only one instance)
   weather-modal.ts       setting the weather of a day by hand
@@ -127,7 +128,8 @@ src/ui/                  shared elements
   date-fields.ts         date: day, month, year and era
   date-modal.ts          window that asks for a date
   calendar-modal.ts      window with a list of calendars to choose from
-  choice-modal.ts        window with a short list to choose from, such as campaigns
+  days-modal.ts          window that asks for a number of days
+  choice-modal.ts        window with a short list to choose from, such as stories
   moon-icon.ts           drawing of a moon in the given phase
   weather-icon.ts        icon of the weather
   drag-rows.ts           moving rows in a window, with a mouse, a finger or arrows
@@ -142,7 +144,7 @@ src/ui/                  shared elements
 src/settings/
   tab.ts                 settings tab: list of calendars, adding, copying, deleting
   calendar-page.ts       page of a calendar with its name, current date and links to subpages
-  *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather; categories and campaigns share groups-page.ts
+  *-page.ts              the subpages: weekdays, months, eras, seasons, moons, weather; categories and stories share groups-page.ts
   more-options-page.ts   page with options for all calendars: events per day, moon phases, temperature unit, hidden tags
   page-parts.ts          what the pages have in common
   month-years-modal.ts   window with the years in which a month exists, and its leap days
@@ -150,17 +152,20 @@ src/settings/
   preset-modal.ts        window with the ready-made calendars
   calendar-file.ts       the format of an exported calendar, and reading it safely
   data.ts                what is saved to data.json, safe loading, checks of names
+  migrate.ts             converts settings and exported calendars of older versions
+  raw.ts                 reading of values from a file that may be damaged
   renames.ts             finds out what was renamed in the settings
 src/core/                pure calendar logic, without Obsidian
   types.ts calendar.ts years.ts moons.ts phase-days.ts seasons.ts events.ts
   event-parsing.ts       converts the event property to events
+  old-events.ts          converts events written by older versions
   event-format.ts        the opposite: an event to YAML and to text
   colors.ts              colors of seasons, a new color different from the ones in use
   month.ts               layout of a month and of a week, turning to the next one
   week-layout.ts         lines of events in a week, one bar for an event over several days, what does not fit in
   weather.ts noise.ts climate.ts landscapes.ts trips.ts weather-format.ts   weather, see How the weather works
   names.ts               what items without a name are called ("Season 2"), comparing names
-  groups.ts              categories and campaigns, which events name, and sessions of campaigns
+  groups.ts              categories and stories, which events name, and sessions of stories
   heading-at.ts          the heading that a line of a note belongs to
   tags.ts                comparing tags of notes, including nested ones
   editing.ts             adding, moving and deleting items, including rewriting the references to them
@@ -184,14 +189,14 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 - Only icon buttons have a tooltip. A field has a label, and a placeholder when it is empty.
 - A new item has an empty name. A month without a name is shown everywhere as "Month 5", an era without a format as just the number of the year.
 - [Obsidian recommends](https://docs.obsidian.md/Plugins/User+interface/Settings) one field per row and a separate window for several values. The tables differ from this on purpose: sixteen months can be filled in with the keyboard, without opening sixteen windows.
-- An event refers to its calendar, category and campaign by name. When you rename them, the plugin offers to update the affected notes after the settings close.
+- An event refers to its calendar, category and story by name. When you rename them, the plugin offers to update the affected notes after the settings close.
 
 ## Conventions of the core
 
 - Months and days are numbered from 1. The year is a whole number in astronomical numbering (year 0 = 1 BC). Eras control how a year is written.
 - Most calculations use the ordinal of a day counted from day 1 of year 1, see the comment in `calendar.ts`.
 - A leap day belongs to a month and has a list of conditions; the last one that matches the year decides.
-- A month may exist only in some years (`appears`, Shieldmeet in Faerûn). `monthLength` is then 0 in the other years, and everything that goes through months has to skip it. Leap days of such a month count only the years in which it exists: every 2 means every other time. Version 0.16.0 saved it as a month with 0 days and leap days, which is converted when the settings are loaded.
+- A month may exist only in some years (`appears`, Shieldmeet in Faerûn). `monthLength` is then 0 in the other years, and everything that goes through months has to skip it. Leap days of such a month count only the years in which it exists: every 2 means every other time.
 - A month may be outside the week (`outsideWeek`, festivals in Faerûn). Its days have no weekday, and weeks go on after them. `weekOrdinal` counts only the days that belong to weeks; repeating by weeks and weekdays use it instead of the ordinal. A week view ends before such days and they are a row of their own.
 - Phase of a moon: `(ordinal of the day - offset) mod cycle`, 0 = new moon. Both the cycle and the offset may be decimal numbers. The new moon, the quarters and the full moon last one day, and proportionally longer for longer cycles (91 days: 3 days). A moon may have its own days of phases (`phaseDays`), and its look changes smoothly between them. Or it may have a list of phases (`phases`), each with its number of days, and then its look changes only between them and `cycle` is their sum. Versions 0.17.1 and 0.17.2 had `alwaysFull` instead, which is converted when the settings are loaded. Celene in the Greyhawk preset needs this; `test/moons.test.ts` compares it with the whole table of phases.
 - Repetition of events: day, week, month, year. By months, a day that does not exist in a month becomes its last day. By years, the event is left out, unless it has `missing: lastDay`. When the whole month does not exist, it is always left out.
@@ -199,6 +204,13 @@ test/                    tests; test/mocks/obsidian.ts is a small mock of Obsidi
 ## Dependency on an internal API
 
 The labels in the `event` property use a list of types that is not in the public API of Obsidian (the same way as leaflet-bases). If notes with events misbehave after an update of Obsidian, look for the cause in `src/events/property-widget.ts`. When the registration fails, the property is just shown as an unknown type and the rest of the plugin works. Everything else uses the public API.
+
+## Changing the format of data
+
+The plugin reads only the current format. Older ones are converted once, so the rest of the code does not know about them.
+
+- **Settings and exported calendars** have a number of their format (`FORMAT` in `src/settings/migrate.ts`). For a new format, raise it and add a step from the version before it. Settings are converted and saved when the plugin starts, a file when it is imported. An older plugin refuses a newer file.
+- **Events in notes** belong to the user. Add the renamed key to `src/core/old-events.ts`. The conversion of settings turns on `oldNotes`, and the plugin then asks after every start until there are no old events left.
 
 ## How the weather works
 
@@ -210,12 +222,12 @@ The labels in the `event` property use a list of types that is not in the public
 - Fog and a gale are never generated, only set by hand.
 - `landscapes.ts` changes the climate: degrees are added, precipitation, clouds and strong wind are multiplied. The noise stays the same, so all landscapes share their storms.
 - `trips.ts` finds where the party is (`placeOn`). Only the last trip that has started by that day counts. On the way, the numbers of two landscapes are blended. The first way of a trip starts from wherever the party was the day before.
-- Trips are saved in their campaign, so that they are renamed, deleted and exported with it. Trips without a campaign are in `weather.trips`. Trips and days set by hand refer to a landscape by its name, and renaming it changes them right away.
+- Trips are saved in their story, so that they are renamed, deleted and exported with it. Trips without a story are in `weather.trips`. Trips and days set by hand refer to a landscape by its name, and renaming it changes them right away.
 
 ## Backlog
 
 - **Day and night separately in the weather.** Two temperatures, and possibly a different sky.
-- **A current date for every campaign.** Now all campaigns of a calendar share one. It would change the commands and which days count as already played.
+- **A current date for every story.** Now all stories of a calendar share one. It would change the commands and which days count as already played.
 - **Movable holidays**, see below.
 - **A week of its own for a month.** A month could have a different number of weekdays with their own names, as in Fantasy Calendar. Weeks would have to restart in such a month. To decide: what repeating by weeks means when the event started in a month with another week. Low priority, nobody needs it yet.
 - **Non-months**, see below. Low priority.

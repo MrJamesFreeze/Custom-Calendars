@@ -18,7 +18,7 @@ export function makeCalendar(overrides: Partial<CalendarDef> = {}): CalendarDef 
     seasons: [],
     moons: [],
     categories: [],
-    campaigns: [],
+    stories: [],
     current: { year: 1, month: 1, day: 1 },
     ...overrides,
   };

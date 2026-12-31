@@ -29,7 +29,7 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
 // New items have an empty name: the field shows a placeholder and gets the cursor instead.
 
 export function addWeekday(cal: CalendarDef): CalendarDef {
-  return { ...cal, weekdays: [...cal.weekdays, { name: "", abbr: "" }] };
+  return { ...cal, weekdays: [...cal.weekdays, { name: "" }] };
 }
 
 /** Short name for a day that has none of its own: the first three letters, or a letter and a number for numbered names ("Starday" -> "Sta", "Day 12" -> "D12"). */
@@ -85,8 +85,8 @@ function changeDates(cal: CalendarDef, change: (date: CalDate) => CalDate | unde
         return start === undefined ? [] : [{ ...trip, start }];
       })
       .sort((a, b) => compareDates(a.start, b.start));
-  // The only thing changed in place: a renamed campaign is recognized by its object (src/settings/renames.ts), so a copy will not do.
-  for (const campaign of cal.campaigns) if (campaign.trips !== undefined) campaign.trips = changeTrips(campaign.trips);
+  // The only thing changed in place: a renamed story is recognized by its object (src/settings/renames.ts), so a copy will not do.
+  for (const story of cal.stories) if (story.trips !== undefined) story.trips = changeTrips(story.trips);
   if (cal.weather === undefined) return {};
   const overrides = cal.weather.overrides.flatMap((override): WeatherOverride[] => {
     const date = change(override.date);

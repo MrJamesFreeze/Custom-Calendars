@@ -1,35 +1,35 @@
 import { addDays, compareDates, isValidDate, toOrdinal } from "./calendar";
 import { NO_CHANGE, blendChanges, findLandscape } from "./landscapes";
-import type { CalDate, CalendarDef, CampaignDef, Trip, TripLeg, WeatherChange } from "./types";
+import type { CalDate, CalendarDef, StoryDef, Trip, TripLeg, WeatherChange } from "./types";
 
-// Where the party is, so that it has the weather of that landscape. Every campaign has trips of its own, and those of the
-// current one count. A calendar without a current campaign has its trips in the weather.
+// Where the party is, so that it has the weather of that landscape. Every story has trips of its own, and those of the
+// current one count. A calendar without a current story has its trips in the weather.
 
-export const currentCampaign = (cal: CalendarDef): CampaignDef | undefined => cal.campaigns.find(({ current }) => current === true);
+export const currentStory = (cal: CalendarDef): StoryDef | undefined => cal.stories.find(({ current }) => current === true);
 
-/** Changes the calendar itself. Undefined = no campaign. */
-export function setCurrentCampaign(cal: CalendarDef, campaign: CampaignDef | undefined): void {
-  for (const other of cal.campaigns) {
-    if (other === campaign) other.current = true;
+/** Changes the calendar itself. Undefined = no story. */
+export function setCurrentStory(cal: CalendarDef, story: StoryDef | undefined): void {
+  for (const other of cal.stories) {
+    if (other === story) other.current = true;
     else delete other.current;
   }
 }
 
-/** Trips of the current campaign, sorted by their first day. */
+/** Trips of the current story, sorted by their first day. */
 const tripsOf = (cal: CalendarDef): readonly Trip[] => {
-  const campaign = currentCampaign(cal);
-  return (campaign === undefined ? cal.weather?.trips : campaign.trips) ?? [];
+  const story = currentStory(cal);
+  return (story === undefined ? cal.weather?.trips : story.trips) ?? [];
 };
 
 /**
- * Replaces a trip of the current campaign with another one. Without `old` it is a new trip, without `trip` the old one is
+ * Replaces a trip of the current story with another one. Without `old` it is a new trip, without `trip` the old one is
  * deleted. Two trips cannot start on the same day, the new one wins. Changes the calendar itself.
  */
 export function replaceTrip(cal: CalendarDef, old: Trip | undefined, trip: Trip | undefined): void {
   const others = tripsOf(cal).filter((other) => other !== old && (trip === undefined || compareDates(other.start, trip.start) !== 0));
   const trips = [...others, ...(trip === undefined ? [] : [trip])].sort((a, b) => compareDates(a.start, b.start));
-  const campaign = currentCampaign(cal);
-  if (campaign !== undefined) campaign.trips = trips;
+  const story = currentStory(cal);
+  if (story !== undefined) story.trips = trips;
   else if (cal.weather !== undefined) cal.weather.trips = trips;
 }
 

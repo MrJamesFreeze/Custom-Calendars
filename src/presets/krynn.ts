@@ -8,13 +8,13 @@ import type { CalendarDef } from "../core/types";
 export const krynn: CalendarDef = {
   name: "Krynn",
   weekdays: [
-    { name: "Linaras", abbr: "" },
-    { name: "Palast", abbr: "" },
-    { name: "Magetag", abbr: "" },
-    { name: "Kirinor", abbr: "" },
-    { name: "Misham", abbr: "" },
-    { name: "Bakukal", abbr: "" },
-    { name: "Bracha", abbr: "" },
+    { name: "Linaras" },
+    { name: "Palast" },
+    { name: "Magetag" },
+    { name: "Kirinor" },
+    { name: "Misham" },
+    { name: "Bakukal" },
+    { name: "Bracha" },
   ],
   weekRestartsEachMonth: true,
   firstWeekday: 0,
@@ -54,6 +54,6 @@ export const krynn: CalendarDef = {
     { name: "Nuitari", cycle: 8, offset: 6, faceColor: "#4b4458", shadowColor: "#000000" },
   ],
   categories: [],
-  campaigns: [],
+  stories: [],
   current: { year: 351, month: 1, day: 1 },
 };

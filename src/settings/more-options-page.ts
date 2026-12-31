@@ -47,11 +47,11 @@ export function moreOptionsPage(app: App, hiddenTags: HiddenTags): SettingDefini
           },
           {
             name: "Sessions",
-            desc: "Which sessions to show when a calendar has a current campaign. Calendars always show all of them, the current campaign first.",
+            desc: "Which sessions to show when a calendar has a current story. Calendars always show all of them, the current story first.",
             control: {
               type: "dropdown",
               key: SESSIONS_KEY,
-              options: { all: "All campaigns", current: "Current campaign" } satisfies Record<ShownSessions, string>,
+              options: { all: "All stories", current: "Current story" } satisfies Record<ShownSessions, string>,
             },
           },
         ],

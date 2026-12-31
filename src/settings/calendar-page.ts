@@ -47,7 +47,7 @@ export function calendarPage(editor: CalendarEditor, validateName: (name: string
           moonsPage(editor),
           weatherPage(editor),
           groupsPage(editor, "category"),
-          groupsPage(editor, "campaign"),
+          groupsPage(editor, "story"),
         ],
       },
     ],

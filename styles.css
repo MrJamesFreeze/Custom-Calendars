@@ -594,7 +594,7 @@ body > .custom-calendars-hidden {
   display: none;
 }
 
-/* Sessions of campaigns: icons in the color of the campaign */
+/* Sessions of stories: icons in the color of the story */
 .custom-calendars-day-sessions {
   display: flex;
   align-items: center;
@@ -1105,13 +1105,13 @@ body > .custom-calendars-hidden {
 }
 
 /* Belongs to the sessions and the weather below it */
-.custom-calendars-campaign {
+.custom-calendars-story {
   display: flex;
   margin-top: var(--size-4-3);
 }
 
-.custom-calendars-campaign + .custom-calendars-sessions,
-.custom-calendars-campaign + .custom-calendars-weather {
+.custom-calendars-story + .custom-calendars-sessions,
+.custom-calendars-story + .custom-calendars-weather {
   margin-top: 0;
 }
 
@@ -1284,6 +1284,15 @@ button.custom-calendars-event-open {
 }
 
 /* A category that the calendar does not have */
+/* A window that warns: something does not work until the user confirms it. */
+.custom-calendars-warning-modal {
+  border-color: var(--text-warning);
+}
+
+.custom-calendars-warning-modal .custom-calendars-warning {
+  margin-inline-end: var(--size-4-2);
+}
+
 .custom-calendars-warning {
   --icon-size: 0.95em;
 

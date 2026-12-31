@@ -6,7 +6,7 @@
 
 Build your own calendar for a fantasy world, or use the real one, and see events from your notes in it. Made for tabletop campaigns and worldbuilding.
 
-![A month in a base, with the calendar view and the day view in the sidebar. Two campaigns have their sessions on the selected day.](docs/calendar.png)
+![A month in a base, with the calendar view and the day view in the sidebar. Two stories have their sessions on the selected day.](docs/calendar.png)
 
 ## Features
 
@@ -84,15 +84,21 @@ To add a calendar to a base, open its view menu, configure the view, and choose 
 | Command | What it does |
 | --- | --- |
 | **Move current date to the next day**, **Move current date to the previous day** | moves the current date by one day |
-| **Set current date** | asks for a date, useful when the party travels for weeks |
+| **Move current date by several days** | asks for a number of days, a negative one goes back |
+| **Set current date** | asks for a date |
 | **Insert current date** | writes the date at the cursor, for example *Fireseek 19, CY 996* |
+| **Go to current date** | turns the calendar view and the day view to it |
+| **Set weather on the current date** | opens the window for [setting the weather by hand](#days-set-by-hand) |
+| **Insert weather of the current date** | writes it at the cursor, for example *Fireseek 19, 14 °C, partly cloudy, Desert* |
 | **Change landscape on the current date** | moves the party to another [landscape](#trips-and-landscapes), or back to the default weather |
 | **Plan or edit trip on the current date** | opens the window of a trip |
-| **Change current campaign** | chooses the [current campaign](#the-current-campaign), or none |
-| **Show or hide sessions of other campaigns in the day view** | leaves only sessions of the current campaign there, or shows all of them again |
+| **Change current story** | chooses the [current story](#the-current-story), or none |
+| **Open last session** | opens the note of the last [session](#sessions-and-stories) of the current story, or of any story when none is current |
+| **Show or hide sessions of other stories in the day view** | leaves only sessions of the current story there, or shows all of them again |
+| **Update events from older versions** | [converts](#notes-from-older-versions) events in your notes |
 | **Change default calendar** | chooses another default calendar from a list |
 
-All but the last two exist twice. With *(default calendar)* at the end of the name, they work with your default calendar right away. With *(choose calendar)*, they ask which calendar to use. These, and the change of the default calendar, are offered only when you have more than one.
+When you have more calendars, all but the last three exist twice. With *(default calendar)* at the end of the name, they work with your default calendar right away. With *(choose calendar)*, they ask which calendar to use. With a single calendar, there is only one of each, without anything at the end. The change of the default calendar is not there either.
 
 - No calendar has to be open. The ones that are turn to the new day.
 - The default calendar is the one that views show until you pick another. Changing it does not move any events.
@@ -103,7 +109,7 @@ All but the last two exist twice. With *(default calendar)* at the end of the na
 They are in **Settings → Custom Calendars → More options**.
 
 - **Events per day** sets how tall the days are in a wide week or month. Every calendar in a base has its own number.
-- **Sessions** shows only sessions of the [current campaign](#the-current-campaign) in the day view.
+- **Sessions** shows only sessions of the [current story](#the-current-story) in the day view.
 - **Moon phases** moves the names and phases of moons in the day view to tooltips, which helps when a world has many of them.
 - **Hidden tags** keep events of some notes out of the calendar view and the day view, for example secrets of the game master. A tag hides the tags nested in it too, so `secret` also hides `secret/npc`. Calendars in bases still show these events, because a base has filters of its own.
 
@@ -183,7 +189,7 @@ For example, a trip from Coldeven 20 through mountains, with a teleport to a des
 
 There are six landscapes to begin with: Desert, Mountains, Coast, Forest, Swamp and Arctic. Their numbers are a guess, and you can change them, rename them or add your own on the **Weather** page of the calendar. They only say how the weather differs from the seasons, so they fit any calendar.
 
-**Every campaign has its own trips**, and the weather follows those of the [current campaign](#the-current-campaign). Without one, the calendar has trips of its own.
+**Every story has its own trips**, and the weather follows those of the [current story](#the-current-story). Without one, the calendar has trips of its own.
 
 ## Events
 
@@ -216,18 +222,18 @@ event:
 - Without `calendar`, the event is not shown in any calendar and its label in the note has a warning. Select the label to choose a calendar.
 - `heading` is a heading in the same note where the note opens. Without it, the note opens at the beginning.
 - `category` is the name of a category from the settings of the calendar. An event with another one is still shown, but without a color and with a warning in the day view and in the note. The **Categories** page of the calendar lists such categories. You can add them with one click, or remove them from all notes.
-- `campaign` makes the event a [session](#sessions-and-campaigns). A campaign that the calendar does not have works the same way as such a category.
+- `story` makes the event a [session](#sessions-and-stories). A story that the calendar does not have works the same way as such a category.
 
 ### Categories
 
 Every calendar has its own, on the **Categories** page in its settings. A category has a color and can have an icon, which you choose from the ones built into Obsidian. The icon is shown before the name of an event in a calendar, next to the category in the day view, and on the label in the note.
 
-### Sessions and campaigns
+### Sessions and stories
 
-A session is an event that belongs to a campaign. It says when in the story you played, not what happened in the world, so calendars show it apart from other events: as an icon in the color of its campaign, between the date and the weather. Hover over it to see the name of the session, and select it to open the note. The day view lists sessions above the weather.
+A story is a campaign, an adventure, an act or anything else that you want to tell apart. A session is an event that belongs to a story. It says when in the world you played, not what happened there, so calendars show it apart from other events: as an icon in the color of its story, between the date and the weather. Hover over it to see the name of the session, and select it to open the note. The day view lists sessions above the weather.
 
-1. Add your campaigns on the **Campaigns** page in the settings of the calendar, each with a color and an icon.
-2. When you add an event to the note of a session, choose the **Campaign** in the form.
+1. Add your stories on the **Stories** page in the settings of the calendar, each with a color and an icon.
+2. When you add an event to the note of a session, choose the **Story** in the form.
 
 In the note, it looks like this:
 
@@ -235,28 +241,36 @@ In the note, it looks like this:
 event:
   - date: { year: 576, month: 1, day: 1 }
     end: { year: 576, month: 1, day: 4 }
-    campaign: Shadows over Greyhawk
+    story: Shadows over Greyhawk
     calendar: Greyhawk
 ```
 
-- Several campaigns can share a world, and their sessions can overlap. A campaign has one icon in a day. When it has more sessions there, the icon asks which one to open.
-- The date is always the one in the story. A prequel played last can be years before everything else.
-- One note can have several sessions, for example the main story and a flashback.
+- Several stories can share a world, and their sessions can overlap. A story has one icon in a day. When it has more sessions there, the icon asks which one to open.
+- The date is always the one in the world. A prequel played last can be years before everything else.
+- One note can have several sessions, for example the present and a flashback.
+- Any note can be a session, also a daily note. Add an event with a story to it, for example with the command **Add event to the current note**. When the session has a heading of its own in the note, the note opens there.
+- **Open last session** goes by the date in the world: it is the last session that starts by the current date. When more of them start on the same day, it opens the note that is last by name, which for daily notes is the latest one.
 - In a narrow month, sessions are only dots, and a tooltip of the day has their names. A narrow week shows the names right away.
 
-#### The current campaign
+#### The current story
 
-Choose the campaign that you are playing now at the top of the day view, on the **Campaigns** page, or with the command **Change current campaign**. **No campaign** is a choice too, and a calendar starts with it.
+Choose the story that you are playing now at the top of the day view, on the **Stories** page, or with the command **Change current story**. **No story** is a choice too, and a calendar starts with it.
 
 - The weather follows its [trips](#trips-and-landscapes).
 - Its icon is the first one in a day, in all calendars and in bases. You see it even when there is no room for the others.
-- The day view can show only its sessions. Turn off **Show sessions of all campaigns** in the same menu.
+- The day view can show only its sessions. Turn off **Show sessions of all stories** in the same menu.
 
-When you rename a calendar, a category or a campaign, the plugin offers to update the notes that use the old name after you close the settings.
+### Notes from older versions
+
+Up to version 0.23.0, stories were called campaigns, and events in notes had `campaign` in place of `story`. The plugin reads only the current way. After the update, it converts its settings by itself and offers to convert your notes. When you refuse, it asks again the next time Obsidian starts. For notes that come later, for example from a backup, use the command **Update events from older versions**. When you sync a vault, update the plugin on all your devices.
+
+### Renaming
+
+When you rename a calendar, a category or a story, the plugin offers to update the notes that use the old name after you close the settings.
 
 ## Export and import
 
-**Export**, the button with an arrow up next to a calendar in the settings, saves the whole calendar to a file: months, eras, moons, weather, categories, campaigns and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
+**Export**, the button with an arrow up next to a calendar in the settings, saves the whole calendar to a file: months, eras, moons, weather, categories, stories and the current date. On a phone or a tablet, the file goes to the main folder of your vault.
 
 To add a calendar from such a file, select **Import from file**, the button with an arrow down above the list of calendars. When you already have a calendar of the same name, the new one gets a number, and nothing you have is overwritten.
 
@@ -272,7 +286,7 @@ The plugin works entirely offline. It does not collect any data, and nothing lea
 
 It goes through all notes in your vault, because an event can be in any of them. It reads only what Obsidian already knows about them: their names, properties, tags and headings. This is also how it suggests notes and tags, and how it finds the notes to update after a renaming.
 
-It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming a calendar, or renaming or removing a category or a campaign.
+It does not touch files outside your vault, except for a calendar that you export or import yourself. It changes a note only when you add, edit or delete an event, or when you confirm a change of several notes after renaming a calendar, or renaming or removing a category or a story. After an update of the plugin that changes how events are written, it offers to convert your notes, and changes them only when you agree.
 
 ## Reporting bugs
 

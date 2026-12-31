@@ -37,8 +37,9 @@ export function weekdaysPage(editor: CalendarEditor): SettingDefinitionPage {
           editor.focusIfNew(day, name);
           // The empty field shows the short name that will be used instead.
           const shortHint = (): string => shortName(weekdayName(cal, i));
-          const short = textField(setting, { label: "Short name", placeholder: shortHint() }, day.abbr, (value) => {
-            day.abbr = value;
+          const short = textField(setting, { label: "Short name", placeholder: shortHint() }, day.abbr ?? "", (value) => {
+            if (value.trim() === "") delete day.abbr;
+            else day.abbr = value;
             editor.changed();
           });
           short.addClass("custom-calendars-short");

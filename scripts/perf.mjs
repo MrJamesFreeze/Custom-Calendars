@@ -10,7 +10,7 @@ import { join } from "node:path";
 const NOTES = 1500; // more would mostly measure how Obsidian reads them
 const EVENTS = 800; // half of them repeat
 const LEAP_EVENTS = 400; // all of them repeat, in a calendar with leap years, which takes the most computing
-const SESSIONS = 300; // of four campaigns, the rest of the notes
+const SESSIONS = 300; // of four stories, the rest of the notes
 const PORT = 9444;
 const PLUGIN = "custom-calendars";
 
@@ -60,7 +60,7 @@ function createVault(root) {
     if (i >= NOTES - SESSIONS) {
       const date = { year: 990 + (i % 8), month: 1 + (i % 16), day: 1 + (i % 5) };
       lines.push("event:", `  - date: { year: ${date.year}, month: ${date.month}, day: ${date.day} }`, "    calendar: Greyhawk");
-      lines.push(`    end: { year: ${date.year}, month: ${date.month}, day: ${date.day + 2} }`, `    campaign: Campaign ${i % 4}`);
+      lines.push(`    end: { year: ${date.year}, month: ${date.month}, day: ${date.day + 2} }`, `    story: Story ${i % 4}`);
     }
     writeFileSync(join(folder, `Note ${i}.md`), `---\n${lines.join("\n")}\n---\nText of note ${i} with a [[Note ${(i * 7) % NOTES}]].\n`);
   }
@@ -150,13 +150,18 @@ async function measure({ send, run }) {
       calendar: {
         name: "Greyhawk", months, seasons,
         categories: groups("Category", ["swords", "church", "footprints", "store", "crown"]),
-        campaigns: groups("Campaign", ["dices", "ship", "moon-star", "scroll"]),
+        stories: groups("Story", ["dices", "ship", "moon-star", "scroll"]),
         moons: [{ ...moon, name: "Luna" }, { ...moon, name: "Celene", cycle: 91 }],
-        weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}`, abbr: "" })), weekRestartsEachMonth: true, firstWeekday: 0,
+        weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}` })), weekRestartsEachMonth: true, firstWeekday: 0,
         eras: [{ name: "Common Year", format: "CY {{year}}" }], current: { year: 996, month: 2, day: 19 },
         weather: {
           enabled: true, seed: 1,
           overrides: Array.from({ length: 50 }, (_, i) => ({ date: { year: 996, month: 1 + (i % 16), day: 1 + (i % 7) }, temperature: 5, sky: "fog", wind: "calm", reach: 7 })),
+          landscapes: [{ name: "Desert", warmer: 14, rain: 12, wind: 130 }, { name: "Mountains", warmer: -10, rain: 120, wind: 200 }],
+          trips: Array.from({ length: 30 }, (_, i) => ({
+            start: { year: 996, month: 1 + (i % 15), day: 1 + 3 * Math.floor(i / 15) },
+            legs: [{ landscape: "Mountains", travel: 2, stay: 1 }, { landscape: "Desert", travel: 0, stay: 2 }], back: 1,
+          })).sort((a, b) => a.start.month - b.start.month || a.start.day - b.start.day),
         },
       },
     });
@@ -164,9 +169,9 @@ async function measure({ send, run }) {
     plugin.settings.calendars.push({
       id: "leap",
       calendar: {
-        name: "Gregorian", seasons: [], categories: [], campaigns: [], moons: [], weekRestartsEachMonth: false, firstWeekday: 1,
+        name: "Gregorian", seasons: [], categories: [], stories: [], moons: [], weekRestartsEachMonth: false, firstWeekday: 1,
         months: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map((length, i) => ({ name: `Month ${i + 1}`, length, ...(i === 1 ? { leap } : {}) })),
-        weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}`, abbr: "" })),
+        weekdays: Array.from({ length: 7 }, (_, i) => ({ name: `Weekday ${i}` })),
         eras: [{ name: "Anno Domini", format: "{{year}} AD" }], current: { year: 2024, month: 2, day: 29 },
       },
     });

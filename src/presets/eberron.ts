@@ -8,13 +8,13 @@ import type { CalendarDef } from "../core/types";
 export const eberron: CalendarDef = {
   name: "Eberron",
   weekdays: [
-    { name: "Sul", abbr: "" },
-    { name: "Mol", abbr: "" },
-    { name: "Zol", abbr: "" },
-    { name: "Wir", abbr: "" },
-    { name: "Zor", abbr: "" },
-    { name: "Far", abbr: "" },
-    { name: "Sar", abbr: "" },
+    { name: "Sul" },
+    { name: "Mol" },
+    { name: "Zol" },
+    { name: "Wir" },
+    { name: "Zor" },
+    { name: "Far" },
+    { name: "Sar" },
   ],
   weekRestartsEachMonth: true,
   firstWeekday: 0,
@@ -57,6 +57,6 @@ export const eberron: CalendarDef = {
     { name: "Vult", cycle: 70, offset: 6, faceColor: "#9b9b99", shadowColor: "#000000" },
   ],
   categories: [],
-  campaigns: [],
+  stories: [],
   current: { year: 998, month: 1, day: 1 },
 };

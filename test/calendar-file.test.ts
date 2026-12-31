@@ -15,7 +15,7 @@ describe("a calendar in a file", () => {
     const invalid = "This file is not valid.";
     const texts = ["", "{", "5", "null", "[]", "{}", '{"calendar":{}}', '{"format":"other","version":1,"calendar":{}}', '{"format":"custom-calendars","version":1,"calendar":[]}'];
     for (const text of texts) expect(calendarFromText(text)).toBe(invalid);
-    expect(calendarFromText('{"format":"custom-calendars","version":2,"calendar":{}}')).toMatch(/newer version/);
+    expect(calendarFromText('{"format":"custom-calendars","version":99,"calendar":{}}')).toMatch(/newer version/);
   });
 
   it("repairs a file that was edited by hand", () => {

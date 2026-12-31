@@ -8,13 +8,13 @@ import type { CalendarDef } from "../core/types";
 export const exandria: CalendarDef = {
   name: "Exandria",
   weekdays: [
-    { name: "Miresen", abbr: "" },
-    { name: "Grissen", abbr: "" },
-    { name: "Whelsen", abbr: "" },
-    { name: "Conthsen", abbr: "" },
-    { name: "Folsen", abbr: "" },
-    { name: "Yulisen", abbr: "" },
-    { name: "Da'leysen", abbr: "" },
+    { name: "Miresen" },
+    { name: "Grissen" },
+    { name: "Whelsen" },
+    { name: "Conthsen" },
+    { name: "Folsen" },
+    { name: "Yulisen" },
+    { name: "Da'leysen" },
   ],
   weekRestartsEachMonth: false,
   firstWeekday: 2,
@@ -48,6 +48,6 @@ export const exandria: CalendarDef = {
     { name: "Ruidus", cycle: 164, offset: 16, faceColor: "#a63d33", shadowColor: "#000000" },
   ],
   categories: [],
-  campaigns: [],
+  stories: [],
   current: { year: 836, month: 1, day: 1 },
 };

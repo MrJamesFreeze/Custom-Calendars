@@ -25,7 +25,7 @@ import {
 
 function twoCalendars(): CustomCalendarsSettings {
   return {
-    version: 1,
+    version: 2,
     calendars: [
       { id: "a", calendar: structuredClone(greyhawk) },
       { id: "b", calendar: structuredClone(gregorian) },
@@ -37,6 +37,7 @@ function twoCalendars(): CustomCalendarsSettings {
     dayView: { moonInfo: "beside", sessions: "all" },
     temperatureUnit: "celsius",
     hiddenTags: [],
+    oldNotes: false,
   };
 }
 
@@ -367,21 +368,21 @@ describe("weather page", () => {
   });
 });
 
-it("chooses the current campaign, or none, and follows their names", () => {
+it("chooses the current story, or none, and follows their names", () => {
   const t = open();
-  t.cal(0).campaigns = [{ name: "Shadows", color: "#111111" }, { name: "Harbor", color: "#222222" }];
+  t.cal(0).stories = [{ name: "Shadows", color: "#111111" }, { name: "Harbor", color: "#222222" }];
   t.tab.update();
-  const definition = must(t.page(0, "Campaigns").items?.find((d) => d.name === "Current campaign"));
+  const definition = must(t.page(0, "Stories").items?.find((d) => d.name === "Current story"));
   const select = must(render(definition).setting.controlEl.querySelector("select"));
   const shown = () => [[...select.options].map(({ text }) => text), select.selectedOptions[0]?.text];
-  expect(shown()).toEqual([["No campaign", "Shadows", "Harbor"], "No campaign"]);
+  expect(shown()).toEqual([["No story", "Shadows", "Harbor"], "No story"]);
   typeInto(select, "1");
-  expect(t.cal(0).campaigns.map(({ current }) => current)).toEqual([undefined, true]);
-  typeInto(t.row(0, "Campaigns", 1).field("Name"), "Harbor Nights");
-  expect(shown()).toEqual([["No campaign", "Shadows", "Harbor Nights"], "Harbor Nights"]);
+  expect(t.cal(0).stories.map(({ current }) => current)).toEqual([undefined, true]);
+  typeInto(t.row(0, "Stories", 1).field("Name"), "Harbor Nights");
+  expect(shown()).toEqual([["No story", "Shadows", "Harbor Nights"], "Harbor Nights"]);
   typeInto(select, "-1");
-  expect(t.cal(0).campaigns.map(({ current }) => current)).toEqual([undefined, undefined]);
-  expect(t.page(0, "Categories").items?.map((d) => d.name)).not.toContain("Current campaign");
+  expect(t.cal(0).stories.map(({ current }) => current)).toEqual([undefined, undefined]);
+  expect(t.page(0, "Categories").items?.map((d) => d.name)).not.toContain("Current story");
 });
 
 describe("window of a trip", () => {
@@ -520,7 +521,7 @@ describe("calendar page", () => {
     const [group, ...others] = (open().page(0).items ?? []).filter((d) => d.type === "group");
     expect(others).toEqual([]);
     expect(group?.heading).toBe("Structure");
-    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Weather", "Categories", "Campaigns"]);
+    expect(group?.items?.map((d) => d.name)).toEqual(["Weekdays", "Months", "Eras", "Seasons", "Moons", "Weather", "Categories", "Stories"]);
   });
 
   it("renames a calendar everywhere and rejects empty or duplicate names", () => {
@@ -592,7 +593,7 @@ describe("lists", () => {
     field("Name").dispatchEvent(new Event("blur"));
     expect(short.value).toBe("");
     expect(short.placeholder).toBe("Res");
-    expect(t.cal(0).weekdays[7]).toEqual({ name: "Restday", abbr: "" });
+    expect(t.cal(0).weekdays[7]).toEqual({ name: "Restday" });
   });
 
   it("returns the saved number when a field is left with nonsense", () => {
@@ -645,16 +646,16 @@ describe("lists", () => {
     expect(t.cal(0).categories[0]).not.toHaveProperty("icon");
   });
 
-  it("adds a campaign that has an icon from the beginning", () => {
+  it("adds a story that has an icon from the beginning", () => {
     const t = open();
-    must(t.list(0, "Campaigns").addItem).action(document.createElement("div"));
-    const { field } = t.row(0, "Campaigns", 0);
-    expect(field("Name").getAttribute("placeholder")).toBe("Campaign name");
+    must(t.list(0, "Stories").addItem).action(document.createElement("div"));
+    const { field } = t.row(0, "Stories", 0);
+    expect(field("Name").getAttribute("placeholder")).toBe("Story name");
     typeInto(field("Name"), "Shadows");
-    expect(t.cal(0).campaigns).toEqual([{ name: "Shadows", color: expect.stringMatching(/^#/) as string, icon: "dices" }]);
-    must(t.list(0, "Campaigns").addItem).action(document.createElement("div"));
+    expect(t.cal(0).stories).toEqual([{ name: "Shadows", color: expect.stringMatching(/^#/) as string, icon: "dices" }]);
+    must(t.list(0, "Stories").addItem).action(document.createElement("div"));
     t.tab.hide();
-    expect(t.cal(0).campaigns.map((c) => c.name)).toEqual(["Shadows"]); // the one without a name is not kept
+    expect(t.cal(0).stories.map((c) => c.name)).toEqual(["Shadows"]); // the one without a name is not kept
   });
 
   it("offers categories that only notes have", () => {

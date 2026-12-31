@@ -1,13 +1,13 @@
 import { Component, type HoverParent, type HoverPopover, ItemView, Menu, type WorkspaceLeaf, setIcon } from "obsidian";
 import { addDays, compareDates, dayOfYear, monthName, weekdayIndex } from "../core/calendar";
 import { dayOfEvent, eventsByDay } from "../core/events";
-import { type GroupKind, UNKNOWN_GROUP, NO_CAMPAIGN, byCampaign, isSession, isUnknownGroup, usableGroups } from "../core/groups";
+import { type GroupKind, UNKNOWN_GROUP, NO_STORY, byStory, isSession, isSessionOf, isUnknownGroup, usableGroups } from "../core/groups";
 import { moonPhases } from "../core/moons";
-import { capitalize, moonName, sameName, seasonName, weekdayName } from "../core/names";
+import { capitalize, moonName, seasonName, weekdayName } from "../core/names";
 import { seasonAt } from "../core/seasons";
 import type { CalDate, Trip } from "../core/types";
-import { type Place, currentCampaign, placeText, setCurrentCampaign } from "../core/trips";
-import { removeOverride, setOverride, unchangedWeather, weatherOn } from "../core/weather";
+import { type Place, currentStory, placeText, setCurrentStory } from "../core/trips";
+import { unchangedWeather, weatherOn } from "../core/weather";
 import { WIND_NAMES, formatWeather } from "../core/weather-format";
 import { formatYear } from "../core/years";
 import type CustomCalendarsPlugin from "../main";
@@ -22,7 +22,7 @@ import { addEventMenuItems, openAddEvent, openEditEvent } from "../events/event-
 import { sessionDay, sessionIcon } from "./session-marks";
 import { openTrip } from "./trip-modal";
 import { DAY_VIEW_TYPE } from "./view-types";
-import { WeatherModal } from "./weather-modal";
+import { openWeather } from "./weather-modal";
 import { calendarSwitch, iconButton, isUsable, linkToNote, menuButton, redraw } from "./shared";
 
 /**
@@ -90,7 +90,7 @@ export class DayView extends ItemView implements HoverParent {
     calendarSwitch(pinned, this.plugin, entry);
     this.renderHeader(pinned, entry, date);
     const events = eventsByDay(entry.calendar, this.plugin.eventIndex.get(entry), date.year, date.month)[date.day - 1] ?? [];
-    this.renderCampaign(entry);
+    this.renderStory(entry);
     this.renderSessions(entry, events.filter((event) => this.isShownSession(entry, event)), date);
     this.renderWeather(entry, date);
     this.renderMoons(entry, date);
@@ -148,7 +148,7 @@ export class DayView extends ItemView implements HoverParent {
     if (sessions.length === 0) return;
     const cal = entry.calendar;
     const list = this.contentEl.createDiv({ cls: "custom-calendars-sessions" });
-    for (const session of byCampaign(cal, sessions).flatMap((campaign) => campaign.sessions)) {
+    for (const session of byStory(cal, sessions).flatMap((story) => story.sessions)) {
       const el = list.createDiv({ cls: "custom-calendars-session-row" });
       sessionIcon(el.createDiv({ cls: "custom-calendars-session" }), session);
       const open = el.createEl("button", { cls: "custom-calendars-event-open" });
@@ -156,7 +156,7 @@ export class DayView extends ItemView implements HoverParent {
       const details = open.createDiv({ cls: "custom-calendars-event-details" });
       const day = sessionDay(cal, session, date);
       if (day !== undefined) details.createSpan({ text: day });
-      this.renderGroup(details, entry, "campaign", session.entry.campaign ?? "");
+      this.renderGroup(details, entry, "story", session.entry.story ?? "");
       this.addActions(el, open, entry, session);
     }
   }
@@ -185,47 +185,28 @@ export class DayView extends ItemView implements HoverParent {
     const isOwn = source !== undefined && compareDates(source, date) === 0;
     const isInfluenced = source !== undefined && !isOwn;
     const label = isInfluenced ? `Change weather\nInfluenced by ${monthName(cal, source.month)} ${source.day}` : "Change weather";
-    const edit = iconButton(el, "pencil", label, () =>
-      new WeatherModal(this.app, {
-        calendar: cal,
-        date,
-        weather,
-        unit,
-        onSubmit: (override) => {
-          if (cal.weather === undefined) return;
-          const { overrides } = cal.weather;
-          const landscape = weather.place?.landscape;
-          cal.weather.overrides =
-            override === undefined
-              ? removeOverride(overrides, date, landscape)
-              : setOverride(overrides, { ...override, ...(landscape === undefined ? {} : { landscape }) });
-          this.plugin.requestSave();
-        },
-      }).open(),
-    );
+    const edit = iconButton(el, "pencil", label, () => openWeather(this.plugin, cal, date));
     edit.toggleClass("mod-set", isOwn);
     edit.toggleClass("mod-influenced", isInfluenced);
   }
 
   private isShownSession({ calendar }: CalendarEntry, { entry }: CalendarEvent): boolean {
-    if (!isSession(entry)) return false;
-    const current = this.plugin.settings.dayView.sessions === "all" ? undefined : currentCampaign(calendar);
-    return current === undefined || sameName(current.name, entry.campaign ?? "");
+    return isSessionOf(entry, this.plugin.settings.dayView.sessions === "all" ? undefined : currentStory(calendar));
   }
 
   /** Whose trips the weather follows, and whether sessions of the others are shown too. */
-  private renderCampaign(entry: CalendarEntry): void {
+  private renderStory(entry: CalendarEntry): void {
     const cal = entry.calendar;
-    const campaigns = usableGroups(cal.campaigns);
-    if (campaigns.length === 0) return;
-    const current = currentCampaign(cal);
+    const stories = usableGroups(cal.stories);
+    if (stories.length === 0) return;
+    const current = currentStory(cal);
     menuButton(
-      this.contentEl.createDiv({ cls: "custom-calendars-campaign" }),
-      [...campaigns, undefined].map((campaign) => ({
-        title: campaign?.name ?? NO_CAMPAIGN,
-        isChosen: campaign === current,
+      this.contentEl.createDiv({ cls: "custom-calendars-story" }),
+      [...stories, undefined].map((story) => ({
+        title: story?.name ?? NO_STORY,
+        isChosen: story === current,
         choose: () => {
-          setCurrentCampaign(cal, campaign);
+          setCurrentStory(cal, story);
           this.plugin.requestSave();
         },
       })),
@@ -236,7 +217,7 @@ export class DayView extends ItemView implements HoverParent {
         menu.addSeparator();
         menu.addItem((item) =>
           item
-            .setTitle("Show sessions of all campaigns")
+            .setTitle("Show sessions of all stories")
             .setChecked(isAll)
             .onClick(() => {
               dayView.sessions = isAll ? "current" : "all";
@@ -314,7 +295,7 @@ export class DayView extends ItemView implements HoverParent {
     this.addActions(el, open, calendar, event);
   }
 
-  /** The name of the category or of the campaign, with a warning when the calendar does not have it. */
+  /** The name of the category or of the story, with a warning when the calendar does not have it. */
   private renderGroup(parent: HTMLElement, calendar: CalendarEntry, kind: GroupKind, name: string, icon?: string): void {
     const label = parent.createSpan({ cls: "custom-calendars-event-category" });
     if (isUnknownGroup(calendar.calendar, kind, name)) {

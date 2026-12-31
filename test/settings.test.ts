@@ -13,12 +13,11 @@ import { blankCalendar } from "../src/presets/blank";
 import { formatDate, validateCalendar } from "../src/core/calendar";
 import { moonName, seasonName, weekdayName } from "../src/core/names";
 import { gregorian } from "../src/presets/gregorian";
-import { usualLandscapes } from "../src/core/landscapes";
 import { findGroup, isUnknownGroup } from "../src/core/groups";
 import { greyhawk } from "./greyhawk-campaign";
 
 const withCalendars = (): CustomCalendarsSettings => ({
-  version: 1,
+  version: 2,
   calendars: [
     { id: "a", calendar: structuredClone(greyhawk) },
     { id: "b", calendar: structuredClone(gregorian) },
@@ -30,6 +29,7 @@ const withCalendars = (): CustomCalendarsSettings => ({
   dayView: { moonInfo: "tooltip", sessions: "current" },
   temperatureUnit: "fahrenheit",
   hiddenTags: ["session"],
+  oldNotes: true,
 });
 
 describe("loading settings", () => {
@@ -57,12 +57,11 @@ describe("loading settings", () => {
     expect([5, 0, 99, 2.4, "5", undefined, Number.NaN].map(eventsPerDay)).toEqual([5, 1, 10, 2, 3, 3, 3]);
   });
 
-  it("keeps custom phases of a moon, and converts one that was always full in version 0.17.1", () => {
+  it("keeps custom phases of a moon", () => {
     const load = (moon: unknown) => normalizeCalendar({ ...structuredClone(greyhawk), moons: [moon] })?.moons[0];
     const ruidus = { name: "Ruidus", cycle: 164, offset: 0, faceColor: "#a63d33", shadowColor: "#000000" };
     const phases = [{ name: "new", days: 3 }, { name: "full", days: 2 }];
     expect(load({ ...ruidus, phases: [...phases, { name: "blue", days: 1 }] })).toEqual({ ...ruidus, cycle: 5, phases });
-    expect(load({ ...ruidus, alwaysFull: true })).toEqual({ ...ruidus, phases: [{ name: "full", days: 164 }] });
     expect(load({ ...ruidus, phases: [] })).toEqual(ruidus);
   });
 
@@ -71,11 +70,10 @@ describe("loading settings", () => {
     expect(greyhawk.eras[0]?.yearZero).toBe(false);
   });
 
-  it("keeps years of a month, and converts a month with 0 days from version 0.16.0", () => {
+  it("keeps years of a month", () => {
     const conditions = [{ every: 4, offset: 0 }];
     const load = (month: unknown) => normalizeCalendar({ ...structuredClone(greyhawk), months: [{ name: "A", length: 30 }, month] })?.months[1];
     const shieldmeet = { name: "Shieldmeet", length: 1, appears: { conditions }, outsideWeek: true };
-    expect(load({ name: "Shieldmeet", length: 0, leap: { extraDays: 1, conditions }, outsideWeek: true })).toEqual(shieldmeet);
     expect(load(shieldmeet)).toEqual(shieldmeet);
     const both = { ...shieldmeet, leap: { extraDays: 1, conditions } };
     expect(load(both)).toEqual(both);
@@ -96,7 +94,7 @@ describe("loading settings", () => {
     expect(normalizeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
 
     const broken = { ...calendar, weather: { enabled: 1, overrides: [day, { ...day, sky: "toString" }, { ...day, date: "today" }, 5] } };
-    expect(normalizeCalendar(broken)?.weather).toEqual({ enabled: false, seed: 0, overrides: [day], landscapes: usualLandscapes(), trips: [] });
+    expect(normalizeCalendar(broken)?.weather).toEqual({ enabled: false, seed: 0, overrides: [day], landscapes: [], trips: [] });
     expect(normalizeCalendar(gregorian)).not.toHaveProperty("weather");
   });
 
@@ -153,7 +151,7 @@ describe("loading settings", () => {
     });
     expect(calendar?.name).toBe("Calendar");
     expect(calendar?.weekdays).toEqual([
-      { name: "Monday", abbr: "" },
+      { name: "Monday" },
       { name: "", abbr: "X" },
     ]);
     expect(calendar?.months).toEqual([{ name: "A", length: 30 }]);
@@ -217,6 +215,6 @@ describe("calendar names and problems", () => {
     // Only the required things, one of each.
     expect([blank.weekdays, blank.months, blank.eras].map((items) => items.length)).toEqual([1, 1, 1]);
     expect([blank.seasons, blank.moons, blank.categories].flat()).toEqual([]);
-    expect(formatDate(blank, blank.current)).toBe("Month 1, Year 1");
+    expect(formatDate(blank, blank.current)).toBe("Month 1, 1");
   });
 });

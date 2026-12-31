@@ -282,6 +282,12 @@ export class Setting {
   addDropdown(callback: Callback<DropdownComponent>): this {
     return this.add(new DropdownComponent(this.controlEl), callback);
   }
+  /** Tests do not move it, so it only lets itself be set up. */
+  addSlider(callback: (slider: object) => unknown): this {
+    const slider = { setLimits: () => slider, setValue: () => slider, setInstant: () => slider, onChange: () => slider };
+    callback(slider);
+    return this;
+  }
   addToggle(callback: Callback<ToggleComponent>): this {
     return this.add(new ToggleComponent(this.controlEl), callback);
   }
@@ -338,6 +344,7 @@ export class Modal {
   app: App;
   modalEl = document.createElement("div");
   contentEl = document.createElement("div");
+  titleEl = document.createElement("div");
   title = "";
   closed = false;
   scope = { register: (): void => {} };

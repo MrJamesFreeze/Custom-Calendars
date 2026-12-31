@@ -4,15 +4,15 @@ import type { CalendarDef } from "../core/types";
 export function blankCalendar(name: string): CalendarDef {
   return {
     name,
-    weekdays: [{ name: "Day", abbr: "" }],
+    weekdays: [{ name: "Day" }],
     weekRestartsEachMonth: false,
     firstWeekday: 0,
     months: [{ name: "Month", length: 30 }],
-    eras: [{ name: "Era", format: "Year {{year}}" }],
+    eras: [{ name: "Era", format: "{{year}}" }],
     seasons: [],
     moons: [],
     categories: [],
-    campaigns: [],
+    stories: [],
     current: { year: 1, month: 1, day: 1 },
   };
 }

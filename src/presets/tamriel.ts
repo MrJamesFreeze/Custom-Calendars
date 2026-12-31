@@ -10,13 +10,13 @@ import type { CalendarDef } from "../core/types";
 export const tamriel: CalendarDef = {
   name: "Tamriel",
   weekdays: [
-    { name: "Morndas", abbr: "" },
-    { name: "Tirdas", abbr: "" },
-    { name: "Middas", abbr: "" },
-    { name: "Turdas", abbr: "" },
-    { name: "Fredas", abbr: "" },
-    { name: "Loredas", abbr: "" },
-    { name: "Sundas", abbr: "" },
+    { name: "Morndas" },
+    { name: "Tirdas" },
+    { name: "Middas" },
+    { name: "Turdas" },
+    { name: "Fredas" },
+    { name: "Loredas" },
+    { name: "Sundas" },
   ],
   weekRestartsEachMonth: false,
   firstWeekday: 4,
@@ -58,6 +58,6 @@ export const tamriel: CalendarDef = {
     { name: "Secunda", cycle: 24, offset: 2, phases: evenPhases(24), faceColor: "#e9e4d8", shadowColor: "#000000" },
   ],
   categories: [],
-  campaigns: [],
+  stories: [],
   current: { year: 4451, month: 8, day: 17 },
 };

@@ -1,19 +1,20 @@
+import { compareDates } from "./calendar";
 import { sameName } from "./names";
-import type { CalendarDef, EventEntry, GroupDef } from "./types";
+import type { CalDate, CalendarDef, EventEntry, GroupDef } from "./types";
 
-// Categories and campaigns. An event names them and the calendar says what they look like. Both work the same way in the
-// settings and in notes, only the views show sessions of campaigns differently.
+// Categories and stories. An event names them and the calendar says what they look like. Both work the same way in the
+// settings and in notes, only the views show sessions of stories differently.
 
-const LISTS = { category: "categories", campaign: "campaigns" } as const;
+const LISTS = { category: "categories", story: "stories" } as const;
 export type GroupKind = keyof typeof LISTS;
-export const GROUP_KINDS: readonly GroupKind[] = ["category", "campaign"];
+export const GROUP_KINDS: readonly GroupKind[] = ["category", "story"];
 
 export const groupsOf = (cal: CalendarDef, kind: GroupKind): GroupDef[] => cal[LISTS[kind]];
 
-/** The same calendar with other categories, or with other campaigns. */
+/** The same calendar with other categories, or with other stories. */
 export const withGroups = (cal: CalendarDef, kind: GroupKind, groups: GroupDef[]): CalendarDef => ({ ...cal, [LISTS[kind]]: groups });
 
-/** The category or the campaign that an event names, if the calendar has it. */
+/** The category or the story that an event names, if the calendar has it. */
 export function findGroup(cal: CalendarDef, kind: GroupKind, name: string | undefined): GroupDef | undefined {
   return name === undefined || name.trim() === "" ? undefined : groupsOf(cal, kind).find((group) => sameName(group.name, name));
 }
@@ -26,8 +27,8 @@ export function isUnknownGroup(cal: CalendarDef, kind: GroupKind, name: string |
 /** Shown wherever an event names something that its calendar does not have. */
 export const UNKNOWN_GROUP = (kind: GroupKind, name: string): string => `The ${kind} "${name}" does not exist in this calendar`;
 
-/** What a calendar without a current campaign shows in place of its name. */
-export const NO_CAMPAIGN = "No campaign";
+/** What a calendar without a current story shows in place of its name. */
+export const NO_STORY = "No story";
 
 export interface UnknownGroup {
   name: string;
@@ -54,35 +55,53 @@ export function usableGroups<T extends GroupDef>(groups: readonly T[]): T[] {
 
 // ---------- Sessions ----------
 
-export const isSession = (entry: EventEntry): boolean => entry.campaign !== undefined;
+export const isSession = (entry: EventEntry): boolean => entry.story !== undefined;
 
-/** What gives an event its color and icon. For a session it is always the campaign, whatever its category is. */
+/** What gives an event its color and icon. For a session it is always the story, whatever its category is. */
 export function lookOf(cal: CalendarDef, entry: EventEntry): GroupDef | undefined {
-  return isSession(entry) ? findGroup(cal, "campaign", entry.campaign) : findGroup(cal, "category", entry.category);
+  return isSession(entry) ? findGroup(cal, "story", entry.story) : findGroup(cal, "category", entry.category);
 }
 
-/** Sessions of one campaign. */
-export interface CampaignSessions<T> {
+/** Is it a session of the story? Without a story, any session will do. */
+export const isSessionOf = (entry: EventEntry, story: GroupDef | undefined): boolean =>
+  entry.story !== undefined && (story === undefined || sameName(entry.story, story.name));
+
+/**
+ * The session that goes on at the date, or the last one before it. Only the date in the world counts, because the plugin does
+ * not know when it was played. From more sessions that start on the same day, it is the last one in the list.
+ */
+export function lastSession<T extends { entry: EventEntry }>(sessions: readonly T[], date: CalDate): T | undefined {
+  let last: T | undefined;
+  for (const session of sessions) {
+    const { date: start } = session.entry;
+    if (compareDates(start, date) > 0) continue;
+    if (last === undefined || compareDates(start, last.entry.date) >= 0) last = session;
+  }
+  return last;
+}
+
+/** Sessions of one story. */
+export interface StorySessions<T> {
   name: string;
   sessions: T[];
 }
 
 /**
- * Divides sessions by campaigns. The current campaign is first, so that its icon is visible even in a day with no room for all
+ * Divides sessions by stories. The current story is first, so that its icon is visible even in a day with no room for all
  * of them. The others are in the order that they have in the settings, and the unknown ones are at the end.
  */
-export function byCampaign<T extends { entry: EventEntry }>(cal: CalendarDef, sessions: readonly T[]): CampaignSessions<T>[] {
-  const campaigns: CampaignSessions<T>[] = [];
+export function byStory<T extends { entry: EventEntry }>(cal: CalendarDef, sessions: readonly T[]): StorySessions<T>[] {
+  const stories: StorySessions<T>[] = [];
   for (const session of sessions) {
-    const { campaign = "" } = session.entry;
-    const known = campaigns.find(({ name }) => sameName(name, campaign));
-    if (known === undefined) campaigns.push({ name: findGroup(cal, "campaign", campaign)?.name ?? campaign, sessions: [session] });
+    const { story = "" } = session.entry;
+    const known = stories.find(({ name }) => sameName(name, story));
+    if (known === undefined) stories.push({ name: findGroup(cal, "story", story)?.name ?? story, sessions: [session] });
     else known.sessions.push(session);
   }
-  const position = ({ name }: CampaignSessions<T>): number => {
-    const index = cal.campaigns.findIndex((campaign) => sameName(campaign.name, name));
-    if (index === -1) return cal.campaigns.length;
-    return cal.campaigns[index]?.current === true ? -1 : index;
+  const position = ({ name }: StorySessions<T>): number => {
+    const index = cal.stories.findIndex((story) => sameName(story.name, name));
+    if (index === -1) return cal.stories.length;
+    return cal.stories[index]?.current === true ? -1 : index;
   };
-  return campaigns.sort((a, b) => position(a) - position(b));
+  return stories.sort((a, b) => position(a) - position(b));
 }

@@ -16,8 +16,8 @@ export interface CalDate {
 
 export interface Weekday {
   name: string;
-  /** Short name in the calendar grid, e.g. "STA". */
-  abbr: string;
+  /** Short name in the calendar grid, e.g. "STA". Without it, a short name is made from the full one. */
+  abbr?: string;
 }
 
 /**
@@ -159,7 +159,7 @@ export interface WeatherDef {
   seed: number;
   overrides: WeatherOverride[];
   landscapes: LandscapeDef[];
-  /** Trips that do not belong to any campaign, see CampaignDef. */
+  /** Trips that do not belong to any story, see StoryDef. */
   trips: Trip[];
 }
 
@@ -200,7 +200,7 @@ export interface MoonDef {
   shadowColor: string;
 }
 
-/** A category or a campaign: something that an event names, and that gives it a color and an icon. */
+/** A category or a story: something that an event names, and that gives it a color and an icon. */
 export interface GroupDef {
   name: string;
   color: string;
@@ -208,8 +208,8 @@ export interface GroupDef {
   icon?: string;
 }
 
-export interface CampaignDef extends GroupDef {
-  /** At most one campaign has it: the one whose trips decide about the weather. */
+export interface StoryDef extends GroupDef {
+  /** At most one story has it: the one whose trips decide about the weather. */
   current?: boolean;
   /** Sorted by the first day. */
   trips?: Trip[];
@@ -228,7 +228,7 @@ export interface CalendarDef {
   moons: MoonDef[];
   categories: GroupDef[];
   /** An event that names one is a session of it. */
-  campaigns: CampaignDef[];
+  stories: StoryDef[];
   /** The current date of the world. */
   current: CalDate;
   /** Missing until the weather is turned on for the first time. */
@@ -258,6 +258,6 @@ export interface EventEntry {
   /** A heading in the same note where the note opens. When missing, it opens at the beginning. */
   heading?: string;
   category?: string;
-  /** Makes the event a session of a campaign. It is shown apart from other events. */
-  campaign?: string;
+  /** Makes the event a session of a story. It is shown apart from other events. */
+  story?: string;
 }

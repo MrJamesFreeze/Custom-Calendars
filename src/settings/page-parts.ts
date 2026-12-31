@@ -11,7 +11,7 @@ export interface CalendarEditor {
   app: App;
   entry: CalendarEntry;
   temperatureUnit(): TemperatureUnit;
-  /** Categories or campaigns that events in notes name, but the calendar does not have. */
+  /** Categories or stories that events in notes name, but the calendar does not have. */
   unknownGroups(kind: GroupKind): UnknownGroup[];
   /** Asks, and then removes such a one from the notes. */
   removeFromNotes(kind: GroupKind, name: string): void;

@@ -4,7 +4,7 @@ import { sameName } from "../core/names";
 import type { EventEntry } from "../core/types";
 import { type CalendarEntry, type CustomCalendarsSettings, calendarOfEvent } from "./data";
 
-// Events in notes refer to a calendar, a category and a campaign by name. When a name changes in the settings,
+// Events in notes refer to a calendar, a category and a story by name. When a name changes in the settings,
 // this is where we find out what was renamed to what, and which entries are affected.
 //
 // All of them are objects in the settings that survive renaming. It is therefore enough to remember
@@ -28,7 +28,7 @@ interface Rename {
 
 export interface Renames {
   calendars: Rename[];
-  /** Renamed categories and campaigns by the id of the calendar. */
+  /** Renamed categories and stories by the id of the calendar. */
   groups: Record<GroupKind, Map<string, Rename[]>>;
 }
 
@@ -38,7 +38,7 @@ export function findRenames(before: NameSnapshot, settings: CustomCalendarsSetti
     return from === undefined || from.trim() === "" || to.trim() === "" || sameName(from, to) ? [] : [{ from, to }];
   };
   const calendars: Rename[] = [];
-  const groups: Renames["groups"] = { category: new Map(), campaign: new Map() };
+  const groups: Renames["groups"] = { category: new Map(), story: new Map() };
   for (const entry of settings.calendars) {
     calendars.push(...renamed(entry, entry.calendar.name));
     for (const kind of GROUP_KINDS) {
@@ -79,7 +79,7 @@ export function renamedEntries(settings: CustomCalendarsSettings, renames: Renam
   });
 }
 
-// ---------- Removing a category or a campaign ----------
+// ---------- Removing a category or a story ----------
 
 /** Events of one note that name it, already without it. */
 export function withoutGroup(

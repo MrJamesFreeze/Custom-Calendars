@@ -302,4 +302,4 @@ const LONGEST_DEGREES: Record<TemperatureUnit, string> = { celsius: "\u221200°"
 
 /** The short name is optional, a missing one is derived from the name. */
 const shortWeekday = (cal: CalendarDef, index: number): string =>
-  cal.weekdays[index]?.abbr.trim() || shortName(weekdayName(cal, index));
+  cal.weekdays[index]?.abbr?.trim() || shortName(weekdayName(cal, index));

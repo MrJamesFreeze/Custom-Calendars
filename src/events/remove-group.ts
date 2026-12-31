@@ -6,7 +6,7 @@ import { ConfirmModal } from "../ui/confirm-modal";
 import { readEventProperty, replaceEvents } from "./note-events";
 import { updateNotes } from "./update-notes";
 
-/** After a confirmation, removes a category or a campaign from all events of the calendar in all notes. The events stay. */
+/** After a confirmation, removes a category or a story from all events of the calendar in all notes. The events stay. */
 export function offerGroupRemoval(
   app: App,
   settings: CustomCalendarsSettings,

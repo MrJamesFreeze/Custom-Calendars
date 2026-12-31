@@ -1,15 +1,15 @@
 import type { SettingDefinition, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { distinctColor } from "../core/colors";
 import { moveItem } from "../core/editing";
-import { type GroupKind, NO_CAMPAIGN, type UnknownGroup, groupsOf, usableGroups, withGroups } from "../core/groups";
+import { type GroupKind, NO_STORY, type UnknownGroup, groupsOf, usableGroups, withGroups } from "../core/groups";
 import { capitalize, sameName } from "../core/names";
-import { currentCampaign, setCurrentCampaign } from "../core/trips";
+import { currentStory, setCurrentStory } from "../core/trips";
 import type { GroupDef } from "../core/types";
 import { type CalendarEditor, row, subpage, TABLE } from "./page-parts";
 import { colorField, uniqueNameField } from "../ui/fields";
 import { SESSION_ICON, iconField } from "../ui/icons";
 
-// The pages Categories and Campaigns. They look the same and differ only in their texts.
+// The pages Categories and Stories. They look the same and differ only in their texts.
 
 const TEXTS = {
   category: {
@@ -18,11 +18,11 @@ const TEXTS = {
     heading: "Event categories",
     empty: "No categories yet.",
   },
-  campaign: {
-    page: "Campaigns",
-    desc: "Stories whose sessions you want to see in the calendar.",
-    heading: "Campaigns and adventures",
-    empty: "No campaigns yet. An event that belongs to a campaign is a session of it. Calendars show it as an icon next to the date, not among the events.",
+  story: {
+    page: "Stories",
+    desc: "Campaigns, adventures or acts whose sessions you want to see in the calendar.",
+    heading: "Stories",
+    empty: "No stories yet. A story can be a campaign, an adventure or an act. An event that belongs to a story is a session of it. Calendars show it as an icon next to the date, not among the events.",
   },
 };
 
@@ -32,7 +32,7 @@ export function groupsPage(editor: CalendarEditor, kind: GroupKind): SettingDefi
   const texts = TEXTS[kind];
   const replace = (changed: GroupDef[], focus?: GroupDef): void => editor.replace(withGroups(cal, kind, changed), focus);
   return subpage(editor, texts.page, texts.desc, () => groups.length, [
-    ...(kind === "campaign" ? [currentCampaignRow(editor)] : []),
+    ...(kind === "story" ? [currentStoryRow(editor)] : []),
     {
       type: "list",
       cls: TABLE,
@@ -84,29 +84,29 @@ export function groupsPage(editor: CalendarEditor, kind: GroupKind): SettingDefi
   ]);
 }
 
-function currentCampaignRow(editor: CalendarEditor): SettingDefinitionItem {
+function currentStoryRow(editor: CalendarEditor): SettingDefinitionItem {
   const cal = editor.entry.calendar;
   return {
-    name: "Current campaign",
+    name: "Current story",
     desc: "The weather follows its trips, and its sessions come first in calendars. You can also change it in the day view.",
-    visible: () => usableGroups(cal.campaigns).length > 0,
+    visible: () => usableGroups(cal.stories).length > 0,
     render: (setting) => {
       setting.addDropdown((dropdown) => {
         dropdown.onChange((value) => {
-          setCurrentCampaign(cal, usableGroups(cal.campaigns)[Number(value)]);
+          setCurrentStory(cal, usableGroups(cal.stories)[Number(value)]);
           editor.changed();
         });
       });
       const select = setting.controlEl.querySelector("select");
       const refresh = (): void => {
         if (select === null) return;
-        const campaigns = usableGroups(cal.campaigns);
+        const stories = usableGroups(cal.stories);
         select.empty();
-        for (const [i, name] of [[-1, NO_CAMPAIGN] as const, ...campaigns.map(({ name }, index) => [index, name] as const)]) {
+        for (const [i, name] of [[-1, NO_STORY] as const, ...stories.map(({ name }, index) => [index, name] as const)]) {
           select.createEl("option", { text: name, value: String(i) });
         }
-        const current = currentCampaign(cal);
-        select.value = String(current === undefined ? -1 : campaigns.indexOf(current));
+        const current = currentStory(cal);
+        select.value = String(current === undefined ? -1 : stories.indexOf(current));
       };
       refresh();
       return editor.onChanged(refresh); // names below may change
@@ -116,8 +116,8 @@ function currentCampaignRow(editor: CalendarEditor): SettingDefinitionItem {
 
 function newGroup(kind: GroupKind, name: string, others: readonly GroupDef[]): GroupDef {
   const group: GroupDef = { name, color: distinctColor(others.map((other) => other.color)) };
-  // A session is only an icon in the calendar, so its campaign always has one.
-  if (kind === "campaign") group.icon = SESSION_ICON;
+  // A session is only an icon in the calendar, so its story always has one.
+  if (kind === "story") group.icon = SESSION_ICON;
   return group;
 }
 

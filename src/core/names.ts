@@ -1,6 +1,6 @@
 import type { CalendarDef, SeasonDef } from "./types";
 
-// Names of the parts of a calendar. Only categories and campaigns need one, because events refer to them by name. Anything else can stay
+// Names of the parts of a calendar. Only categories and stories need one, because events refer to them by name. Anything else can stay
 // without a name and is called by its position ("Season 2"), so that such items can be told apart.
 
 export function nameOrPosition(kind: string, name: string | undefined, index: number): string {
