@@ -284,21 +284,11 @@ Festivals in Greyhawk and Faerûn stand between months and are not months themse
 
 ## Release in the Obsidian directory
 
-Obsidian downloads the files from the GitHub release whose tag matches the version in `manifest.json`, so once the plugin is in the directory, every version merged into `main` needs a release.
+The plugin has been [in the directory](https://community.obsidian.md/plugins/custom-calendars) since version 0.24.0. Obsidian downloads the files from the GitHub release whose tag matches the version in `manifest.json`, so every version merged into `main` needs a release. The `id` in `manifest.json` cannot change any more.
 
-According to the [submission process](https://docs.obsidian.md/plugins/releasing/submit-plugin), the [requirements for plugins](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins) and the [developer policies](https://docs.obsidian.md/Community+directory/Developer+policies).
-
-Done: `README.md`, `LICENSE`, `manifest.json` with a description that follows the rules, commands without the name of the plugin in their ids, `eslint-plugin-obsidianmd` lint without errors or warnings.
-
-The name Custom Calendars and the `id` `custom-calendars` were free in the list of plugins on December 25, 2026. The `id` cannot change after the release.
-
-Before the release:
-
-1. Make sure that the [repository](https://github.com/MrJamesFreeze/Custom-Calendars) is public and up to date. `node_modules` and `build` do not belong there, `.gitignore` takes care of that. `package-lock.json` does.
-2. Finish a version as described in Branches and versions. 1.0.0 is a good choice for the first release.
-3. Check that GitHub has published the release of the version with `main.js`, `manifest.json` and `styles.css`.
-4. Change the Installation section in `README.md`: the plugin will be in the directory.
-5. Sign in to [community.obsidian.md](https://community.obsidian.md) with an Obsidian account, connect GitHub and add the plugin. The review is automatic; errors are fixed with a new release with a higher version.
+- The description, the icon, the categories and the screenshots are edited on [community.obsidian.md](https://community.obsidian.md) after signing in, they are not taken from the repository.
+- Every release is reviewed automatically. A recommendation does not matter, errors are fixed in a new release with a higher version. Two recommendations are expected: the plugin reads the list of all notes, because it looks for events in them, and the release has the demo vault, which Obsidian does not download.
+- The rules are in the [requirements for plugins](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins) and the [developer policies](https://docs.obsidian.md/Community+directory/Developer+policies).
 
 ## Out of scope
 

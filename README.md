@@ -22,15 +22,15 @@ Build your own calendar for a fantasy world, or use the real one, and see events
 
 ## Installation
 
-The plugin is not in the Obsidian community directory yet. Until then:
+1. In Obsidian, open **Settings → Community plugins** and select **Browse**.
+2. Search for **Custom Calendars** and select **Install**, then **Enable**.
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/MrJamesFreeze/Custom-Calendars/releases/latest).
-2. Put them in the folder `.obsidian/plugins/custom-calendars` in your vault.
-3. In Obsidian, open **Settings → Community plugins** and turn on **Custom Calendars**.
+You can also start from the [page of the plugin](https://community.obsidian.md/plugins/custom-calendars) with **Add to Obsidian**.
 
-When you update it, replace these files but keep `data.json`, which holds your calendars. The plugin [BRAT](https://github.com/TfTHacker/obsidian42-brat) can install and update it for you: add `MrJamesFreeze/Custom-Calendars` in it as a beta plugin.
+> [!NOTE]
+> The plugin also works on phones and tablets, but it has not been fully tested there yet. If something does not work, please [report it](#reporting-bugs).
 
-To look around first, download `custom-calendars-demo.zip` from the same release, unpack it and open the folder in Obsidian as a vault. It is a sample campaign with the plugin already in it, and the note **Start here** shows what you can try.
+To look around first, download `custom-calendars-demo.zip` from the [latest release](https://github.com/MrJamesFreeze/Custom-Calendars/releases/latest), unpack it and open the folder in Obsidian as a vault. It is a sample campaign with the plugin already in it, and the note **Start here** shows what you can try.
 
 ## Getting started
 
@@ -274,7 +274,7 @@ Events are not in the file, because they belong to your notes.
 
 ## Requirements
 
-Obsidian 1.14.0 or later, with the core plugin Bases turned on.
+Obsidian 1.14.0 or later, with the core plugin Bases turned on. Phones and tablets are not fully tested yet.
 
 ## Privacy
 
