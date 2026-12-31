@@ -172,13 +172,9 @@ The seasons of a calendar are its default weather. When the party goes elsewhere
 2. Choose a landscape, and how many days the party is on the way and how many it stays there.
 3. Add more landscapes with the plus button. Dates are computed for you, so when the party is delayed, you change one number and the rest moves.
 
-For example, a trip from Coldeven 20 through mountains, with a teleport to a desert and two days back:
+For example, a trip through mountains, with a teleport to a desert and two days back:
 
-| Landscape | Days on the way | Days there | Dates |
-| --- | --- | --- | --- |
-| Mountains | 3 | 2 | on the way Coldeven 20 – 22, there 23 – 24 |
-| Desert | 0 | 4 | there Coldeven 25 – 28 |
-| *Way back* | 2 | | Growfest 1 – 2, then the default weather |
+<img src="docs/trip.png" alt="The window of a trip through mountains and a desert, with dates computed from numbers of days" width="560">
 
 - **On the way, the weather changes little by little.** After a third of the way to the mountains, it is colder by a third. With 0 days, it changes at once.
 - **The last landscape can have no end.** Leave its days empty, and the party stays there until its next trip.
@@ -311,6 +307,16 @@ Issues are public, so leave out anything from your notes that you do not want to
 The whole list is in the backlog in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
+
+### 0.24.0
+
+- **Trips through landscapes.** Plan where the party goes and for how long, with the map icon in the day view. In mountains, a desert or another landscape, the weather is different, and it changes little by little on the way there. You can change the landscapes or add your own on the **Weather** page.
+- **Changed:** campaigns are now called **stories**, because they can also be adventures or acts. After the update, the plugin offers to convert your notes. Until you agree, their sessions are shown as ordinary events. When you sync a vault, update the plugin on all your devices.
+- **The current story.** The weather follows its trips, its icon is the first one in a day, and the day view can show only its sessions. Choose it at the top of the day view, or choose none.
+- Hover over the weather in the day view to see the default weather of a day changed by hand or by a trip.
+- New commands: go to the current date, move it by several days, set or insert its weather, change its landscape, plan a trip, change the current story, and open the last session.
+- With a single calendar, every command is in the list only once.
+- The year in a new blank calendar is just a number.
 
 ### 0.23.0
 
