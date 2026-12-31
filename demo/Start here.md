@@ -45,15 +45,15 @@ Every event is a property of a note. Select its label in the note to edit it.
 
 When you rename a category, the plugin offers to update the notes after you close the settings.
 
-## Sessions and campaigns
+## Sessions and stories
 
-An event with a campaign is a session. It says when in the story you played, so it is not among the events: it is an icon between the date and the weather, in the color of its campaign.
+A story is a campaign, an adventure or an act, and an event with a story is a session. It says when in the world you played, so it is not among the events: it is an icon between the date and the weather, in the color of its story.
 
-1. Look at Needfest 4. One campaign ends its session there and another one begins.
-2. Hover over an icon to see the campaign and the session, and select it to open the note. On Needfest 1 there are two sessions of one campaign, so it asks which one.
+1. Look at Needfest 4. One story ends its session there and another one begins.
+2. Hover over an icon to see the story and the session, and select it to open the note. On Needfest 1 there are two sessions of one story, so it asks which one.
 3. The day view has sessions above the weather, with their names.
-4. [[2026-12-19 Prequel]] was played after the other two, but takes place before them, on Sunsebb 10. Only the date in the story matters.
-5. The campaigns are in the settings of the calendar, on the page **Campaigns**. When you add an event, choose one of them in the form.
+4. [[2026-12-19 Prequel]] was played after the other two, but takes place before them, on Sunsebb 10. Only the date in the world matters.
+5. The stories are in the settings of the calendar, on the page **Stories**. When you add an event, choose one of them in the form.
 
 ## Hidden tags
 
@@ -76,8 +76,8 @@ The party of *Shadows over Greyhawk* sets out on Fireseek 13: three days up to t
 
 1. Select Fireseek 13 and go on day by day. The day view says where the party is, and it gets colder on the way to the mountains.
 2. Select the map icon next to the weather and make the stay in the mountains longer. Everything after it moves.
-3. Select the name of the campaign above the weather and choose *Harbor Nights*. That party went to the coast and has no plans to leave. Its icon is now the first one on Fireseek 11, where both campaigns have a session.
-4. In the same menu, turn off **Show sessions of all campaigns**, and the day view leaves out sessions of the other one. Or choose **No campaign**, and the weather is the default one everywhere.
+3. Select the name of the story above the weather and choose *Harbor Nights*. That party went to the coast and has no plans to leave. Its icon is now the first one on Fireseek 11, where both stories have a session.
+4. In the same menu, turn off **Show sessions of all stories**, and the day view leaves out sessions of the other one. Or choose **No story**, and the weather is the default one everywhere.
 5. Select the map icon on any other day to plan a trip of your own.
 6. The landscapes are on the page **Weather** in the settings of the calendar. Change them, or add your own.
 
@@ -90,7 +90,7 @@ The party of *Shadows over Greyhawk* sets out on Fireseek 13: three days up to t
 ## The current date
 
 - Select the flag in the day view to make the selected day the current date.
-- Or open the command palette and type **current date**. The commands move it by a day, set it, or insert it into a note. You can give them hotkeys.
+- Or open the command palette and type **current date**. The commands move it by a day or by several, set it, or insert it into a note, also with the weather. You can give them hotkeys.
 
 ## Your own calendar
 

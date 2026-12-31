@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "calendars": [
     {
       "id": "10641827-4f7a-44a4-baab-025afd14f10c",
@@ -7,32 +7,25 @@
         "name": "Greyhawk",
         "weekdays": [
           {
-            "name": "Starday",
-            "abbr": ""
+            "name": "Starday"
           },
           {
-            "name": "Sunday",
-            "abbr": ""
+            "name": "Sunday"
           },
           {
-            "name": "Moonday",
-            "abbr": ""
+            "name": "Moonday"
           },
           {
-            "name": "Godsday",
-            "abbr": ""
+            "name": "Godsday"
           },
           {
-            "name": "Waterday",
-            "abbr": ""
+            "name": "Waterday"
           },
           {
-            "name": "Earthday",
-            "abbr": ""
+            "name": "Earthday"
           },
           {
-            "name": "Freeday",
-            "abbr": ""
+            "name": "Freeday"
           }
         ],
         "weekRestartsEachMonth": true,
@@ -188,6 +181,57 @@
             "color": "#9b6fd1"
           }
         ],
+        "stories": [
+          {
+            "name": "Shadows over Greyhawk",
+            "color": "#c792ea",
+            "icon": "moon-star",
+            "current": true,
+            "trips": [
+              {
+                "start": {
+                  "year": 576,
+                  "month": 2,
+                  "day": 13
+                },
+                "legs": [
+                  {
+                    "travel": 3,
+                    "landscape": "Mountains",
+                    "stay": 2
+                  },
+                  {
+                    "travel": 0,
+                    "landscape": "Desert",
+                    "stay": 4
+                  }
+                ],
+                "back": 2
+              }
+            ]
+          },
+          {
+            "name": "Harbor Nights",
+            "color": "#f0a04b",
+            "icon": "ship",
+            "trips": [
+              {
+                "start": {
+                  "year": 576,
+                  "month": 2,
+                  "day": 11
+                },
+                "legs": [
+                  {
+                    "travel": 1,
+                    "landscape": "Coast"
+                  }
+                ],
+                "back": 0
+              }
+            ]
+          }
+        ],
         "current": {
           "year": 576,
           "month": 1,
@@ -213,59 +257,47 @@
                 "day": 1
               }
             }
-          ]
-        },
-        "campaigns": [
-          {
-            "name": "Shadows over Greyhawk",
-            "color": "#c792ea",
-            "icon": "moon-star",
-            "current": true,
-            "trips": [
-              {
-                "start": {
-                  "year": 576,
-                  "month": 2,
-                  "day": 13
-                },
-                "legs": [
-                  {
-                    "landscape": "Mountains",
-                    "travel": 3,
-                    "stay": 2
-                  },
-                  {
-                    "landscape": "Desert",
-                    "travel": 0,
-                    "stay": 4
-                  }
-                ],
-                "back": 2
-              }
-            ]
-          },
-          {
-            "name": "Harbor Nights",
-            "color": "#f0a04b",
-            "icon": "ship",
-            "trips": [
-              {
-                "start": {
-                  "year": 576,
-                  "month": 2,
-                  "day": 11
-                },
-                "legs": [
-                  {
-                    "landscape": "Coast",
-                    "travel": 1
-                  }
-                ],
-                "back": 0
-              }
-            ]
-          }
-        ]
+          ],
+          "landscapes": [
+            {
+              "name": "Desert",
+              "warmer": 14,
+              "rain": 12,
+              "wind": 130
+            },
+            {
+              "name": "Mountains",
+              "warmer": -10,
+              "rain": 120,
+              "wind": 200
+            },
+            {
+              "name": "Coast",
+              "warmer": 2,
+              "rain": 115,
+              "wind": 180
+            },
+            {
+              "name": "Forest",
+              "warmer": -1,
+              "rain": 110,
+              "wind": 40
+            },
+            {
+              "name": "Swamp",
+              "warmer": 2,
+              "rain": 140,
+              "wind": 60
+            },
+            {
+              "name": "Arctic",
+              "warmer": -25,
+              "rain": 60,
+              "wind": 150
+            }
+          ],
+          "trips": []
+        }
       }
     }
   ],
@@ -276,10 +308,12 @@
     "eventsPerDay": 3
   },
   "dayView": {
-    "moonInfo": "beside"
+    "moonInfo": "beside",
+    "sessions": "all"
   },
   "temperatureUnit": "celsius",
   "hiddenTags": [
     "secret"
-  ]
+  ],
+  "oldNotes": false
 }

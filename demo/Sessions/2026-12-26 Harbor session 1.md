@@ -4,7 +4,7 @@ tags:
 event:
   - date: { year: 576, month: 1, day: 4 }
     end: { year: 576, month: 1, day: 6 }
-    campaign: Harbor Nights
+    story: Harbor Nights
     calendar: Greyhawk
 ---
 
